@@ -3,17 +3,17 @@ Hackathon: Stellar Hacks Full Orbit, deadline 29 Dec 2026 20:00 UTC, prize $10,0
 
 PRODUCT 1 SENTENCE
 Deposit RWA T-bill, get liquid share token, position loops PT Spectra + LP stable Aquarius,
-yield pays borrow principal itself (Altitude self-repayment toggle ON/OFF),
-margin account Arcadia health factor guards liquidation.
+yield pays borrow principal itself (self-repayment toggle ON/OFF),
+margin account health factor guards liquidation.
 
 CORE (MVP, 10 days)
 1. Vault yo-style: deposit mock RWA testnet, mint share token SEP-41, withdraw, NAV.
-2. Margin account Arcadia: collateral share/RWA, borrow BlendUSDC Blend testnet pool
+2. Margin account: collateral share/RWA, borrow BlendUSDC Blend testnet pool
    CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF (verify on-chain, testnet reset 16 Dec 2026),
    health factor, partial liquidation, auto-unwind borrow rate > 2.5% or spread < 0.8%.
 3. Strategy: looping PT Spectra sw-deJTRSY fixed 3.17% maturity 15 Mar 2027 liquidity $757K,
    LP stable Aquarius USDC/EURC rewards AQUA ICE boost 250%.
-4. Self-repayment Altitude toggle: ON yield -> repay principal, OFF yield accumulates, borrow fee 1.12% runs.
+4. Self-repayment Self-repay toggle: ON yield -> repay principal, OFF yield accumulates, borrow fee 1.12% runs.
 5. Points + leaderboard: deposit x duration, no token promise in README.
 6. Gacha arisan roadmap: 10% yield prize pool, no-loss principal. NOT MVP unless time.
 DELETED: YT, delta neutral, agent operator.

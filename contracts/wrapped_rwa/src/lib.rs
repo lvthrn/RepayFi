@@ -1,4 +1,4 @@
-// wrRWA: wrapped vRWA, wstETH-style. rRWA already accrues via NAV (balance
+// wrRWA: wrapped vRWA, wstETH-style. vRWA already accrues via NAV (balance
 // fixed, redemption value rises), so wrapping is 1:1 custody: lock vRWA,
 // mint transferable wrRWA for LP pools / other protocols that want a clean
 // SEP-41 with no vault logic attached. Unwrap returns vRWA 1:1.

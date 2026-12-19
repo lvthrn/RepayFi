@@ -1,4 +1,4 @@
-// Soroban margin account: Arcadia-style health factor + Altitude-style
+// Soroban margin account: health factor +
 // self-repayment toggle. Testnet demo only. Blend borrow, Reflector/RedStone
 // oracle pricing and PT/LP strategy calls land in the D4-7 step; this layer
 // proves the position math those integrations will settle against.
@@ -78,7 +78,7 @@ impl Margin {
         }
     }
 
-    /// Altitude toggle: ON routes yield into debt repayment,
+    /// Self-repay toggle: ON routes yield into debt repayment,
     /// OFF lets yield accumulate while borrow fee runs.
     pub fn set_self_repay(env: Env, user: Address, on: bool) {
         user.require_auth();
