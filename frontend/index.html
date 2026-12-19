@@ -66,17 +66,23 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <tr><td><b>Basket</b><br><span class="muted">Split 40 / 30 / 30 across vaults, auto-rebalance</span></td><td><b>Blended</b></td><td>Custom</td><td>Per vault</td><td><button class="btn">Build a Basket</button></td></tr>
 </table><p class="muted">Points are leaderboard tracking only, excluded from APR. Targets from 19 Dec 2026 rates, not guarantees.</p></section>
 <section class="hero" id="vault"><div class="card"><h2>Deposit RWA</h2>
-<label>Amount mTBILL / USD</label><input id="amt" type="number" value="1000" min="0">
-<label>Leverage <b id="levLabel">3.0x</b></label><input id="lev" type="range" min="1" max="8" step="0.5" value="3" oninput="preview()">
+<label>Vault</label><select id="vaultSel" onchange="selectVault()">
+<option value="edge">rwaUSD Edge — 10-14% — cap 4x</option>
+<option value="moderate">rwaUSD Moderate — 8-11% — cap 3x</option>
+<option value="eur">rwaEUR — 7-10% — cap 3x</option>
+<option value="basket">Basket 40/30/30 — blended</option></select>
+<label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option>USDC testnet (auto-swap to RWA, roadmap)</option><option>EURC testnet (rwaEUR vault)</option></select>
+<label>Amount</label><input id="amt" type="number" value="1000" min="0">
+<label>Leverage <b id="levLabel">3.0x</b></label><input id="lev" type="range" min="1" max="4" step="0.5" value="3" oninput="preview()">
 <div class="row"><span class="muted">You receive</span><b id="receive">1,000 rRWA</b></div>
 <div class="row"><span class="muted">Debt opened</span><b id="debtPreview">$2,000</b></div>
 <div class="row"><span class="muted">Estimated APR</span><b class="green" id="aprPreview">13.95% net APR</b></div>
-<div class="muted" style="font-size:13px;line-height:1.6">At 8x: 18.96% base APR + LP rewards on top. LP rewards = swap fees + AQUA incentives + ICE boost up to 250%. Points are separate leaderboard tracking, NOT included in APR.</div>
+<div class="muted" style="font-size:13px;line-height:1.6">LP rewards = swap fees + AQUA incentives + ICE boost up to 250%. Points are separate leaderboard tracking, NOT included in APR. Leverage capped per vault, no 8x in safe vaults.</div>
 <div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
 <button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
 <button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button>
 <button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
-<p class="muted" id="log">Simulation only. Soroban contracts compile, 14/14 tests pass, testnet deploy pending owner go.</p></div>
+<p class="muted" id="log">Live on Stellar testnet. Connect Freighter, mint test mTBILL, deposit for real. Mock RWA and mock Spectra PT disclosed.</p></div>
 
 <div class="card"><h2>Debt shrinking</h2><p class="muted">The line is your remaining debt each month. Borrow $2,000, position yield pays it down monthly, a falling line means debt shrinking with no manual payment. Toggle OFF keeps the line flat. Steeper means faster payoff.</p><canvas id="chart" width="700" height="300"></canvas>
 <p class="muted">12 month projection at target yield. Toggle OFF keeps debt flat while borrow fee accrues.</p>
@@ -130,6 +136,9 @@ function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
+
+function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
+$('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
 $('debtPreview').textContent=fmt(a*(l-1));let spread=3.17+2.0+1.5-1.12;let apr=3.35+(l-1)*spread-0.5;$('aprPreview').textContent=apr.toFixed(2)+'% net APR'}
 let walletAddress=null;
