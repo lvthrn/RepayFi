@@ -117,14 +117,21 @@ impl LeveragedToken {
                 Self::set(&env, &DataKey::FundPrice, fund);
             }
         }
-        // Solvency cap: total claims never exceed pool. If NAV
-        // growth pushes lev+fund claims over pool, leveraged
-        // price is scaled down to what pool can actually pay.
+        // Residual funding claim (Mooncake split): fund claim is
+        // pool minus lev claim. Leveraged gains are paid by the
+        // funding side shrinking, losses accrue to it. Total
+        // claims always equal pool exactly, solvency by
+        // construction, upside actually payable.
         let pool = Self::pool(env.clone());
-        let fund_claim = fund_total * Self::fund_price(env.clone()) / SCALE;
-        if lev_total > 0 && pool > fund_claim {
-            let max_lev_price = (pool - fund_claim) * SCALE / lev_total;
-            if lev > max_lev_price { lev = max_lev_price; }
+        if lev_total > 0 && fund_total > 0 {
+            let max_lev_claim = pool; // fund claim floors at zero
+            let lev_claim = lev_total * lev / SCALE;
+            if lev_claim > max_lev_claim {
+                lev = max_lev_claim * SCALE / lev_total;
+            }
+            let lev_claim = lev_total * lev / SCALE;
+            let fund_claim = (pool - lev_claim).max(0);
+            Self::set(&env, &DataKey::FundPrice, fund_claim * SCALE / fund_total);
         }
         // Floor at 1% of par: rebalance stops, epoch can reset
         // after 24h grace so holders can redeem at floor first.
@@ -287,10 +294,9 @@ mod test {
         env.ledger().set_timestamp(1_000_000 + 86_400);
         c.set_nav_price(&11_000_000);
         let price = c.rebalance();
-        // solvency cap: pool 300, fund claim 200, lev price capped at par
-        assert_eq!(price, SCALE);
-        let out = c.redeem_leveraged(&user, &shares, &1_000_000_000);
-        assert_eq!(out, 1_000_000_000);
+assert!(price > 12_900_000 && price <= 13_100_000);
+        let out = c.redeem_leveraged(&user, &shares, &1_290_000_000);
+        assert!(out > 1_290_000_000 && out <= 1_310_000_000);
     }
     #[test]
     fn leveraged_nav_down_no_liquidation() {
