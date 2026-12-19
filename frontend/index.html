@@ -288,7 +288,7 @@ async function depositTestnet(){
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
     $('log').innerHTML='Deposit submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx</a>. Opening margin position next, approve Freighter.';
-    const margin=new StellarSdk.Contract('CAVF3UFIN32I3GTHJYANCWINQUIWV27NUOBFQ2LJFMQP5EJYHWMAEH4J');
+    const margin=new StellarSdk.Contract('CCEKQBFWXC73CZHY5XWH5MYFXMV7VRP7MVN27NG2CDY3TVAXKUGUWJIP');
     const acc2=await rpc.getAccount(walletAddress);
     let tx2=new StellarSdk.TransactionBuilder(acc2,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
       .addOperation(margin.call('open',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(amount,{type:'i128'}),StellarSdk.nativeToScVal(Math.round(+$('lev').value*10000),{type:'u32'})))

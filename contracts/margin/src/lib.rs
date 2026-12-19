@@ -203,6 +203,35 @@ impl Margin {
     fn position_factor(env: &Env) -> i128 {
         Self::factor_of(env.clone(), Self::collateral_asset(env.clone()))
     }
+
+    // One-click deposit flow: open if new, else top up collateral and
+    // borrow more in the same Blend submit.
+    pub fn open_or_topup(env: Env, user: Address, collateral: i128, leverage_bps: u32, self_repay_on: bool) -> i128 {
+        assert!(collateral > 0, "collateral must be positive");
+        assert!((10_000..=MAX_LEVERAGE_BPS).contains(&leverage_bps), "leverage out of range 1x-4x");
+        env.storage().persistent().set(&DataKey::SelfRepay(user.clone()), &self_repay_on);
+        if Self::position(env.clone(), user.clone()).is_none() {
+            return Self::open_blend(env, user, collateral, leverage_bps);
+        }
+        user.require_auth();
+        let debt = collateral * (leverage_bps as i128 - 10_000) / 10_000;
+        token::Client::new(&env, &Self::collateral_asset(env.clone()))
+            .transfer(&user, &env.current_contract_address(), &collateral);
+        let me = env.current_contract_address();
+        let requests = vec![&env,
+            BlendRequest { request_type: 2, address: Self::collateral_asset(env.clone()), amount: collateral },
+            BlendRequest { request_type: 4, address: Self::borrow_asset(env.clone()), amount: debt },
+        ];
+        Self::authorize_pool_pull(&env, Self::collateral_asset(env.clone()), collateral);
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        let mut pos = Self::position(env.clone(), user.clone()).unwrap();
+        pos.collateral += collateral;
+        pos.debt += debt;
+        pos.value = pos.collateral + pos.debt;
+        env.storage().persistent().set(&DataKey::Position(user), &pos);
+        pos.debt
+    }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
     /// collateral * (leverage - 1), position value starts at
