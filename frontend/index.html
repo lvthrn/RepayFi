@@ -47,6 +47,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 .homeCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:22px}
 .homeCards .card{animation:floaty 4s ease-in-out infinite}
 .homeCards .card:nth-child(2){animation-delay:.6s}.homeCards .card:nth-child(3){animation-delay:1.2s}.homeCards .card:nth-child(4){animation-delay:1.8s}
+.links a,.links a:visited,.links a:hover,.links a:active{color:#111!important;font-weight:800;text-decoration:underline}
 </style></head><body>
 <nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#" onclick="showPage('intro');return false">Home</a><a href="#" onclick="showPage('vaults');return false">Vaults</a><a href="#" onclick="showPage('deposit');return false">Deposit</a><a href="#" onclick="showPage('points');return false">Points</a><a href="#" onclick="showPage('wrrwa');return false">wrRWA</a><a href="#" onclick="showPage('docs');return false">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
