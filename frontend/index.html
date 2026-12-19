@@ -40,6 +40,13 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}#hfPill{animation:blink 2s infinite}
 @keyframes slideDebt{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
 #debt{display:inline-block;animation:slideDebt .8s ease both}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker{overflow:hidden;border:3px solid #111;background:#ffe600;margin:22px 0;padding:10px 0;font-weight:700}
+.ticker div{display:inline-block;white-space:nowrap;animation:ticker 18s linear infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.homeCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:22px}
+.homeCards .card{animation:floaty 4s ease-in-out infinite}
+.homeCards .card:nth-child(2){animation-delay:.6s}.homeCards .card:nth-child(3){animation-delay:1.2s}.homeCards .card:nth-child(4){animation-delay:1.8s}
 </style></head><body>
 <nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#" onclick="showPage('intro');return false">Home</a><a href="#" onclick="showPage('vaults');return false">Vaults</a><a href="#" onclick="showPage('deposit');return false">Deposit</a><a href="#" onclick="showPage('points');return false">Points</a><a href="#" onclick="showPage('docs');return false">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
@@ -50,6 +57,12 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <p class="lead">Pick a vault. Deposit. Watch your debt shrink.</p>
 <div><button class="btn" onclick="launchApp()">Launch App</button>
 <button class="btn alt" onclick="showPage('vaults')">Explore Vaults</button></div>
+<div class="ticker"><div>rwaUSD Edge 10–14% · rwaUSD Moderate 8–11% · rwaEUR 7–10% · Basket blended · Debt pays itself ·&nbsp;rwaUSD Edge 10–14% · rwaUSD Moderate 8–11% · rwaEUR 7–10% · Basket blended · Debt pays itself ·&nbsp;</div></div>
+<div class="homeCards">
+<div class="card"><b>Debt counter</b><h2 id="debtCounter">$2,000</h2><p class="muted">shrinking live, yield pays principal</p></div>
+<div class="card"><b>rwaUSD Edge</b><h2>10–14%</h2><p class="muted">PT loop heavy, cap 4x</p></div>
+<div class="card"><b>rwaUSD Moderate</b><h2>8–11%</h2><p class="muted">core heavy, cap 3x</p></div>
+<div class="card"><b>rwaEUR</b><h2>7–10%</h2><p class="muted">EURC carry, FX guard</p></div></div>
 <p class="muted">4 vaults · self-repayment · Freighter testnet · mock RWA disclosed</p></section>
 <div id="dapp" style="display:none"><section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
@@ -219,4 +232,4 @@ let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();f
 x.fillStyle='#111111';x.font='16px system-ui';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(start*0.72)+'  paid by yield':'Month 12  flat, fee accrues',40,78)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
-</script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);</script></body></html>
