@@ -48,6 +48,7 @@ enum DataKey {
     BorrowAsset,
     Position(Address),
     SelfRepay(Address),
+    Factor(Address),
 }
 
 #[contract]
@@ -150,7 +151,7 @@ impl Margin {
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
         assert!(amount <= pos.collateral, "exceeds collateral");
         if pos.debt > 0 {
-            let hf_after = (pos.collateral - amount + pos.debt) * LIQUIDATION_FACTOR_BPS / 10_000 * HF_SCALE / pos.debt;
+            let hf_after = (pos.collateral - amount + pos.debt) * Self::position_factor(&env) / 10_000 * HF_SCALE / pos.debt;
             assert!(hf_after >= 12_500_000, "health factor below 1.25");
         }
         let me = env.current_contract_address();
@@ -175,8 +176,8 @@ impl Margin {
     // used margin, free margin, max additional re-borrow.
     pub fn margin_views(env: Env, user: Address) -> (i128, i128, i128, i128, i128) {
         let pos = Self::position(env.clone(), user).expect("no position");
-        let collateral_value = pos.collateral * LIQUIDATION_FACTOR_BPS / 10_000;
-        let liquidation_value = pos.value * LIQUIDATION_FACTOR_BPS / 10_000;
+        let collateral_value = pos.collateral * Self::position_factor(&env) / 10_000;
+        let liquidation_value = pos.value * Self::position_factor(&env) / 10_000;
         let used_margin = pos.debt;
         let free_margin = collateral_value - used_margin;
         let max_debt = pos.collateral * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
@@ -188,6 +189,19 @@ impl Margin {
         let debt = Self::open_blend(env.clone(), user.clone(), collateral, leverage_bps);
         env.storage().persistent().set(&DataKey::SelfRepay(user), &self_repay_on);
         debt
+    }
+
+    // Per-asset liquidation factor: T-bill RWA 95%, XLM 75%, default 90%.
+    pub fn set_factor(env: Env, asset: Address, factor_bps: i128) {
+        Self::admin(env.clone()).require_auth();
+        assert!((1_000..=9_800).contains(&factor_bps), "factor out of range");
+        env.storage().persistent().set(&DataKey::Factor(asset), &factor_bps);
+    }
+    pub fn factor_of(env: Env, asset: Address) -> i128 {
+        env.storage().persistent().get(&DataKey::Factor(asset)).unwrap_or(LIQUIDATION_FACTOR_BPS)
+    }
+    fn position_factor(env: &Env) -> i128 {
+        Self::factor_of(env.clone(), Self::collateral_asset(env.clone()))
     }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
@@ -219,11 +233,11 @@ impl Margin {
     /// Health factor, scaled by HF_SCALE. No position or no debt reports
     /// a large sentinel (effectively infinite).
     pub fn health_factor(env: Env, user: Address) -> i128 {
-        match Self::position(env, user) {
+        match Self::position(env.clone(), user) {
             None => i128::MAX / 2,
             Some(pos) if pos.debt == 0 => i128::MAX / 2,
             Some(pos) => {
-                pos.value * LIQUIDATION_FACTOR_BPS / 10_000 * HF_SCALE / pos.debt
+                pos.value * Self::position_factor(&env) / 10_000 * HF_SCALE / pos.debt
             }
         }
     }
