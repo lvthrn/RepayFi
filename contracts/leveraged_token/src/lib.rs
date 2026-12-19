@@ -16,7 +16,7 @@ enum DataKey {
     Admin, Asset, LeverageBps, FundingBps,
     NavPrice, LastNav, LastLedger,
     LevPrice, FundPrice, Pool,
-    LevBalance(u32, Address), FundBalance(Address), Epoch, LastNavSet,
+    LevBalance(u32, Address), FundBalance(Address), Epoch, LastNavSet, FloorSince,
     LevTotal, FundTotal,
 }
 
@@ -117,8 +117,26 @@ impl LeveragedToken {
                 Self::set(&env, &DataKey::FundPrice, fund);
             }
         }
-        // Floor at 1% of par: rebalance stops, epoch can reset.
-        if lev < SCALE / 100 { lev = SCALE / 100; }
+        // Solvency cap: total claims never exceed pool. If NAV
+        // growth pushes lev+fund claims over pool, leveraged
+        // price is scaled down to what pool can actually pay.
+        let pool = Self::pool(env.clone());
+        let fund_claim = fund_total * Self::fund_price(env.clone()) / SCALE;
+        if lev_total > 0 && pool > fund_claim {
+            let max_lev_price = (pool - fund_claim) * SCALE / lev_total;
+            if lev > max_lev_price { lev = max_lev_price; }
+        }
+        // Floor at 1% of par: rebalance stops, epoch can reset
+        // after 24h grace so holders can redeem at floor first.
+        if lev < SCALE / 100 {
+            lev = SCALE / 100;
+            let fs: u64 = env.storage().instance().get(&DataKey::FloorSince).unwrap_or(0);
+            if fs == 0 {
+                env.storage().instance().set(&DataKey::FloorSince, &env.ledger().timestamp());
+            }
+        } else {
+            env.storage().instance().set(&DataKey::FloorSince, &0u64);
+        }
         Self::set(&env, &DataKey::LevPrice, lev);
         Self::set(&env, &DataKey::LastNav, nav);
         if advance_ledger {
@@ -131,11 +149,15 @@ impl LeveragedToken {
     /// before reset at floor price; new epoch starts at par.
     pub fn reset_epoch(env: Env) -> u32 {
         assert!(Self::lev_price(env.clone()) <= SCALE / 100, "epoch not floored");
+        let fs: u64 = env.storage().instance().get(&DataKey::FloorSince).unwrap_or(0);
+        assert!(fs > 0 && env.ledger().timestamp() >= fs + 86_400,
+            "reset grace 24h: holders redeem at floor first");
         let e = Self::epoch(env.clone()) + 1;
         env.storage().instance().set(&DataKey::Epoch, &e);
         Self::set(&env, &DataKey::LevPrice, SCALE);
         Self::set(&env, &DataKey::LevTotal, 0);
         Self::set(&env, &DataKey::LastNav, Self::nav_price(env.clone()));
+        env.storage().instance().set(&DataKey::FloorSince, &0u64);
         e
     }
 
@@ -265,9 +287,10 @@ mod test {
         env.ledger().set_timestamp(1_000_000 + 86_400);
         c.set_nav_price(&11_000_000);
         let price = c.rebalance();
-        assert!(price > 12_900_000 && price <= 13_100_000);
-        let out = c.redeem_leveraged(&user, &shares, &1_290_000_000);
-        assert!(out > 1_290_000_000 && out <= 1_310_000_000);
+        // solvency cap: pool 300, fund claim 200, lev price capped at par
+        assert_eq!(price, SCALE);
+        let out = c.redeem_leveraged(&user, &shares, &1_000_000_000);
+        assert_eq!(out, 1_000_000_000);
     }
     #[test]
     fn leveraged_nav_down_no_liquidation() {
@@ -331,5 +354,23 @@ mod test {
         c.deposit_leveraged(&user, &1_000_000_000);
         // inception excess must be 0: funding cannot pull backing
         assert_eq!(c.redeem_funding(&user, &fshares, &0), 0);
+    }
+    #[test]
+    fn solvency_cap_claims_never_exceed_pool() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let admin = Address::generate(&env);
+        let user = Address::generate(&env);
+        let asset_id = env.register(mock_rwa::MockRwa, (admin.clone(),));
+        let asset = mock_rwa::MockRwaClient::new(&env, &asset_id);
+        asset.faucet_mint(&user, &10_000_000_000);
+        let id = env.register(LeveragedToken, (admin.clone(), asset_id.clone(), 30_000i128, 82i128));
+        let c = LeveragedTokenClient::new(&env, &id);
+        c.deposit_funding(&user, &2_000_000_000);
+        c.deposit_leveraged(&user, &1_000_000_000);
+        env.ledger().set_timestamp(1_000_000);
+        c.set_nav_price(&10_500_000); // NAV +5%, uncapped claim 315 over pool 300
+        c.rebalance();
+        assert!(c.lev_claim() + c.fund_claim() <= c.pool());
     }
 }
