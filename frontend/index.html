@@ -147,13 +147,13 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <h3>Disclosure</h3><p>Mock RWA and mock Spectra PT on testnet, disclosed for hackathon. APR targets from 19 Dec 2026 rates snapshot, not guarantees. No real funds.</p></section><section id="page-wrrwa" class="card" style="display:none;margin-top:26px"><h2>wrRWA</h2>
 <p class="lead">Your vault share, wrapped for the rest of Stellar.</p>
 <p>Lock vRWA, mint wrRWA 1:1. Balance stays fixed, redemption value rises with vault NAV. Unwrap anytime back to vRWA, redeem RWA at NAV. Contract CCNNKI4LUTKIR3IRWDST6UHSX25I4O5PEIGXLNF76O5C3ASLTQ6U6YDW testnet.</p>
-<div class="homeCards">
-<div class="card"><b>Blend</b><p>Post wrRWA as collateral in an isolated pool, borrow USDC without selling your T-bill position. Roadmap listing, LTV 75-85% target.</p></div>
-<div class="card"><b>Aquarius</b><p>Pair wrRWA/USDC LP, earn swap fees plus AQUA incentives on top of vault yield. Testnet pool route.</p></div>
-<div class="card"><b>Soroswap</b><p>Trade wrRWA instantly, exit without waiting vault redeem. Testnet app and API live.</p></div>
-<div class="card"><b>Templar / XOXNO</b><p>Backup lending markets for wrRWA collateral if Blend pool is full. Roadmap.</p></div>
-<div class="card"><b>Payments / transfer</b><p>Send yield-bearing dollars to anyone, SEP-41 transfer, receiver redeems at NAV.</p></div>
-<div class="card"><b>Multiply (roadmap)</b><p>Isolated leverage markets using wrRWA, segregated from vault funds, user risk.</p></div></div>
+<div>
+<p style="border-top:2px solid #111;padding:14px 0"><b><a href="https://blend.capital" target="_blank" style="color:#111">Blend</a></b> — post wrRWA as collateral in an isolated pool, borrow USDC without selling your T-bill position. Roadmap listing, LTV 75-85% target.</p>
+<p style="border-top:2px solid #111;padding:14px 0"><b><a href="https://aqua.network" target="_blank" style="color:#111">Aquarius</a></b> — pair wrRWA/USDC LP, earn swap fees plus AQUA incentives on top of vault yield. Testnet pool route.</p>
+<p style="border-top:2px solid #111;padding:14px 0"><b><a href="https://app.soroswap.finance" target="_blank" style="color:#111">Soroswap</a></b> — trade wrRWA instantly, exit without waiting vault redeem. Testnet app and API live.</p>
+<p style="border-top:2px solid #111;padding:14px 0"><b>Templar / XOXNO</b> — backup lending markets for wrRWA collateral if Blend pool is full. Roadmap.</p>
+<p style="border-top:2px solid #111;padding:14px 0"><b>Payments / transfer</b> — send yield-bearing dollars to anyone, SEP-41 transfer, receiver redeems at NAV.</p>
+<p style="border-top:2px solid #111;border-bottom:2px solid #111;padding:14px 0"><b>Multiply (roadmap)</b> — isolated leverage markets using wrRWA, segregated from vault funds, user risk.</p></div>
 <h3>Mint wrRWA</h3><label>Pay with</label><select id="mintAsset"><option>mTBILL RWA (direct deposit)</option><option>USDC testnet (swap to RWA)</option><option>EURC testnet (swap to RWA)</option><option>XLM testnet (swap to RWA)</option></select>
 <label>Amount</label><input id="mintAmt" type="number" value="100">
 <button class="btn" onclick="mintWr()">Mint wrRWA</button>
