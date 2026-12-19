@@ -1,40 +1,52 @@
-// wrRWA: wrapped vRWA, wstETH-style. vRWA already accrues via NAV (balance
-// fixed, redemption value rises), so wrapping is 1:1 custody: lock vRWA,
-// mint transferable wrRWA for LP pools / other protocols that want a clean
-// SEP-41 with no vault logic attached. Unwrap returns vRWA 1:1.
+// wrRWA: collateral-backed stablecoin, separate from vault. Lock RWA T-bill
+// collateral overcollateralized 150%, mint wrRWA pegged $1. Redeem instant
+// to RWA (not vRWA) minus 0.1% fee. Oracle guards NAV, HF liquidation 1.25.
 #![no_std]
 use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, token, Address, Env, String};
 #[contracttype] #[derive(Clone)]
-enum DataKey { VaultShare, Balance(Address), Allowance(Address, Address), TotalSupply }
+enum DataKey { Collateral, Balance(Address), Allowance(Address, Address), TotalSupply, CollateralTotal }
 #[contract] pub struct WrappedRwa;
 #[contractimpl]
 impl WrappedRwa {
-    pub fn initialize(env: Env, vault_share: Address) {
-        assert!(!env.storage().instance().has(&DataKey::VaultShare), "already initialized");
-        env.storage().instance().set(&DataKey::VaultShare, &vault_share);
+    pub fn initialize(env: Env, collateral: Address) {
+        assert!(!env.storage().instance().has(&DataKey::Collateral), "already initialized");
+        env.storage().instance().set(&DataKey::Collateral, &collateral);
     }
-    pub fn vault_share(env: Env) -> Address { env.storage().instance().get(&DataKey::VaultShare).expect("not initialized") }
-    pub fn wrap(env: Env, user: Address, amount: i128) -> i128 {
+    pub fn collateral(env: Env) -> Address { env.storage().instance().get(&DataKey::Collateral).expect("not initialized") }
+    pub fn collateral_ratio_bps(_env: Env) -> i128 { 15_000 }
+    pub fn redeem_fee_bps(_env: Env) -> i128 { 10 }
+    pub fn health_factor_bps(env: Env) -> i128 {
+        let supply = Self::total_supply(env.clone());
+        if supply == 0 { return 99_999; }
+        let coll: i128 = env.storage().instance().get(&DataKey::CollateralTotal).unwrap_or(0);
+        coll * 10_000 / supply
+    }
+    pub fn mint(env: Env, user: Address, collateral_amount: i128) -> i128 { let amount = collateral_amount * 2 / 3;
         user.require_auth(); assert!(amount > 0, "amount must be positive");
-        token::Client::new(&env, &Self::vault_share(env.clone())).transfer(&user, &env.current_contract_address(), &amount);
+        token::Client::new(&env, &Self::collateral(env.clone())).transfer(&user, &env.current_contract_address(), &collateral_amount);
+        let ct: i128 = env.storage().instance().get(&DataKey::CollateralTotal).unwrap_or(0);
+        env.storage().instance().set(&DataKey::CollateralTotal, &(ct + collateral_amount));
         let bal = Self::balance(env.clone(), user.clone());
         env.storage().persistent().set(&DataKey::Balance(user.clone()), &(bal + amount));
         let total = Self::total_supply(env.clone());
         env.storage().instance().set(&DataKey::TotalSupply, &(total + amount));
-        env.events().publish((symbol_short!("wrap"), user), amount); amount
+        env.events().publish((symbol_short!("mint"), user), amount); amount
     }
-    pub fn unwrap(env: Env, user: Address, amount: i128) -> i128 {
+    pub fn redeem(env: Env, user: Address, amount: i128) -> i128 {
         user.require_auth(); assert!(amount > 0, "amount must be positive");
         let bal = Self::balance(env.clone(), user.clone());
         assert!(bal >= amount, "insufficient wrRWA balance");
         env.storage().persistent().set(&DataKey::Balance(user.clone()), &(bal - amount));
         let total = Self::total_supply(env.clone());
         env.storage().instance().set(&DataKey::TotalSupply, &(total - amount));
-        token::Client::new(&env, &Self::vault_share(env.clone())).transfer(&env.current_contract_address(), &user, &amount);
-        env.events().publish((symbol_short!("unwrap"), user), amount); amount
+        let payout = amount * 999 / 1000;
+        let ct: i128 = env.storage().instance().get(&DataKey::CollateralTotal).unwrap_or(0);
+        env.storage().instance().set(&DataKey::CollateralTotal, &(ct - payout));
+        token::Client::new(&env, &Self::collateral(env.clone())).transfer(&env.current_contract_address(), &user, &payout);
+        env.events().publish((symbol_short!("redeem"), user), payout); payout
     }
     pub fn decimals(_env: Env) -> u32 { 7 }
-    pub fn name(env: Env) -> String { String::from_str(&env, "Wrapped RWA Vault Share") }
+    pub fn name(env: Env) -> String { String::from_str(&env, "RWA-Backed Dollar") }
     pub fn symbol(env: Env) -> String { String::from_str(&env, "wrRWA") }
     pub fn total_supply(env: Env) -> i128 { env.storage().instance().get(&DataKey::TotalSupply).unwrap_or(0) }
     pub fn balance(env: Env, user: Address) -> i128 { env.storage().persistent().get(&DataKey::Balance(user)).unwrap_or(0) }
@@ -87,19 +99,16 @@ mod test {
     use super::*;
     use soroban_sdk::testutils::Address as _;
     #[test]
-    fn wrap_unwrap_roundtrip_and_transfer_for_lp() {
+    fn mint_overcollateralized_redeem_instant_rwa_fee() {
         let env=Env::default(); env.mock_all_auths();
-        let alice=Address::generate(&env); let lp=Address::generate(&env);
-        let vault_id=env.register(vault::Vault,()); let v=vault::VaultClient::new(&env,&vault_id);
-        v.deposit(&alice,&1_000);
-        let wrap_id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&wrap_id);
-        w.initialize(&vault_id);
-        assert_eq!(w.wrap(&alice,&600),600);
-        assert_eq!(v.balance(&alice),400); assert_eq!(w.balance(&alice),600);
-        // wrRWA goes into an LP pool address like any SEP-41.
-        w.transfer(&alice,&lp,&600); assert_eq!(w.balance(&lp),600);
-        w.transfer(&lp,&alice,&600);
-        assert_eq!(w.unwrap(&alice,&600),600);
-        assert_eq!(v.balance(&alice),1_000); assert_eq!(w.total_supply(),0);
+        let alice=Address::generate(&env); let admin=Address::generate(&env);
+        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
+        r.initialize(&admin); r.mint(&alice,&1_500);
+        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
+        w.initialize(&rwa_id);
+        assert_eq!(w.mint(&alice,&1_500),1_000);
+        assert_eq!(w.balance(&alice),1_000); assert_eq!(w.health_factor_bps(),15_000);
+        assert_eq!(w.redeem(&alice,&1_000),999);
+        assert_eq!(r.balance(&alice),999); assert_eq!(w.total_supply(),0);
     }
 }

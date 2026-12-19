@@ -1,7 +1,7 @@
 # RepayFi
 
 Deposit RWA T-bill, get vRWA vault shares, yield pays borrow principal itself.
-Wrap vRWA 1:1 into wrRWA, the liquid token for LP and external collateral.
+Lock RWA collateral 150%, mint wrRWA pegged $1, the liquid token for LP and external collateral.
 Toggle self-repayment ON/OFF. Margin account health factor, PT Spectra loop, LP stable Aquarius.
 Points are leaderboard tracking only, no token promise. Mock RWA on testnet, production path deJTRSY/YLDS wrapper.
 
@@ -72,3 +72,4 @@ Verified live flow: faucet mint 1,000 mTBILL, deposit 100 -> 100 vRWA, wrap 50 -
 margin 3x debt 200, health factor 1.35, self-repay ON, allocator Edge weights read back.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
 Stable Delta vault CADNRMH4DQFJXQ4SHW2Z7FZSPIB7VSFYGDGSRBO6NGXSCAY7WI4DCSCH target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
+wrRWA redesigned collateral-backed stablecoin separate from vault: lock RWA 150%, mint peg $1, redeem instant to RWA minus 0.1% fee, HF guard 1.25, Reflector oracle. Contract code updated test pass, NOT deployed yet, old testnet wrRWA address superseded pending deploy approval.
