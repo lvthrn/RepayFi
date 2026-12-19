@@ -102,6 +102,25 @@ impl Margin {
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         debt
     }
+
+    // Re-borrow against margin freed by self-repayment, up to leverage cap.
+    pub fn reborrow_blend(env: Env, user: Address, amount: i128) -> i128 {
+        user.require_auth();
+        assert!(amount > 0, "amount must be positive");
+        let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
+        let max_debt = pos.collateral * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
+        assert!(pos.debt + amount <= max_debt, "exceeds leverage cap");
+        let me = env.current_contract_address();
+        let requests = vec![&env,
+            BlendRequest { request_type: 4, address: Self::borrow_asset(env.clone()), amount },
+        ];
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        pos.debt += amount;
+        pos.value = pos.collateral + pos.debt;
+        env.storage().persistent().set(&DataKey::Position(user), &pos);
+        pos.debt
+    }
     // Repay Blend debt with borrow asset pulled from user, then withdraw the
     // freed collateral share back to the user. Full repay closes position.
     pub fn repay_blend(env: Env, user: Address, amount: i128) -> i128 {
