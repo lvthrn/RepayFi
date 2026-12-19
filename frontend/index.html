@@ -114,7 +114,9 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <label>Health factor</label><div class="gauge"><i id="gauge"></i></div>
 <div class="row"><span class="muted">Liquidation 1.00</span><b id="hf">1.35</b></div>
 <div style="border-top:1px solid #e3e8e0;margin-top:16px;padding-top:14px">
-<div class="row"><b>Simulate manually</b><span class="pill" id="simVault">rwaUSD Edge</span></div>
+<div class="row"><b>Simulate manually</b><select id="simVaultSel" onchange="simVaultChange()" style="width:auto;padding:8px 14px;border-radius:999px;font-weight:700">
+<option value="edge">rwaUSD Edge</option><option value="moderate">rwaUSD Moderate</option><option value="eur">rwaEUR</option>
+<option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option><option value="basket">Basket</option></select></div>
 <label>Borrow liquid <b id="simBorrowLabel">20%</b> · <span id="simBorrowAmt">$200</span></label>
 <input id="simBorrow" type="range" min="0" max="50" step="5" value="20" oninput="simCalc(true)">
 <label>Days <b id="simDaysLabel">30 days</b></label>
@@ -130,7 +132,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <div class="stat"><span>Points after period</span><b id="simPts" style="font-size:20px!important">1,000</b></div>
 </div>
 <p class="muted" style="font-size:13px;line-height:1.6" id="simNote">Estimates use selected vault APR on current collateral. Self-repayment ON pays debt first, excess grows collateral and points. Not a guarantee.</p>
-<button class="btn" style="width:100%" onclick="tick()">Simulate 30 Days</button>
+<button class="btn" style="width:100%" onclick="tick()">Simulate</button>
 </div></div></section>
 
 
@@ -233,7 +235,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <tr><td>2</td><td>GVAULT…X2</td><td>39,870</td><td>Orbit</td></tr>
 <tr><td>3</td><td>You</td><td id="pts4">1,000</td><td>Starter</td></tr></table>
 <p class="muted">Tiers Starter, Builder, Orbit. Points leaderboard tracking only, excluded from APR, no token promise.</p></section></main><script>
-let coll=1000,debt=200,pts=1000,simDays=0,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+let coll=1000,debt=200,pts=1000,simDays=0,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US'),fmt2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function hf(){return debt<=0?99:coll*0.75/debt}
 function vaultApr(){let v=$('vaultSel')?$('vaultSel').value:'edge';return {edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v]}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
@@ -301,12 +303,13 @@ function showBreakdown(k){const b=BD[k];$('bdTitle').textContent=b.t;$('bdAddr')
 const tb=document.getElementById('bdBody');if(!tb)return;
 tb.innerHTML=b.rows.map(r=>'<tr><td><b>'+r[0]+'</b><br><span class="muted">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')
 +'<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>'+b.total+'</b></td><td>Before points</td></tr>';}
+function simVaultChange(){$('vaultSel').value=$('simVaultSel').value;selectVault()}
 function simCalc(sync){let bp=+$('simBorrow').value;if(sync&&$('lev')){$('lev').value=Math.min(bp,+$('lev').max);preview()}let days=+$('simDaysInput').value;let apr=vaultApr();let borrow=coll*bp/100;let daily=coll*apr/100/365;let yPeriod=daily*days;let debtAfter=on?Math.max(0,borrow-yPeriod):borrow;let collAfter=coll+(on?Math.max(0,yPeriod-borrow):yPeriod);
 $('simBorrowLabel').textContent=bp+'%';$('simBorrowAmt').textContent=fmt(borrow)+' liquid';$('simDaysLabel').textContent=days+' days';
-$('simDaily').textContent=fmt(daily);$('simWeekly').textContent=fmt(daily*7);$('simMonthly').textContent=fmt(daily*30);$('simYearly').textContent=fmt(daily*365);
+$('simDaily').textContent=fmt2(daily);$('simWeekly').textContent=fmt2(daily*7);$('simMonthly').textContent=fmt2(daily*30);$('simYearly').textContent=fmt(daily*365);
 $('simDebtAfter').textContent=fmt(debtAfter);$('simPayoff').textContent=borrow<=0?'no borrow':(daily>0?Math.ceil(borrow/daily)+' days':'-');
 $('simHf').textContent=borrow<=0?'∞':(coll*0.75/borrow).toFixed(2);$('simPts').textContent=Math.round(collAfter).toLocaleString();
-if($('vaultSel'))$('simVault').textContent=$('vaultSel').selectedOptions[0].textContent;
+if($('vaultSel')&&$('simVaultSel'))$('simVaultSel').value=$('vaultSel').value;
 $('simNote').textContent='At '+apr.toFixed(2)+'% APR on '+fmt(coll)+' collateral, yield '+fmt(yPeriod)+' in '+days+' days. '+(on?'Self-repayment ON: debt '+fmt(borrow)+' → '+fmt(debtAfter)+', excess grows collateral and points.':'Self-repayment OFF: yield grows collateral, debt stays '+fmt(borrow)+' and borrow fee runs.')+' Estimate, not a guarantee.'}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
 let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow';if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;simCalc()}}
@@ -365,7 +368,7 @@ async function depositTestnet(){
 function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value)/100;pts=coll;simDays=0;$('log').textContent='Position opened: '+fmt(coll)+' collateral locked, '+fmt(debt)+' liquid borrow to wallet, vRWA shares minted, strategy locked.';render()}
 let rebal=false;function flipRebal(){rebal=!rebal;$('rebalToggle').classList.toggle('off',!rebal);$('rebalText').textContent=rebal?'ON: altcoin gains auto-sell into USDY, profit locked, HF rises.':'Optional: OFF, gains ride. HF protection always auto-ON below threshold.'}
 function flip(){on=!on;setTimeout(()=>{if($('simBorrow'))simCalc()},0);$('toggle').classList.toggle('off',!on);$('toggleText').textContent=on?'Yield pays principal automatically':'Yield accumulates, borrow fee runs';draw()}
-function tick(){simDays+=30;let apr=vaultApr();let y=coll*apr/100/12;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='Day '+simDays+': 30 days yield at '+apr.toFixed(2)+'% APR '+fmt(y)+': '+fmt(paid)+' repaid debt'+(y>paid?', excess '+fmt(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='Day '+simDays+': 30 days yield at '+apr.toFixed(2)+'% APR '+fmt(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts=coll;render()}
+function tick(){let days=$('simDaysInput')?+$('simDaysInput').value:30;let bp=$('simBorrow')?+$('simBorrow').value:20;debt=coll*bp/100;simDays+=days;let apr=vaultApr();let y=coll*apr/100*days/365;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+': '+fmt2(paid)+' repaid debt'+(y>paid?', excess '+fmt2(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts=coll;render()}
 function repayManual(){let amt=+$('adjAmt').value||0;if(amt<=0||debt<=0){$('log').textContent='Nothing to repay: debt is '+fmt(debt)+'.';return}let paid=Math.min(debt,amt);debt-=paid;$('log').textContent='Repaid '+fmt(paid)+' manually. Debt now '+fmt(debt)+', health factor '+(debt<=0?'no debt':hf().toFixed(2))+'.';render()}
 function reborrow(){let amt=+$('adjAmt').value||0;let cap=+$('lev').max||50;let maxDebt=coll*cap/100;if(amt<=0){$('log').textContent='Enter a re-borrow amount first.';return}if(debt>=maxDebt){$('log').textContent='Already at liquid borrow cap '+cap+'%, max debt '+fmt(maxDebt)+'. Repay or add collateral first.';return}let add=Math.min(amt,maxDebt-debt);debt+=add;$('log').textContent='Re-borrowed '+fmt(add)+' against freed margin, liquid to wallet. Debt now '+fmt(debt)+' of max '+fmt(maxDebt)+', health factor '+hf().toFixed(2)+'. Self-repayment will eat it again.';render()}
 function unwind(){$('log').textContent='Unwound. Debt repaid from position, equity '+fmt(coll)+' returned, shares burned.';debt=0;render()}
