@@ -44,7 +44,14 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#vaults">Vault</a><a href="#vault">Margin</a><a href="#points">Points</a><a href="https://github.com/lvthrn/RepayFi" target="_blank">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
 <main class="wrap">
-<section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
+<section id="intro" style="min-height:72vh;display:flex;flex-direction:column;justify-content:center">
+<div class="pill">Stellar Testnet · Mock RWA Demo</div>
+<h1>Deposit T-bills.<br>Debt pays itself.</h1>
+<p class="lead">Pick a vault. Deposit. Watch your debt shrink.</p>
+<div><button class="btn" onclick="launchApp()">Launch App</button>
+<button class="btn alt" onclick="launchApp();document.getElementById('vaults').scrollIntoView({behavior:'smooth'})">Explore Vaults</button></div>
+<p class="muted">4 vaults · self-repayment · Freighter testnet · mock RWA disclosed</p></section>
+<div id="dapp" style="display:none"><section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
 <p class="muted" style="font-size:18px;line-height:1.6">Deposit RWA, receive liquid rRWA shares, borrow on Blend, loop into PT + stable LP. Flip self-repayment ON and yield shrinks your debt every epoch.</p>
 <div class="row" style="justify-content:flex-start"><button class="btn" onclick="document.getElementById('vault').scrollIntoView({behavior:'smooth'})">Open Vault</button>
@@ -135,14 +142,15 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <div class="step"><b>03 Borrow + loop</b><p class="muted">Blend USDC into PT Spectra and Aquarius stable LP.</p></div>
 <div class="step"><b>04 Self-repay</b><p class="muted">Yield routes to principal when ON. Debt shrinks, HF rises.</p></div>
 </div></section>
-</main><script>
+</div></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 
-function startEarning(v){$('vaultSel').value=v;selectVault();document.getElementById('vault').scrollIntoView({behavior:'smooth'});$('amt').focus();}
+function launchApp(){document.getElementById('intro').style.display='none';document.getElementById('dapp').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();document.getElementById('vault').scrollIntoView({behavior:'smooth'});$('amt').focus();}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 
