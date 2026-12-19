@@ -215,8 +215,9 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <tr><td>2</td><td>GVAULT…X2</td><td>39,870</td><td>Orbit</td></tr>
 <tr><td>3</td><td>You</td><td id="pts4">1,000</td><td>Starter</td></tr></table>
 <p class="muted">Tiers Starter, Builder, Orbit. Points leaderboard tracking only, excluded from APR, no token promise.</p></section></main><script>
-let coll=1000,debt=200,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+let coll=1000,debt=200,pts=1000,simDays=0,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:coll*0.75/debt}
+function vaultApr(){let v=$('vaultSel')?$('vaultSel').value:'edge';return {edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v]}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
@@ -283,7 +284,7 @@ const tb=document.getElementById('bdBody');if(!tb)return;
 tb.innerHTML=b.rows.map(r=>'<tr><td><b>'+r[0]+'</b><br><span class="muted">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')
 +'<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>'+b.total+'</b></td><td>Before points</td></tr>';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
-let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v];$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow'}
+let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow'}
 let walletAddress=null;
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
@@ -336,10 +337,10 @@ async function depositTestnet(){
     $('log').innerHTML='Deposit + margin open submitted '+sent2.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent2.hash+'">view margin tx</a>. Liquid borrow '+$('lev').value+'% of collateral to wallet, self-repayment '+(on?'ON':'OFF')+'.';openPos();
   }catch(e){$('log').textContent='Deposit failed: '+(e.message||e)+'. Need mTBILL balance first, mint via testnet faucet flow.'}
 }
-function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value)/100;pts+=coll;$('log').textContent='Position opened: '+fmt(coll)+' collateral locked, '+fmt(debt)+' liquid borrow to wallet, vRWA shares minted, strategy locked.';render()}
+function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value)/100;pts=coll;simDays=0;$('log').textContent='Position opened: '+fmt(coll)+' collateral locked, '+fmt(debt)+' liquid borrow to wallet, vRWA shares minted, strategy locked.';render()}
 let rebal=false;function flipRebal(){rebal=!rebal;$('rebalToggle').classList.toggle('off',!rebal);$('rebalText').textContent=rebal?'ON: altcoin gains auto-sell into USDY, profit locked, HF rises.':'Optional: OFF, gains ride. HF protection always auto-ON below threshold.'}
 function flip(){on=!on;$('toggle').classList.toggle('off',!on);$('toggleText').textContent=on?'Yield pays principal automatically':'Yield accumulates, borrow fee runs';draw()}
-function tick(){let y=(coll+debt)*0.12/12;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='30 days yield '+fmt(y)+': '+fmt(paid)+' repaid debt'+(y>paid?', excess '+fmt(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='30 days yield '+fmt(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts+=25;render()}
+function tick(){simDays+=30;let apr=vaultApr();let y=coll*apr/100/12;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='Day '+simDays+': 30 days yield at '+apr.toFixed(2)+'% APR '+fmt(y)+': '+fmt(paid)+' repaid debt'+(y>paid?', excess '+fmt(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='Day '+simDays+': 30 days yield at '+apr.toFixed(2)+'% APR '+fmt(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts=coll;render()}
 function repayManual(){let amt=+$('adjAmt').value||0;if(amt<=0||debt<=0){$('log').textContent='Nothing to repay: debt is '+fmt(debt)+'.';return}let paid=Math.min(debt,amt);debt-=paid;$('log').textContent='Repaid '+fmt(paid)+' manually. Debt now '+fmt(debt)+', health factor '+(debt<=0?'no debt':hf().toFixed(2))+'.';render()}
 function reborrow(){let amt=+$('adjAmt').value||0;let cap=+$('lev').max||50;let maxDebt=coll*cap/100;if(amt<=0){$('log').textContent='Enter a re-borrow amount first.';return}if(debt>=maxDebt){$('log').textContent='Already at liquid borrow cap '+cap+'%, max debt '+fmt(maxDebt)+'. Repay or add collateral first.';return}let add=Math.min(amt,maxDebt-debt);debt+=add;$('log').textContent='Re-borrowed '+fmt(add)+' against freed margin, liquid to wallet. Debt now '+fmt(debt)+' of max '+fmt(maxDebt)+', health factor '+hf().toFixed(2)+'. Self-repayment will eat it again.';render()}
 function unwind(){$('log').textContent='Unwound. Debt repaid from position, equity '+fmt(coll)+' returned, shares burned.';debt=0;render()}
