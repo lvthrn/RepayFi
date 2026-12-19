@@ -112,3 +112,6 @@ Architecture disclosure: pooled Blend commingled, Blend interest not reconciled,
 - No native LST or LRT on Stellar (not proof of stake). xSolvBTC, sUSDe, USDY already live on Stellar are used as-is; bridge operations are not RepayFi's, issuer and bridge risk disclosed.
 - Auto-rebalance: profit-taking on altcoin rises is optional per user; off means gains ride untouched. HF below threshold forces auto-deleverage regardless of toggles. AQUA rewards auto-sell to XLM/USDC each epoch with slippage guard.
 - Disclosure: sleeve routing to Gami, sUSDe, USDY, Aquarius LP and xSolvBTC is strategy design on testnet with mock RWA; live mainnet routing, allocator enforcement and keeper execution remain roadmap, not claimed live.
+
+## xvRWA leveraged token (20 Dec 2026, testnet deployed)
+Mooncake-style unliquidable leveraged token on vRWA: no lending, no liquidation, leveraged + funding positions, auto-rebalance, redeem at NAV. 2xvRWA CA566LZLQDCOJYVJNPTMQAZT36PDJMOCNJNIXEIWWZXIUGXFSY6IGH7T, 3xvRWA CBSAGVUBUHIRCT42DZLM3OIZKNH6PTULOGPTW6YO2IR5MMFLHF22TXVT, funding 0.82% annual, funding seeded 200 mTBILL per pool. Proven on-chain: deposit 100 into 3xvRWA, NAV +10%, price 1.30, redeem 130. Mock NAV oracle admin-set on testnet, disclosed. Yield modes: pay debt / compound / convert xvRWA / paid as wrRWA. Not risk free.

@@ -16,3 +16,6 @@ Architecture disclosure: pooled Blend commingled, Blend interest not reconciled,
 ## Update 20 Dec 2026 — liquid borrow, Stable Delta, Altcoin Maxi
 
 Deposit collateral, borrow liquid to wallet, yield self-repays. Stable Delta: Gami 30%, sUSDe 25%, USDY 20%, PYUSD/USDC LP 20%, buffer 5%, blended 6.19% unlevered, about 11.56% at 2x internal leverage, max liquid borrow 50%. Altcoin Maxi CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD: XLM/USDC LP 35%, xSolvBTC/SolvBTC 25%, XLM/AQUA LP 15%, USDY 20%, buffer 5%, estimated 7-11% APR plus price gains, max liquid borrow 30% default 20%. Profit-taking rebalance optional per user; HF protection forced auto-ON below threshold. AQUA rewards auto-sell. Strategy locks at deposit. Sleeve routing mainnet is roadmap, testnet mock disclosed.
+
+## xvRWA (20 Dec 2026)
+2xvRWA CA566LZLQDCOJYVJNPTMQAZT36PDJMOCNJNIXEIWWZXIUGXFSY6IGH7T, 3xvRWA CBSAGVUBUHIRCT42DZLM3OIZKNH6PTULOGPTW6YO2IR5MMFLHF22TXVT. Unliquidable leveraged token, funding position, redeem NAV, mock NAV oracle disclosed. Yield modes pay debt, compound, xvRWA, wrRWA.

@@ -133,6 +133,12 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <div class="muted" style="font-size:13px;line-height:1.6">Borrow proceeds go liquid to your wallet, collateral stays working in the vault. Strategy locks at deposit. LP rewards auto-sell to XLM/USDC. Points excluded from APR.</div>
 <div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
 <button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
+<label>Yield mode</label><select id="yieldMode" onchange="yieldModeChange()">
+<option value="repay">Pay debt (self-repayment)</option>
+<option value="compound">Compound into collateral</option>
+<option value="xv">Convert yield to xvRWA (double dip)</option>
+<option value="wr">Pay yield as wrRWA (liquid stablecoin)</option></select>
+<p class="muted" style="font-size:13px" id="yieldModeNote">Yield pays interest first, then principal. HF rises.</p>
 <div class="row" id="rebalRow" style="margin-top:14px;display:none"><div><b>Profit-taking rebalance (Altcoin Maxi only)</b><div class="muted" id="rebalText">Optional: OFF, gains ride. HF protection always auto-ON below threshold.</div></div>
 <button class="toggle off" id="rebalToggle" aria-label="Toggle profit taking rebalance" onclick="flipRebal()"></button></div>
 <button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="openPos()">Demo Mode: Try without Wallet</button>
@@ -175,6 +181,12 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 
 
 
+<section class="card" style="margin-top:26px"><h2>xvRWA — leveraged vault token</h2>
+<p class="muted">Unliquidable leveraged long on vRWA, Mooncake-style: no lending, no liquidation, hold and APY accrues into token price. Funding position earns the funding fee. Redeem at NAV or sell the pool. Not risk free: funding can rise, volatility decay, NAV down 33% wipes 3x.</p>
+<table><tr><th>Token</th><th>Leverage</th><th>Est. net APR (Edge)</th><th>Contract (testnet)</th></tr>
+<tr><td><b>2xvRWA</b></td><td>2x</td><td><b>18.64%</b></td><td><a href="https://stellar.expert/explorer/testnet/contract/CA566LZLQDCOJYVJNPTMQAZT36PDJMOCNJNIXEIWWZXIUGXFSY6IGH7T" target="_blank">CA566LZLQDCOJYVJNPTMQAZT36PDJMOCNJNIXEIWWZXIUGXFSY6IGH7T</a></td></tr>
+<tr><td><b>3xvRWA</b></td><td>3x</td><td><b>27.55%</b></td><td><a href="https://stellar.expert/explorer/testnet/contract/CBSAGVUBUHIRCT42DZLM3OIZKNH6PTULOGPTW6YO2IR5MMFLHF22TXVT" target="_blank">CBSAGVUBUHIRCT42DZLM3OIZKNH6PTULOGPTW6YO2IR5MMFLHF22TXVT</a></td></tr></table>
+<p class="muted">Proven on testnet: deposit 100 mTBILL into 3xvRWA, NAV +10%, price 1.30, redeem 130 mTBILL. Funding seeded 200 mTBILL per pool. Mock NAV oracle admin-set on testnet, disclosed.</p></section>
 <section class="card" style="margin-top:26px"><h2>Vault Breakdown</h2><div style="margin:12px 0">
 <button class="btn" onclick="showBreakdown('edge')">rwaUSD Edge</button>
 <button class="btn alt" onclick="showBreakdown('moderate')">rwaUSD Moderate</button>
@@ -367,6 +379,7 @@ async function depositTestnet(){
 }
 function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value)/100;pts=coll;simDays=0;$('log').textContent='Position opened: '+fmt(coll)+' collateral locked, '+fmt(debt)+' liquid borrow to wallet, vRWA shares minted, strategy locked.';render()}
 let rebal=false;function flipRebal(){rebal=!rebal;$('rebalToggle').classList.toggle('off',!rebal);$('rebalText').textContent=rebal?'ON: altcoin gains auto-sell into USDY, profit locked, HF rises.':'Optional: OFF, gains ride. HF protection always auto-ON below threshold.'}
+function yieldModeChange(){let m=$('yieldMode').value;let notes={repay:'Yield pays interest first, then principal. HF rises.',compound:'Yield compounds into collateral, debt fee runs.',xv:'Yield converts to xvRWA 2x/3x double dip, collateral stays safe.',wr:'Yield paid as wrRWA liquid stablecoin each epoch.'};$('yieldModeNote').textContent=notes[m];if(m!=='repay'&&on)flip();if(m==='repay'&&!on)flip()}
 function flip(){on=!on;setTimeout(()=>{if($('simBorrow'))simCalc()},0);$('toggle').classList.toggle('off',!on);$('toggleText').textContent=on?'Yield pays principal automatically':'Yield accumulates, borrow fee runs';draw()}
 function tick(){let days=$('simDaysInput')?+$('simDaysInput').value:30;let bp=$('simBorrow')?+$('simBorrow').value:20;debt=coll*bp/100;simDays+=days;let apr=vaultApr();let y=coll*apr/100*days/365;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+': '+fmt2(paid)+' repaid debt'+(y>paid?', excess '+fmt2(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts=coll;render()}
 function repayManual(){let amt=+$('adjAmt').value||0;if(amt<=0||debt<=0){$('log').textContent='Nothing to repay: debt is '+fmt(debt)+'.';return}let paid=Math.min(debt,amt);debt-=paid;$('log').textContent='Repaid '+fmt(paid)+' manually. Debt now '+fmt(debt)+', health factor '+(debt<=0?'no debt':hf().toFixed(2))+'.';render()}
