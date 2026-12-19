@@ -1,0 +1,39 @@
+// RepayFi auto-earn keeper (testnet).
+// One tick: read allocator weights + guard, accrue backed yield into the
+// vault (admin pulls real mTBILL), route yield into margin self-repayment.
+// Dry-run by default; pass --execute to send transactions.
+// Env: STELLAR_BIN, SOURCE, VAULT, MARGIN, ALLOCATOR, USER, MODE,
+//      YIELD_AMOUNT (stroops), SPREAD_BPS
+import { execFileSync } from 'node:child_process';
+const bin = process.env.STELLAR_BIN || `${process.env.HOME}/workspace/tools/stellar`;
+const source = process.env.SOURCE || 'orbit-testnet';
+const vault = process.env.VAULT || 'CAQKZL23PZI5JC7WP5PPQPKZ2W3IVA2TAAFKZMVYQ25YEL3ZBCLOKUYQ';
+const margin = process.env.MARGIN || 'CB66Q6W3MWBVR2EPKDJJ6S3SLWGZHJBA7G5XJIVN5FPNNP4KGZ7LPYMU';
+const allocator = process.env.ALLOCATOR || 'CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD';
+const user = process.env.USER || 'GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV';
+const mode = process.env.MODE || 'Edge';
+const yieldAmount = process.env.YIELD_AMOUNT || '100000';
+const spreadBps = process.env.SPREAD_BPS || '200';
+const execute = process.argv.includes('--execute');
+function invoke(id, fn, args = [], send = false) {
+  const a = ['contract','invoke','--id',id,'--source',source,'--network','testnet'];
+  if (send) a.push('--send=yes');
+  a.push('--',fn,...args);
+  const out = execFileSync(bin,a,{encoding:'utf8'});
+  return out.trim().split('\n').at(-1);
+}
+const weights = invoke(allocator,'weights',['--mode',mode]);
+const assets = invoke(vault,'total_assets');
+const nav = invoke(vault,'nav');
+const hf = invoke(margin,'health_factor',['--user',user]);
+const guard = invoke(allocator,'guard_unwind',['--spread_bps',spreadBps,'--health_factor',hf.replaceAll('"','')]);
+const selfRepay = invoke(margin,'self_repay',['--user',user]);
+console.log(JSON.stringify({mode,weights:JSON.parse(weights),vault_assets:assets,nav,health_factor:hf,spread_bps:spreadBps,guard_unwind:guard,self_repay:selfRepay,yield_amount:yieldAmount,execute},null,2));
+if (!execute) { console.log('dry-run: pass --execute to accrue yield and self-repay'); process.exit(0); }
+if (guard === 'true') {
+  console.log('guard unwind: routing yield to debt repayment only');
+} else {
+  console.log('accrue_yield', invoke(vault,'accrue_yield',['--amount',yieldAmount],true));
+}
+console.log('repay_from_yield', invoke(margin,'repay_from_yield',['--user',user,'--amount',yieldAmount],true));
+console.log('position', invoke(margin,'position',['--user',user]));
