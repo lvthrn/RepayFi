@@ -97,7 +97,7 @@ body.dark .btn.alt{background:#111;color:#fff;border-color:#fff}body.dark .muted
 <option value="moderate">rwaUSD Moderate</option>
 <option value="eur">rwaEUR</option>
 <option value="basket">Basket</option><option value="stable">Stable Delta</option></select>
-<label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option>USDC testnet (auto-swap to RWA, roadmap)</option><option>EURC testnet (rwaEUR vault)</option></select>
+<label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option disabled>USDC testnet (auto-swap roadmap, not live)</option><option disabled>EURC testnet (roadmap, not live)</option></select>
 <label>Amount</label><input id="amt" type="number" value="1000" min="0">
 <label>Leverage <b id="levLabel">3.0x</b></label><input id="lev" type="range" min="1" max="4" step="0.5" value="3" oninput="preview()">
 <div class="row"><span class="muted">You receive</span><b id="receive">1,000 vRWA</b></div>
@@ -170,9 +170,9 @@ body.dark .btn.alt{background:#111;color:#fff;border-color:#fff}body.dark .muted
 <div class="card"><b>You receive</b><h2 id="mintRecv">107.04 wrRWA</h2><p class="muted">NAV 1.00, before swap fee</p></div></div>
 <p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, mint at 150% collateral mint wrRWA. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p></div>
 <p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section><section id="page-points" class="card" style="display:none;margin-top:26px"><h2>Points</h2>
-<p class="lead">Earn by depositing. Climb by staying.</p>
+<p class="lead">Points equal your vRWA share balance. Deposit more, hold more.</p>
 <div class="homeCards"><div class="card"><b>Your points</b><h2 id="pts3">1,000</h2><p class="muted">Rank 3 demo</p></div>
-<div class="card"><b>Deposit</b><h2>1 pt / $1 / day</h2><p class="muted">all 5 vaults</p></div>
+<div class="card"><b>Deposit</b><h2>1 pt / 1 vRWA share</h2><p class="muted">all 5 vaults</p></div>
 <div class="card"><b>Self-repay ON</b><h2>+20%</h2><p class="muted">boost while debt shrinks</p></div>
 <div class="card"><b>wrRWA LP</b><h2>+50%</h2><p class="muted">liquidity boost roadmap</p></div></div>
 <h3>Leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th><th>Tier</th></tr>
@@ -209,16 +209,26 @@ function launchApp(){showPage('vaults');return;document.getElementById('intro').
 function mintPreview(){const a=$('mintAsset').value,amt=+$('mintAmt').value||0;
 const rates={'mTBILL':[1,'mTBILL'],'USDC':[1,'USDC'],'EURC':[1.0704,'EURC'],'XLM':[0.12139,'XLM']};
 const k=Object.keys(rates).find(x=>a.startsWith(x))||'mTBILL';const r=rates[k];
-$('mintPay').textContent=amt+' '+r[1];$('mintRate').textContent='1 '+r[1]+' = '+r[0]+' wrRWA';
-$('mintRecv').textContent=(amt*r[0]).toFixed(2)+' wrRWA';}
+$('mintPay').textContent=amt+' '+r[1];$('mintRate').textContent='150% collateral, NAV $'+r[0];
+$('mintRecv').textContent=(amt*r[0]/1.5).toFixed(2)+' wrRWA';}
 document.addEventListener('change',e=>{if(e.target.id==='mintAsset'||e.target.id==='mintAmt')mintPreview()});
 document.addEventListener('input',e=>{if(e.target.id==='mintAmt')mintPreview()});mintPreview();
 async function mintWr(){
   const asset=$('mintAsset').value, amt=+$('mintAmt').value||0;
   if(!asset.startsWith('mTBILL')){$('mintLog').textContent='Swap route: '+asset+' -> mTBILL via Soroswap testnet, then deposit + wrap. Integration roadmap, direct mTBILL mint is live.';return}
-  $('mintLog').textContent='Minting wrRWA: deposit '+amt+' mTBILL to Edge vault, receive vRWA, mint at 150% collateral. Approve Freighter steps.';
-  $('vaultSel').value='edge';$('amt').value=amt;await depositTestnet();
-  $('mintLog').textContent='Deposit submitted. Mint wrRWA against RWA collateral next, contract CBAVWQ54R5XU5T7HTFVCIFNXMGVNYSBP2C7KGZLPLXGBK2IL4CYPV4Q6.';
+  if(!walletAddress){await connect();if(!walletAddress)return}
+  try{
+    const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const account=await rpc.getAccount(walletAddress);
+    const wr=new StellarSdk.Contract('CBAVWQ54R5XU5T7HTFVCIFNXMGVNYSBP2C7KGZLPLXGBK2IL4CYPV4Q6');
+    let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(wr.call('mint',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(BigInt(Math.round(amt*10000000)),{type:'i128'})))
+      .setTimeout(120).build();
+    tx=await rpc.prepareTransaction(tx);
+    const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
+    const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
+    $('mintLog').innerHTML='Mint wrRWA submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx</a>. Collateral locked 150%, redeem instant to RWA minus 0.1%.';
+  }catch(e){$('mintLog').textContent='Mint failed: '+(e.message||e)+'. Need mTBILL balance, faucet first.'}
 }
 function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();showPage('deposit');$('amt').focus();}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4,stable:2};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
@@ -277,7 +287,17 @@ async function depositTestnet(){
     tx=await rpc.prepareTransaction(tx);
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
-    $('log').innerHTML='Deposit submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx on Stellar Expert</a>';openPos();
+    $('log').innerHTML='Deposit submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx</a>. Opening margin position next, approve Freighter.';
+    const margin=new StellarSdk.Contract('CAVF3UFIN32I3GTHJYANCWINQUIWV27NUOBFQ2LJFMQP5EJYHWMAEH4J');
+    const acc2=await rpc.getAccount(walletAddress);
+    let tx2=new StellarSdk.TransactionBuilder(acc2,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(margin.call('open',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(amount,{type:'i128'}),StellarSdk.nativeToScVal(Math.round(+$('lev').value*10000),{type:'u32'})))
+      .addOperation(margin.call('set_self_repay',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(on,{type:'bool'})))
+      .setTimeout(120).build();
+    tx2=await rpc.prepareTransaction(tx2);
+    const signed2=await window.freighterApi.signTransaction(tx2.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
+    const sent2=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed2.signedTxXdr||signed2,StellarSdk.Networks.TESTNET));
+    $('log').innerHTML='Deposit + margin open submitted '+sent2.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent2.hash+'">view margin tx</a>. Leverage '+$('lev').value+'x, self-repayment '+(on?'ON':'OFF')+'.';openPos();
   }catch(e){$('log').textContent='Deposit failed: '+(e.message||e)+'. Need mTBILL balance first, mint via testnet faucet flow.'}
 }
 function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value-1);pts+=coll;$('log').textContent='Position opened: '+fmt(coll)+' collateral, '+fmt(debt)+' debt, vRWA shares minted.';render()}
