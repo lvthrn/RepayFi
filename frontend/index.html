@@ -163,7 +163,17 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <div class="card"><b>Rate</b><h2 id="mintRate">1 EURC = 1.0704 wrRWA</h2><p class="muted">Reflector testnet EUR feed</p></div>
 <div class="card"><b>You receive</b><h2 id="mintRecv">107.04 wrRWA</h2><p class="muted">NAV 1.00, before swap fee</p></div></div>
 <p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, wrap 1:1 mint wrRWA. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p></div>
-<p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section></main><script>
+<p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section><section id="page-points" class="card" style="display:none;margin-top:26px"><h2>Points</h2>
+<p class="lead">Earn by depositing. Climb by staying.</p>
+<div class="homeCards"><div class="card"><b>Your points</b><h2>1,000</h2><p class="muted">Rank 3 demo</p></div>
+<div class="card"><b>Deposit</b><h2>1 pt / $1 / day</h2><p class="muted">all 5 vaults</p></div>
+<div class="card"><b>Self-repay ON</b><h2>+20%</h2><p class="muted">boost while debt shrinks</p></div>
+<div class="card"><b>wrRWA LP</b><h2>+50%</h2><p class="muted">liquidity boost roadmap</p></div></div>
+<h3>Leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th><th>Tier</th></tr>
+<tr><td>1</td><td>GDEMO…RWA7</td><td>48,210</td><td>Orbit</td></tr>
+<tr><td>2</td><td>GVAULT…X2</td><td>39,870</td><td>Orbit</td></tr>
+<tr><td>3</td><td>You</td><td>1,000</td><td>Starter</td></tr></table>
+<p class="muted">Tiers Starter, Builder, Orbit. Points leaderboard tracking only, excluded from APR, no token promise.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
@@ -174,16 +184,16 @@ $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 function showPage(page){
   const intro=document.getElementById('intro'),dapp=document.getElementById('dapp');
   const vaults=document.getElementById('vaults'),deposit=document.getElementById('vault');
-  const docs=document.getElementById('page-docs');const wr=document.getElementById('page-wrrwa');
+  const docs=document.getElementById('page-docs');const wr=document.getElementById('page-wrrwa');const ptsPage=document.getElementById('page-points');
   const hero=dapp.querySelector('.hero');
   intro.style.display=page==='intro'?'flex':'none';
   dapp.style.display=page==='intro'?'none':'block';
   hero.style.display=page==='deposit'?'grid':'none';
   vaults.style.display=page==='vaults'?'block':'none';
   deposit.style.display=page==='deposit'?'grid':'none';
-  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='wrrwa'?'block':'none';
+  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='wrrwa'?'block':'none';if(ptsPage)ptsPage.style.display=page==='points'?'block':'none';
   document.querySelectorAll('#dapp > section, #dapp > div').forEach(el=>{
-    if(el!==vaults&&el!==deposit&&el!==hero) el.style.display=(page==='points'||page==='vaults')?'':'none';
+    if(el!==vaults&&el!==deposit&&el!==hero) el.style.display=(page==='vaults')?'':'none';
   });
   window.scrollTo({top:0,behavior:'smooth'});
 }
