@@ -329,6 +329,9 @@
                     "symbol": "FundBalance"
                   },
                   {
+                    "u32": 0
+                  },
+                  {
                     "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFCT4"
                   }
                 ]

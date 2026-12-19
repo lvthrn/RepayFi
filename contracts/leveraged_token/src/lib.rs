@@ -16,7 +16,7 @@ enum DataKey {
     Admin, Asset, LeverageBps, FundingBps,
     NavPrice, LastNav, LastLedger,
     LevPrice, FundPrice, Pool,
-    LevBalance(u32, Address), FundBalance(Address), Epoch, LastNavSet, FloorSince,
+    LevBalance(u32, Address), FundBalance(u32, Address), FundEpoch, Epoch, LastNavSet, FloorSince,
     LevTotal, FundTotal,
 }
 
@@ -57,8 +57,10 @@ impl LeveragedToken {
     }
     pub fn lev_claim(env: Env) -> i128 { Self::get(&env, &DataKey::LevTotal) * Self::lev_price(env) / SCALE }
     pub fn fund_claim(env: Env) -> i128 { Self::get(&env, &DataKey::FundTotal) * Self::fund_price(env) / SCALE }
+    pub fn fund_epoch(env: Env) -> u32 { env.storage().instance().get(&DataKey::FundEpoch).unwrap_or(0) }
     pub fn fund_balance(env: Env, user: Address) -> i128 {
-        env.storage().persistent().get(&DataKey::FundBalance(user)).unwrap_or(0)
+        let e = Self::fund_epoch(env.clone());
+        env.storage().persistent().get(&DataKey::FundBalance(e, user)).unwrap_or(0)
     }
     pub fn balance(env: Env, user: Address) -> i128 { Self::lev_balance(env, user) }
     pub fn decimals(_env: Env) -> u32 { 7 }
@@ -198,17 +200,25 @@ impl LeveragedToken {
         assert!(amount > 0, "amount must be positive");
         Self::rebalance(env.clone());
         let price = Self::fund_price(env.clone());
-        // Fund price can hit 0 when lev claim eats pool; top-up
-        // must still work exactly then: mint at par.
-        let shares = if price == 0 { amount } else { amount * SCALE / price };
+        // Fund price 0: old fund claim is worth zero, reset old
+        // shares via fund epoch so top-up is not diluted to
+        // wiped-out funders. Mint at par in the new epoch.
+        if price == 0 && Self::get(&env, &DataKey::FundTotal) > 0 {
+            let e = Self::fund_epoch(env.clone()) + 1;
+            env.storage().instance().set(&DataKey::FundEpoch, &e);
+            Self::set(&env, &DataKey::FundTotal, 0);
+            Self::set(&env, &DataKey::FundPrice, SCALE);
+        }
+        let price = Self::fund_price(env.clone());
+        let shares = amount * SCALE / price;
         assert!(shares > 0, "deposit too small");
         token::Client::new(&env, &Self::asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &amount);
         Self::set(&env, &DataKey::Pool, Self::pool(env.clone()) + amount);
         Self::set(&env, &DataKey::FundTotal, Self::get(&env, &DataKey::FundTotal) + shares);
         let bal = Self::fund_balance(env.clone(), user.clone());
-        env.storage().persistent().set(&DataKey::FundBalance(user.clone()), &(bal + shares));
-        env.storage().persistent().extend_ttl(&DataKey::FundBalance(user), 100_000, 200_000);
+        env.storage().persistent().set(&DataKey::FundBalance(Self::fund_epoch(env.clone()), user.clone()), &(bal + shares));
+        env.storage().persistent().extend_ttl(&DataKey::FundBalance(Self::fund_epoch(env.clone()), user), 100_000, 200_000);
         shares
     }
 
@@ -250,8 +260,8 @@ impl LeveragedToken {
         // Burn shares proportional to payout, not all requested:
         // backing left behind keeps an owner, bank run stays shut.
         let price = Self::fund_price(env.clone());
-        let burned = if price == 0 { 0 } else { (amount * SCALE / price).min(shares) };
-        env.storage().persistent().set(&DataKey::FundBalance(user.clone()), &(bal - burned));
+        let burned = if price == 0 { 0 } else { ((amount * SCALE + price - 1) / price).min(shares) };
+        env.storage().persistent().set(&DataKey::FundBalance(Self::fund_epoch(env.clone()), user.clone()), &(bal - burned));
         Self::set(&env, &DataKey::FundTotal, Self::get(&env, &DataKey::FundTotal) - burned);
         Self::set(&env, &DataKey::Pool, pool - amount);
         if amount > 0 {
