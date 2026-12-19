@@ -41,7 +41,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 @keyframes slideDebt{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
 #debt{display:inline-block;animation:slideDebt .8s ease both}
 </style></head><body>
-<nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#vaults">Vault</a><a href="#vault">Margin</a><a href="#points">Points</a><a href="https://github.com/lvthrn/RepayFi" target="_blank">Docs</a></div>
+<nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#" onclick="showPage('intro');return false">Home</a><a href="#" onclick="showPage('vaults');return false">Vaults</a><a href="#" onclick="showPage('deposit');return false">Deposit</a><a href="#" onclick="showPage('points');return false">Points</a><a href="#" onclick="showPage('docs');return false">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
 <main class="wrap">
 <section id="intro" style="min-height:72vh;display:flex;flex-direction:column;justify-content:center">
@@ -49,7 +49,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
 <p class="lead">Pick a vault. Deposit. Watch your debt shrink.</p>
 <div><button class="btn" onclick="launchApp()">Launch App</button>
-<button class="btn alt" onclick="launchApp();document.getElementById('vaults').scrollIntoView({behavior:'smooth'})">Explore Vaults</button></div>
+<button class="btn alt" onclick="showPage('vaults')">Explore Vaults</button></div>
 <p class="muted">4 vaults · self-repayment · Freighter testnet · mock RWA disclosed</p></section>
 <div id="dapp" style="display:none"><section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
@@ -122,15 +122,37 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 
 
 
-</div></main><script>
+</div><section id="page-docs" class="card" style="display:none;margin-top:26px"><h2>Docs</h2>
+<p><b>LP rewards:</b> swap fees, AQUA incentives, ICE boost up to 250%, risks IL and reward cuts.</p>
+<p><b>rRWA:</b> liquid SEP-41 share, NAV rises with T-bill yield, collateral and redeem anytime.</p>
+<p><b>wrRWA:</b> wrap 1:1 clean token for LP and external collateral, unwrap anytime.</p>
+<p><b>How it works:</b> deposit, borrow, loop, self-repay. Debt shrinks, health factor rises.</p>
+<p class="muted">Full docs in repo DOCS.md. Mock RWA and mock Spectra PT disclosed, testnet only.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 
-function launchApp(){document.getElementById('intro').style.display='none';document.getElementById('dapp').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
-function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();document.getElementById('vault').scrollIntoView({behavior:'smooth'});$('amt').focus();}
+
+function showPage(page){
+  const intro=document.getElementById('intro'),dapp=document.getElementById('dapp');
+  const vaults=document.getElementById('vaults'),deposit=document.getElementById('vault');
+  const docs=document.getElementById('page-docs');
+  const hero=dapp.querySelector('.hero');
+  intro.style.display=page==='intro'?'flex':'none';
+  dapp.style.display=page==='intro'?'none':'block';
+  hero.style.display=page==='deposit'?'grid':'none';
+  vaults.style.display=page==='vaults'?'block':'none';
+  deposit.style.display=page==='deposit'?'grid':'none';
+  docs.style.display=page==='docs'?'block':'none';
+  document.querySelectorAll('#dapp > section, #dapp > div').forEach(el=>{
+    if(el!==vaults&&el!==deposit&&el!==hero) el.style.display=(page==='points'||page==='vaults')?'':'none';
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function launchApp(){showPage('vaults');return;document.getElementById('intro').style.display='none';document.getElementById('dapp').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();showPage('deposit');$('amt').focus();}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 
