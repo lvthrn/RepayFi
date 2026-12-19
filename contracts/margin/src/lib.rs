@@ -92,7 +92,7 @@ impl Margin {
         assert!(collateral > 0, "collateral must be positive");
         assert!((10_000..=MAX_LEVERAGE_BPS).contains(&leverage_bps), "leverage out of range 1x-4x");
         assert!(Self::position(env.clone(), user.clone()).is_none(), "position already open");
-        let debt = collateral * (leverage_bps as i128 - 10_000) / 10_000;
+        let debt = collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (leverage_bps as i128 - 10_000) / 10_000;
         token::Client::new(&env, &Self::collateral_asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &collateral);
         let me = env.current_contract_address();
@@ -220,7 +220,7 @@ impl Margin {
             return Self::open_blend(env, user, collateral, leverage_bps);
         }
         user.require_auth();
-        let debt = collateral * (leverage_bps as i128 - 10_000) / 10_000;
+        let debt = collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (leverage_bps as i128 - 10_000) / 10_000;
         token::Client::new(&env, &Self::collateral_asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &collateral);
         let me = env.current_contract_address();
