@@ -67,10 +67,10 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 </table><p class="muted">Points are leaderboard tracking only, excluded from APR. Targets from 19 Dec 2026 rates, not guarantees.</p></section>
 <section class="hero" id="vault"><div class="card"><h2>Deposit RWA</h2>
 <label>Vault</label><select id="vaultSel" onchange="selectVault()">
-<option value="edge">rwaUSD Edge — 10-14% — cap 4x</option>
-<option value="moderate">rwaUSD Moderate — 8-11% — cap 3x</option>
-<option value="eur">rwaEUR — 7-10% — cap 3x</option>
-<option value="basket">Basket 40/30/30 — blended</option></select>
+<option value="edge">rwaUSD Edge</option>
+<option value="moderate">rwaUSD Moderate</option>
+<option value="eur">rwaEUR</option>
+<option value="basket">Basket</option></select>
 <label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option>USDC testnet (auto-swap to RWA, roadmap)</option><option>EURC testnet (rwaEUR vault)</option></select>
 <label>Amount</label><input id="amt" type="number" value="1000" min="0">
 <label>Leverage <b id="levLabel">3.0x</b></label><input id="lev" type="range" min="1" max="4" step="0.5" value="3" oninput="preview()">
