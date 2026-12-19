@@ -1175,6 +1175,7 @@ dependencies = [
 name = "margin"
 version = "0.1.0"
 dependencies = [
+ "mock_rwa",
  "soroban-sdk",
 ]
 

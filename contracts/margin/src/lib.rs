@@ -1,11 +1,22 @@
-// Soroban margin account: health factor +
-// self-repayment toggle. Testnet demo only. Blend borrow, Reflector/RedStone
-// oracle pricing and PT/LP strategy calls land in the D4-7 step; this layer
-// proves the position math those integrations will settle against.
-// `apply_pnl` is a mock oracle hook for the demo (marks position value up or
-// down) and must be replaced by real oracle pricing before any mainnet use.
+// Soroban margin account: health factor, self-repayment toggle, and real
+// Blend cross-contract borrow. open_blend pulls collateral into this
+// contract, then calls Blend pool submit (supply_collateral + borrow) with
+// this contract as from/spender/to, so the Blend position belongs to the
+// margin contract, not the user wallet. `apply_pnl` is an admin oracle mark
+// for the demo and must be replaced by real oracle pricing before mainnet.
 #![no_std]
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env};
+use soroban_sdk::{auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation}, contract, contractclient, contractimpl, contracttype, symbol_short, token, vec, Address, Env, IntoVal, Map, Vec};
+
+// Blend pool submit interface (request_type: 2 supply_collateral,
+// 3 withdraw_collateral, 4 borrow, 5 repay).
+#[contracttype] #[derive(Clone)]
+pub struct BlendRequest { pub request_type: u32, pub address: Address, pub amount: i128 }
+#[contracttype] #[derive(Clone)]
+pub struct BlendPositions { pub collateral: Map<u32, i128>, pub liabilities: Map<u32, i128>, pub supply: Map<u32, i128> }
+#[contractclient(name = "BlendPoolClient")]
+pub trait BlendPoolTrait {
+    fn submit(env: Env, from: Address, spender: Address, to: Address, requests: Vec<BlendRequest>) -> BlendPositions;
+}
 
 /// Health factor is scaled by this factor (1.0 = 10_000_000 = liquidation line).
 pub const HF_SCALE: i128 = 10_000_000;
@@ -32,6 +43,9 @@ pub struct Position {
 #[derive(Clone)]
 enum DataKey {
     Admin,
+    BlendPool,
+    CollateralAsset,
+    BorrowAsset,
     Position(Address),
     SelfRepay(Address),
 }
@@ -41,8 +55,82 @@ pub struct Margin;
 
 #[contractimpl]
 impl Margin {
-    pub fn __constructor(env: Env, admin: Address) {
+    pub fn __constructor(env: Env, admin: Address, blend_pool: Address, collateral_asset: Address, borrow_asset: Address) {
         env.storage().instance().set(&DataKey::Admin, &admin);
+        env.storage().instance().set(&DataKey::BlendPool, &blend_pool);
+        env.storage().instance().set(&DataKey::CollateralAsset, &collateral_asset);
+        env.storage().instance().set(&DataKey::BorrowAsset, &borrow_asset);
+    }
+    pub fn blend_pool(env: Env) -> Address { env.storage().instance().get(&DataKey::BlendPool).expect("not initialized") }
+    pub fn collateral_asset(env: Env) -> Address { env.storage().instance().get(&DataKey::CollateralAsset).expect("not initialized") }
+    pub fn borrow_asset(env: Env) -> Address { env.storage().instance().get(&DataKey::BorrowAsset).expect("not initialized") }
+
+    // Authorize Blend to pull `amount` of `asset` from this contract.
+    fn authorize_pool_pull(env: &Env, asset: Address, amount: i128) {
+        let me = env.current_contract_address();
+        env.authorize_as_current_contract(vec![env,
+            InvokerContractAuthEntry::Contract(SubContractInvocation {
+                context: ContractContext {
+                    contract: asset,
+                    fn_name: symbol_short!("transfer"),
+                    args: vec![env, me.clone().into_val(env), Self::blend_pool(env.clone()).into_val(env), amount.into_val(env)],
+                },
+                sub_invocations: vec![env],
+            }),
+        ]);
+    }
+    // Real Blend borrow: pull collateral user->margin, supply it to Blend and
+    // borrow against it in one submit, position owned by this contract.
+    // Borrowed asset lands in this contract for strategy deployment.
+    pub fn open_blend(env: Env, user: Address, collateral: i128, leverage_bps: u32) -> i128 {
+        user.require_auth();
+        assert!(collateral > 0, "collateral must be positive");
+        assert!((10_000..=MAX_LEVERAGE_BPS).contains(&leverage_bps), "leverage out of range 1x-4x");
+        assert!(Self::position(env.clone(), user.clone()).is_none(), "position already open");
+        let debt = collateral * (leverage_bps as i128 - 10_000) / 10_000;
+        token::Client::new(&env, &Self::collateral_asset(env.clone()))
+            .transfer(&user, &env.current_contract_address(), &collateral);
+        let me = env.current_contract_address();
+        let requests = vec![&env,
+            BlendRequest { request_type: 2, address: Self::collateral_asset(env.clone()), amount: collateral },
+            BlendRequest { request_type: 4, address: Self::borrow_asset(env.clone()), amount: debt },
+        ];
+        Self::authorize_pool_pull(&env, Self::collateral_asset(env.clone()), collateral);
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        let pos = Position { collateral, debt, value: collateral + debt };
+        env.storage().persistent().set(&DataKey::Position(user), &pos);
+        debt
+    }
+    // Repay Blend debt with borrow asset pulled from user, then withdraw the
+    // freed collateral share back to the user. Full repay closes position.
+    pub fn repay_blend(env: Env, user: Address, amount: i128) -> i128 {
+        user.require_auth();
+        assert!(amount > 0, "amount must be positive");
+        let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
+        let repaid = amount.min(pos.debt);
+        token::Client::new(&env, &Self::borrow_asset(env.clone()))
+            .transfer(&user, &env.current_contract_address(), &repaid);
+        let me = env.current_contract_address();
+        let freed = if repaid == pos.debt { pos.collateral } else { pos.collateral * repaid / pos.debt };
+        let requests = vec![&env,
+            BlendRequest { request_type: 5, address: Self::borrow_asset(env.clone()), amount: repaid },
+            BlendRequest { request_type: 3, address: Self::collateral_asset(env.clone()), amount: freed },
+        ];
+        Self::authorize_pool_pull(&env, Self::borrow_asset(env.clone()), repaid);
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        token::Client::new(&env, &Self::collateral_asset(env.clone()))
+            .transfer(&me, &user, &freed);
+        pos.debt -= repaid;
+        pos.collateral -= freed;
+        pos.value = pos.collateral + pos.debt;
+        if pos.debt == 0 {
+            env.storage().persistent().remove(&DataKey::Position(user));
+        } else {
+            env.storage().persistent().set(&DataKey::Position(user), &pos);
+        }
+        repaid
     }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
@@ -169,6 +257,23 @@ impl Margin {
     }
 }
 
+
+#[cfg(test)]
+#[contract] pub struct MockBlendPool;
+#[cfg(test)]
+#[contractimpl] impl MockBlendPool {
+    pub fn submit(env: Env, from: Address, _spender: Address, to: Address, requests: Vec<BlendRequest>) -> BlendPositions {
+        for r in requests.iter() {
+            match r.request_type {
+                2 | 5 => token::Client::new(&env, &r.address).transfer(&from, &env.current_contract_address(), &r.amount),
+                3 | 4 => token::Client::new(&env, &r.address).transfer(&env.current_contract_address(), &to, &r.amount),
+                _ => panic!("bad request type"),
+            }
+        }
+        BlendPositions { collateral: Map::new(&env), liabilities: Map::new(&env), supply: Map::new(&env) }
+    }
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -178,7 +283,8 @@ mod test {
         let env = Env::default();
         env.mock_all_auths();
         let admin = Address::generate(&env);
-        let id = env.register(Margin, (&admin,));
+        let pool = Address::generate(&env); let ca = Address::generate(&env); let ba = Address::generate(&env);
+        let id = env.register(Margin, (&admin, &pool, &ca, &ba));
         let client = MarginClient::new(&env, &id);
         let alice = Address::generate(&env);
         let bob = Address::generate(&env);
@@ -234,6 +340,29 @@ mod test {
         client.open(&alice, &1_000, &30_000);
         client.apply_pnl(&alice, &150); // yield marked into value
         assert_eq!(client.unwind(&alice), 1_150);
+        assert!(client.position(&alice).is_none());
+    }
+    #[test]
+    fn open_blend_borrows_cross_contract_and_repay_closes() {
+        let env = Env::default(); env.mock_all_auths();
+        let admin = Address::generate(&env); let alice = Address::generate(&env);
+        let coll_id = env.register(mock_rwa::MockRwa, (&admin,));
+        let coll = mock_rwa::MockRwaClient::new(&env, &coll_id);
+        coll.mint(&alice, &1_000);
+        let borrow_id = env.register(mock_rwa::MockRwa, (&admin,));
+        let borrow = mock_rwa::MockRwaClient::new(&env, &borrow_id);
+        let pool_id = env.register(MockBlendPool, ());
+        borrow.mint(&pool_id, &10_000);
+        let id = env.register(Margin, (&admin, &pool_id, &coll_id, &borrow_id));
+        let client = MarginClient::new(&env, &id);
+        assert_eq!(client.open_blend(&alice, &1_000, &30_000), 2_000);
+        assert_eq!(coll.balance(&alice), 0);
+        assert_eq!(coll.balance(&pool_id), 1_000);
+        assert_eq!(borrow.balance(&id), 2_000);
+        assert_eq!(client.position(&alice).unwrap().debt, 2_000);
+        borrow.mint(&alice, &2_000);
+        assert_eq!(client.repay_blend(&alice, &2_000), 2_000);
+        assert_eq!(coll.balance(&alice), 1_000);
         assert!(client.position(&alice).is_none());
     }
 }
