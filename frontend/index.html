@@ -58,12 +58,12 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 
 
 <section class="card" id="vaults" style="margin-top:26px"><h2>Vaults</h2>
-<p class="muted">Four vaults, one engine: Arcadia-style margin health factor plus Altitude-style self-repayment. Deposit RWA, vault does the work.</p>
+<p class="muted">Four vaults, one engine: health-factor guarded leverage with yield that repays your loan automatically. Deposit RWA, vault does the work.</p>
 <table><tr><th>Vault</th><th>Yield target</th><th>Risk</th><th>Leverage cap</th><th></th></tr>
-<tr><td><b>rwaUSD Edge</b><br><span class="muted">PT loop + stable LP + EURC carry</span></td><td><b>10-14%</b></td><td>Moderate</td><td>4x</td><td><button class="btn">Start Earning</button></td></tr>
-<tr><td><b>rwaUSD Moderate</b><br><span class="muted">Core-heavy RWA + PT loop</span></td><td><b>8-11%</b></td><td>Low-Moderate</td><td>3x</td><td><button class="btn">Start Earning</button></td></tr>
-<tr><td><b>rwaEUR</b><br><span class="muted">EURC borrow 0.53% vs USD yield, FX carry</span></td><td><b>7-10%</b></td><td>Moderate</td><td>3x</td><td><button class="btn">Start Earning</button></td></tr>
-<tr><td><b>Basket</b><br><span class="muted">Split 40 / 30 / 30 across vaults, auto-rebalance</span></td><td><b>Blended</b></td><td>Custom</td><td>Per vault</td><td><button class="btn">Build a Basket</button></td></tr>
+<tr><td><b>rwaUSD Edge</b><br><span class="muted">PT loop + stable LP + EURC carry</span></td><td><b>10-14%</b></td><td>Moderate</td><td>4x</td><td><button class="btn" onclick="startEarning('edge')">Start Earning</button></td></tr>
+<tr><td><b>rwaUSD Moderate</b><br><span class="muted">Core-heavy RWA + PT loop</span></td><td><b>8-11%</b></td><td>Low-Moderate</td><td>3x</td><td><button class="btn" onclick="startEarning('moderate')">Start Earning</button></td></tr>
+<tr><td><b>rwaEUR</b><br><span class="muted">EURC borrow 0.53% vs USD yield, FX carry</span></td><td><b>7-10%</b></td><td>Moderate</td><td>3x</td><td><button class="btn" onclick="startEarning('eur')">Start Earning</button></td></tr>
+<tr><td><b>Basket</b><br><span class="muted">Split 40 / 30 / 30 across vaults, auto-rebalance</span></td><td><b>Blended</b></td><td>Custom</td><td>Per vault</td><td><button class="btn" onclick="startEarning('basket')">Build a Basket</button></td></tr>
 </table><p class="muted">Points are leaderboard tracking only, excluded from APR. Targets from 19 Dec 2026 rates, not guarantees.</p></section>
 <section class="hero" id="vault"><div class="card"><h2>Deposit RWA</h2>
 <label>Vault</label><select id="vaultSel" onchange="selectVault()">
@@ -137,6 +137,7 @@ function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 
+function startEarning(v){$('vaultSel').value=v;selectVault();document.getElementById('vault').scrollIntoView({behavior:'smooth'});$('amt').focus();}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
