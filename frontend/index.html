@@ -93,9 +93,14 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 
 
 
-<section class="card" style="margin-top:26px"><h2>Vault Breakdown</h2>
+<section class="card" style="margin-top:26px"><h2>Vault Breakdown</h2><div style="margin:12px 0">
+<button class="btn" onclick="showBreakdown('edge')">rwaUSD Edge</button>
+<button class="btn alt" onclick="showBreakdown('moderate')">rwaUSD Moderate</button>
+<button class="btn alt" onclick="showBreakdown('eur')">rwaEUR</button>
+<button class="btn alt" onclick="showBreakdown('basket')">Basket</button></div>
+<p class="muted" id="bdTitle">rwaUSD Edge — PT loop heavy, EURC carry, cap 4x</p>
 <p class="muted">Rates snapshot 19 Dec 2026: RWA yield deJTRSY 3.35% T-bill backed, Blend borrow USDC 1.12% fixed, spread +2.23% before leverage, PT Spectra fixed 3.17% maturity 15 Mar 2027.</p><p class="muted">One deposit, split across separated strategies. Vault rebalances automatically, each sleeve has its own cap and risk rule. No single strategy can blow up the vault.</p>
-<table><tr><th>Strategy</th><th>Allocation</th><th>APR</th><th>Contribution</th><th>Risk rule</th></tr>
+<table id="bdTable"><thead><tr><th>Strategy</th><th>Allocation</th><th>APR</th><th>Contribution</th><th>Risk rule</th></tr>
 <tr><td><b>Core RWA T-bill</b><br><span class="muted">deJTRSY / mTBILL hold</span></td><td>40%</td><td>3.35%</td><td>1.34%</td><td>Anchor, never levered</td></tr>
 <tr><td><b>PT loop</b><br><span class="muted">Spectra PT fixed, Blend borrow</span></td><td>30%</td><td>13.95% at 3x</td><td>4.19%</td><td>Cap 3x safe, HF above 1.25</td></tr>
 <tr><td><b>Stable LP</b><br><span class="muted">Aquarius USDC/EURC, swap fees + AQUA + ICE</span></td><td>20%</td><td>8.50%</td><td>1.70%</td><td>Stable pairs only, IL guard</td></tr>
@@ -140,6 +145,16 @@ $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 function startEarning(v){$('vaultSel').value=v;selectVault();document.getElementById('vault').scrollIntoView({behavior:'smooth'});$('amt').focus();}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
+
+const BD={
+edge:{t:'rwaUSD Edge — PT loop heavy, EURC carry, cap 4x',rows:[['Core RWA T-bill','deJTRSY hold','20%','3.35%','0.67%','Anchor'],['PT loop 4x','Spectra PT, Blend borrow','40%','16.00%','6.40%','HF above 1.20'],['Stable LP','Aquarius USDC/EURC + AQUA ICE','20%','8.50%','1.70%','Stable only'],['EURC carry','Borrow EURC 0.53% vs USD yield','15%','6.00%','0.90%','FX guard'],['Buffer','USDC idle','5%','1.12%','0.06%','Instant redeem']],total:'9.73%'},
+moderate:{t:'rwaUSD Moderate — core heavy, cap 3x',rows:[['Core RWA T-bill','deJTRSY hold','40%','3.35%','1.34%','Anchor, never levered'],['PT loop 3x','Spectra PT, Blend borrow','30%','13.95%','4.19%','HF above 1.35'],['Stable LP','Aquarius stable + AQUA','20%','8.50%','1.70%','IL guard'],['wrRWA LP','wrRWA/USDC','5%','10.00%','0.50%','Exit liquidity'],['Buffer','USDC idle','5%','1.12%','0.06%','Instant redeem']],total:'7.79%'},
+eur:{t:'rwaEUR — EURC borrow, USD yield, FX carry, cap 3x',rows:[['Core RWA T-bill','USD yield anchor','30%','3.35%','1.01%','Anchor'],['EURC carry loop','Borrow EURC 0.53%, hold USD RWA','40%','9.50%','3.80%','EUR/USD guard 5%'],['EURC stable LP','Aquarius EURC/USDC','20%','7.00%','1.40%','Stable only'],['Buffer','EURC idle','10%','0.53%','0.05%','Instant redeem']],total:'6.26%'},
+basket:{t:'Basket — 40 Edge / 30 Moderate / 30 rwaEUR, auto-rebalance',rows:[['rwaUSD Edge','PT heavy','40%','9.73%','3.89%','Cap 4x'],['rwaUSD Moderate','Core heavy','30%','7.79%','2.34%','Cap 3x'],['rwaEUR','FX carry','30%','6.26%','1.88%','FX guard']],total:'8.11%'}};
+function showBreakdown(k){const b=BD[k];$('bdTitle').textContent=b.t;
+const tb=document.querySelector('#bdTable tbody');if(!tb)return;
+tb.innerHTML=b.rows.map(r=>'<tr><td><b>'+r[0]+'</b><br><span class="muted">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')
++'<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>'+b.total+'</b></td><td>Before points</td></tr>';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
 $('debtPreview').textContent=fmt(a*(l-1));let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:8.81,moderate:7.75,eur:6.50,basket:7.90}[v];let apr=base+(l-3)*1.80;$('aprPreview').textContent=apr.toFixed(2)+'–'+(apr+3.39).toFixed(2)+'% blended APR'}
 let walletAddress=null;
