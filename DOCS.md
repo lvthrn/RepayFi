@@ -19,3 +19,6 @@ Deposit collateral, borrow liquid to wallet, yield self-repays. Stable Delta: Ga
 
 ## xvRWA (20 Dec 2026)
 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Unliquidable leveraged token, funding position, redeem NAV, mock NAV oracle disclosed. Yield modes pay debt, compound, xvRWA, wrRWA.
+
+## wrRWA pure wrapper update (20 Dec 2026)
+wrRWA redesigned from CDP 150% to pure RWA T-bill wrapper 1:1: deposit RWA, mint wrRWA peg $1, yield distributed as rebasing balance growth (index rises, price stays $1), redeem instant to RWA minus 0.1% fee. No collateral ratio, no liquidation, no synthetic backing. New contract CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK. Proven on-chain: mint 901, distribute_yield 34.3, balance 935.30, redeem 35.3 paid 35.2647. Soroswap testnet pair wrRWA/XLM CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L seeded 100 wrRWA + 824 XLM, swap 8.24 XLM -> 0.987 wrRWA. Blend testnet pool CDCETYOH36A7N74HTVEIFNZQ3QHKTL5NQAFGLAGIFVH6JDPC3DZA56EW deployed with wrRWA/USDC reserves set; borrow not live yet (backstop + oracle price pending). Testnet backing mock mTBILL, yield keeper/admin driven, disclosed. Tests 25/25. Vaults, xvRWA, margin untouched.

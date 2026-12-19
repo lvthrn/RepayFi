@@ -75,7 +75,7 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
 - margin CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
-- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CCTFEAQ3K7ZGIIA3TVPPQTUQ3WRMFZT4F4NRGSPPHYXZL7ZFQF7BV3F4
+- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
 Verified live flow: faucet mint 1,000 mTBILL; deposit 10 mTBILL into each
 of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; wrRWA
@@ -145,3 +145,6 @@ All public features pass: faucet, vault, wrRWA mint to redeem_burn, margin open 
 
 ## UX fix (20 Dec 2026)
 repay_blend clear error on insufficient BlendUSDC/trustline. UI auto-attempts BlendUSDC trustline on wallet connect. Margin redeployed CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K, prices set XLM $0.12139 BlendUSDC $1. Tests 25/25.
+
+## wrRWA pure wrapper update (20 Dec 2026)
+wrRWA redesigned from CDP 150% to pure RWA T-bill wrapper 1:1: deposit RWA, mint wrRWA peg $1, yield distributed as rebasing balance growth (index rises, price stays $1), redeem instant to RWA minus 0.1% fee. No collateral ratio, no liquidation, no synthetic backing. New contract CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK. Proven on-chain: mint 901, distribute_yield 34.3, balance 935.30, redeem 35.3 paid 35.2647. Soroswap testnet pair wrRWA/XLM CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L seeded 100 wrRWA + 824 XLM, swap 8.24 XLM -> 0.987 wrRWA. Blend testnet pool CDCETYOH36A7N74HTVEIFNZQ3QHKTL5NQAFGLAGIFVH6JDPC3DZA56EW deployed with wrRWA/USDC reserves set; borrow not live yet (backstop + oracle price pending). Testnet backing mock mTBILL, yield keeper/admin driven, disclosed. Tests 25/25. Vaults, xvRWA, margin untouched.
