@@ -45,13 +45,13 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
 <main class="wrap">
 <section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
-<h1>T-bill yield that <span class="grad">pays your loan</span> by itself.</h1>
+<h1>Deposit T-bills.<br>Debt pays itself.</h1>
 <p class="muted" style="font-size:18px;line-height:1.6">Deposit RWA, receive liquid rRWA shares, borrow on Blend, loop into PT + stable LP. Flip self-repayment ON and yield shrinks your debt every epoch.</p>
 <div class="row" style="justify-content:flex-start"><button class="btn" onclick="document.getElementById('vault').scrollIntoView({behavior:'smooth'})">Open Vault</button>
 <button class="btn alt" onclick="tick()">Simulate 30 Days</button></div></div>
 <div class="card"><div class="row"><b>Position</b><span class="pill" id="hfPill">HF 1.35 Healthy</span></div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><div class="stat"><span>Collateral</span><b id="coll">$1,000</b></div>
-<div class="stat"><span>Debt</span><b id="debt">$2,000</b></div><div class="stat"><span>Net APR target</span><b class="green">12–15%</b></div>
+<div class="stat"><span>Debt</span><b id="debt">$2,000</b></div><div class="stat"><span>Net APR target</span><b class="green">10–14%</b></div>
 <div class="stat"><span>Points</span><b id="pts">1,000</b></div></div>
 <label>Health factor</label><div class="gauge"><i id="gauge"></i></div>
 <div class="row"><span class="muted">Liquidation 1.00</span><b id="hf">1.35</b></div></div></section>
