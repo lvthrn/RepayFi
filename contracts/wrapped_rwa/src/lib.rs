@@ -50,6 +50,8 @@ impl WrappedRwa {
         Self::admin(env.clone()).require_auth();
         assert!(price_e7 >= PRICE_SCALE / 2 && price_e7 <= PRICE_SCALE * 3 / 2, "NAV out of bounds");
         let prev: i128 = env.storage().instance().get(&DataKey::NavPrice).unwrap_or(0);
+        let prev_ts: u64 = env.storage().instance().get(&DataKey::NavTimestamp).unwrap_or(0);
+        assert!(prev == 0 || env.ledger().timestamp() >= prev_ts + 86_400, "NAV cooldown 24h");
         if prev > 0 {
             let diff = if price_e7 > prev { price_e7 - prev } else { prev - price_e7 };
             assert!(diff * 10_000 <= prev * 500, "NAV move above 5%");
@@ -71,7 +73,7 @@ impl WrappedRwa {
             let mut price = data.price;
             if dec > 7 { for _ in 0..(dec - 7) { price /= 10; } }
             if dec < 7 { for _ in 0..(7 - dec) { price *= 10; } }
-            assert!(price > 0, "oracle price rounds to zero");
+            assert!(price >= PRICE_SCALE / 2 && price <= PRICE_SCALE * 3 / 2, "oracle price out of sanity band");
             price
         } else {
             let price: i128 = env.storage().instance().get(&DataKey::NavPrice).unwrap_or(0);

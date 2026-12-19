@@ -118,7 +118,7 @@ impl Margin {
         BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
             .submit(&me, &me, &me, &requests);
         pos.debt += amount;
-        pos.value = pos.collateral + pos.debt;
+        pos.value += amount;
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         pos.debt
     }
@@ -140,7 +140,7 @@ impl Margin {
         BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
             .submit(&me, &me, &me, &requests);
         pos.debt -= repaid;
-        pos.value = pos.collateral + pos.debt;
+        pos.value = (pos.value - repaid).max(0);
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         repaid
     }
@@ -163,7 +163,7 @@ impl Margin {
         token::Client::new(&env, &Self::collateral_asset(env.clone()))
             .transfer(&me, &user, &amount);
         pos.collateral -= amount;
-        pos.value = pos.collateral + pos.debt;
+        pos.value = (pos.value - amount).max(0);
         if pos.collateral == 0 && pos.debt == 0 {
             env.storage().persistent().remove(&DataKey::Position(user));
         } else {
@@ -228,7 +228,7 @@ impl Margin {
         let mut pos = Self::position(env.clone(), user.clone()).unwrap();
         pos.collateral += collateral;
         pos.debt += debt;
-        pos.value = pos.collateral + pos.debt;
+        pos.value += collateral + debt;
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         pos.debt
     }
@@ -251,9 +251,10 @@ impl Margin {
     pub fn liquidate_blend(env: Env, liquidator: Address, user: Address, repay_amount: i128) -> i128 {
         liquidator.require_auth();
         assert!(repay_amount > 0, "amount must be positive");
+        assert!(liquidator != user, "self-liquidation banned");
         assert!(Self::health_factor(env.clone(), user.clone()) < HF_SCALE, "position healthy");
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
-        let repaid = repay_amount.min(pos.debt);
+        let repaid = repay_amount.min(pos.debt / 2).max(1).min(pos.debt);
         let seized = (repaid * 10_500 / 10_000).min(pos.collateral);
         token::Client::new(&env, &Self::borrow_asset(env.clone()))
             .transfer(&liquidator, &env.current_contract_address(), &repaid);
@@ -269,37 +270,11 @@ impl Margin {
             .transfer(&me, &liquidator, &seized);
         pos.debt -= repaid;
         pos.collateral -= seized;
-        pos.value = pos.collateral + pos.debt;
+        pos.value = (pos.value - repaid - seized).max(0);
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         seized
     }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
-    /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
-    /// collateral * (leverage - 1), position value starts at
-    /// collateral + debt. Returns the debt taken on.
-    pub fn open(env: Env, user: Address, collateral: i128, leverage_bps: u32) -> i128 {
-        user.require_auth();
-        assert!(collateral > 0, "collateral must be positive");
-        assert!(
-            (10_000..=MAX_LEVERAGE_BPS).contains(&leverage_bps),
-            "leverage out of range 1x-4x"
-        );
-        assert!(
-            Self::position(env.clone(), user.clone()).is_none(),
-            "position already open"
-        );
-        let debt = collateral * (leverage_bps as i128 - 10_000) / 10_000;
-        let pos = Position {
-            collateral,
-            debt,
-            value: collateral + debt,
-        };
-        env.storage()
-            .persistent()
-            .set(&DataKey::Position(user), &pos);
-        debt
-    }
-
     /// Health factor, scaled by HF_SCALE. No position or no debt reports
     /// a large sentinel (effectively infinite).
     pub fn health_factor(env: Env, user: Address) -> i128 {
@@ -366,33 +341,6 @@ impl Margin {
         }
     }
 
-    /// Liquidate an unhealthy position (HF < 1.0). Clears it and returns
-    /// the seized position value. Healthy positions panic.
-    pub fn liquidate(env: Env, liquidator: Address, user: Address) -> i128 {
-        liquidator.require_auth();
-        assert!(
-            Self::health_factor(env.clone(), user.clone()) < HF_SCALE,
-            "position is healthy"
-        );
-        let pos = Self::position(env.clone(), user.clone())
-            .expect("no position to liquidate");
-        env.storage()
-            .persistent()
-            .remove(&DataKey::Position(user));
-        pos.value
-    }
-
-    /// Close voluntarily: repay debt from position value, return equity.
-    pub fn unwind(env: Env, user: Address) -> i128 {
-        user.require_auth();
-        let pos = Self::position(env.clone(), user.clone())
-            .expect("no position to unwind");
-        env.storage()
-            .persistent()
-            .remove(&DataKey::Position(user));
-        (pos.value - pos.debt).max(0)
-    }
-
     pub fn position(env: Env, user: Address) -> Option<Position> {
         env.storage().persistent().get(&DataKey::Position(user))
     }
@@ -432,57 +380,10 @@ mod test {
         (env, client, alice, bob)
     }
 
-    #[test]
-    fn three_x_open_debt_and_health_factor() {
-        let (_env, client, alice, bob) = setup();
-        // 3x on 1_000 collateral -> 2_000 debt, 3_000 position value.
-        assert_eq!(client.open(&alice, &1_000, &30_000), 2_000);
-        // HF = 3_000 * 90% / 2_000 = 1.35
-        assert_eq!(client.health_factor(&alice), HF_SCALE * 135 / 100);
-    }
 
-    #[test]
-    fn self_repay_toggle_gates_yield_repayment() {
-        let (_env, client, alice, _bob) = setup();
-        client.open(&alice, &1_000, &30_000);
-        // Toggle OFF by default: yield does not repay.
-        assert_eq!(client.repay_from_yield(&alice, &100), 0);
-        client.set_self_repay(&alice, &true);
-        assert_eq!(client.repay_from_yield(&alice, &100), 100);
-        // Debt 1_900 now: HF = 2_700 / 1_900 = 1.421...
-        assert!(client.health_factor(&alice) > HF_SCALE * 142 / 100);
-        // Overpaying caps at remaining debt.
-        assert_eq!(client.repay_from_yield(&alice, &99_999), 1_900);
-        assert_eq!(client.position(&alice).unwrap().debt, 0);
-    }
 
-    #[test]
-    fn price_drop_makes_position_liquidatable() {
-        let (_env, client, alice, bob) = setup();
-        client.open(&alice, &1_000, &30_000);
-        // Value 3_000 -> 2_100: HF = 1_890 / 2_000 = 0.945 < 1.0
-        client.apply_pnl(&alice, &-900);
-        assert!(client.health_factor(&alice) < HF_SCALE);
-        assert_eq!(client.liquidate(&bob, &alice), 2_100);
-        assert!(client.position(&alice).is_none());
-    }
 
-    #[test]
-    #[should_panic(expected = "position is healthy")]
-    fn healthy_position_cannot_be_liquidated() {
-        let (_env, client, alice, bob) = setup();
-        client.open(&alice, &1_000, &30_000);
-        client.liquidate(&bob, &alice);
-    }
 
-    #[test]
-    fn unwind_returns_equity() {
-        let (_env, client, alice, bob) = setup();
-        client.open(&alice, &1_000, &30_000);
-        client.apply_pnl(&alice, &150); // yield marked into value
-        assert_eq!(client.unwind(&alice), 1_150);
-        assert!(client.position(&alice).is_none());
-    }
     #[test]
     fn open_blend_borrows_cross_contract_and_repay_closes() {
         let env = Env::default(); env.mock_all_auths();
