@@ -103,10 +103,45 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <div class="card"><b>rwaUSD Moderate</b><h2>7.79%</h2><p class="muted">core heavy, max borrow 50%</p></div>
 <div class="card"><b>rwaEUR</b><h2>6.26%</h2><p class="muted">EURC carry, FX guard</p></div></div>
 <p class="muted">6 vaults · self-repayment · Freighter testnet · mock RWA disclosed</p></section>
-<div id="dapp" style="display:none"><section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
+<div id="dapp" style="display:none"><section class="hero" style="grid-template-columns:1fr"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
 <p class="muted" style="font-size:18px;line-height:1.6">Deposit RWA as collateral, borrow stablecoin liquid to your wallet, and let the vault work. Flip self-repayment ON and vault yield shrinks your debt every epoch. Leverage is the vault engine, not your slider.</p>
 <div class="row" style="justify-content:flex-start"><button class="btn" onclick="document.getElementById('vault').scrollIntoView({behavior:'smooth'})">Open Vault</button></div></div>
+</section>
+
+
+<section class="card" id="vaults" style="margin-top:26px"><h2>Vaults</h2>
+<p class="muted">Six vaults, one engine: deposit collateral, borrow liquid, vault yield repays your loan automatically. Strategy locks at deposit, no mid-flight intervention.</p>
+<table><tr><th>Vault</th><th>Yield target</th><th>Risk</th><th>Max liquid borrow</th><th></th></tr>
+<tr><td><b>rwaUSD Edge</b><br><span class="muted">PT loop + stable LP + EURC carry</span></td><td><b>9.73%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('edge')">Start Earning</button></td></tr>
+<tr><td><b>rwaUSD Moderate</b><br><span class="muted">Core-heavy RWA + PT loop</span></td><td><b>7.79%</b></td><td>Low-Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('moderate')">Start Earning</button></td></tr>
+<tr><td><b>rwaEUR</b><br><span class="muted">EURC borrow 0.53% vs USD yield, FX carry</span></td><td><b>6.26%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('eur')">Start Earning</button></td></tr>
+<tr><td><b>Stable Delta</b><br><span class="muted">Gami + sUSDe delta-neutral + USDY anchor + stable LP</span></td><td><b>11.56%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('stable')">Start Earning</button></td></tr><tr><td><b>Altcoin Maxi</b><br><span class="muted">XLM/USDC LP + xSolvBTC + XLM/AQUA LP, rewards auto-sold</span></td><td><b>8.50%</b></td><td>High</td><td>30%</td><td><button class="btn" onclick="startEarning('altcoin')">Start Earning</button></td></tr><tr><td><b>Basket</b><br><span class="muted">Split 40 / 30 / 30 across vaults, auto-rebalance</span></td><td><b>8.11%</b></td><td>Custom</td><td>Per vault</td><td><button class="btn" onclick="startEarning('basket')">Build a Basket</button></td></tr>
+</table><p class="muted">Points are leaderboard tracking only, excluded from APR. Targets from 19 Dec 2026 rates, not guarantees.</p></section>
+<section class="hero" id="vault" style="align-items:start"><div class="card"><h2>Deposit RWA</h2>
+<label>Vault</label><select id="vaultSel" onchange="selectVault()">
+<option value="edge">rwaUSD Edge</option>
+<option value="moderate">rwaUSD Moderate</option>
+<option value="eur">rwaEUR</option>
+<option value="basket">Basket</option><option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option></select>
+<label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option disabled>USDC testnet (auto-swap roadmap, not live)</option><option disabled>EURC testnet (roadmap, not live)</option></select>
+<label>Amount</label><input id="amt" type="number" value="1000" min="0">
+<label>Borrow liquid to wallet <b id="levLabel">20%</b></label><input id="lev" type="range" min="0" max="50" step="5" value="20" oninput="preview()">
+<div class="row"><span class="muted">You receive</span><b id="receive">1,000 vRWA</b></div>
+<div class="row"><span class="muted">Liquid borrow to wallet</span><b id="debtPreview">$200</b></div><div class="row"><span class="muted">Estimated payoff</span><b id="payoffPreview">from vault yield</b></div>
+<div class="row"><span class="muted">Estimated APR</span><b class="green" id="aprPreview">8.81% blended APR</b></div>
+<div class="muted" style="font-size:13px;line-height:1.6">Borrow proceeds go liquid to your wallet, collateral stays working in the vault. Strategy locks at deposit. LP rewards auto-sell to XLM/USDC. Points excluded from APR.</div>
+<div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
+<button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
+<div class="row" id="rebalRow" style="margin-top:14px;display:none"><div><b>Profit-taking rebalance (Altcoin Maxi only)</b><div class="muted" id="rebalText">Optional: OFF, gains ride. HF protection always auto-ON below threshold.</div></div>
+<button class="toggle off" id="rebalToggle" aria-label="Toggle profit taking rebalance" onclick="flipRebal()"></button></div>
+<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="openPos()">Demo Mode: Try without Wallet</button>
+<label>Repay / re-borrow amount</label><input id="adjAmt" type="number" value="500" min="0">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><button class="btn alt" onclick="repayManual()">Repay Debt</button><button class="btn alt" onclick="reborrow()">Re-borrow</button></div>
+<p class="muted" style="font-size:13px">Self-repayment shrinks your debt over time. Repay faster anytime, or re-borrow liquid against freed margin up to the vault borrow cap.</p>
+<button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
+<p class="muted" id="log">Live on Stellar testnet. Connect Freighter, mint test mTBILL, deposit for real. Mock RWA and mock Spectra PT disclosed.</p></div>
+
 <div class="card"><div class="row"><b>Position</b><span class="pill" id="hfPill">HF 1.35 Healthy</span></div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><div class="stat"><span>Collateral</span><b id="coll">$1,000</b></div>
 <div class="stat"><span>Debt</span><b id="debt">$200</b></div><div class="stat"><span>Net APR target</span><b class="green" id="netApr">9.73%</b></div>
@@ -132,42 +167,8 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <div><span class="muted" style="font-size:11px">Collateral after</span><br><b id="simCollAfter">$1,000</b></div></div>
 <p class="muted" style="font-size:12px;line-height:1.5;margin:10px 0" id="simNote">Estimate, not a guarantee.</p>
 <button class="btn" style="width:100%" onclick="tick()">Simulate</button>
-</div></div></section>
-
-
-<section class="card" id="vaults" style="margin-top:26px"><h2>Vaults</h2>
-<p class="muted">Six vaults, one engine: deposit collateral, borrow liquid, vault yield repays your loan automatically. Strategy locks at deposit, no mid-flight intervention.</p>
-<table><tr><th>Vault</th><th>Yield target</th><th>Risk</th><th>Max liquid borrow</th><th></th></tr>
-<tr><td><b>rwaUSD Edge</b><br><span class="muted">PT loop + stable LP + EURC carry</span></td><td><b>9.73%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('edge')">Start Earning</button></td></tr>
-<tr><td><b>rwaUSD Moderate</b><br><span class="muted">Core-heavy RWA + PT loop</span></td><td><b>7.79%</b></td><td>Low-Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('moderate')">Start Earning</button></td></tr>
-<tr><td><b>rwaEUR</b><br><span class="muted">EURC borrow 0.53% vs USD yield, FX carry</span></td><td><b>6.26%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('eur')">Start Earning</button></td></tr>
-<tr><td><b>Stable Delta</b><br><span class="muted">Gami + sUSDe delta-neutral + USDY anchor + stable LP</span></td><td><b>11.56%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('stable')">Start Earning</button></td></tr><tr><td><b>Altcoin Maxi</b><br><span class="muted">XLM/USDC LP + xSolvBTC + XLM/AQUA LP, rewards auto-sold</span></td><td><b>8.50%</b></td><td>High</td><td>30%</td><td><button class="btn" onclick="startEarning('altcoin')">Start Earning</button></td></tr><tr><td><b>Basket</b><br><span class="muted">Split 40 / 30 / 30 across vaults, auto-rebalance</span></td><td><b>8.11%</b></td><td>Custom</td><td>Per vault</td><td><button class="btn" onclick="startEarning('basket')">Build a Basket</button></td></tr>
-</table><p class="muted">Points are leaderboard tracking only, excluded from APR. Targets from 19 Dec 2026 rates, not guarantees.</p></section>
-<section class="hero" id="vault"><div class="card"><h2>Deposit RWA</h2>
-<label>Vault</label><select id="vaultSel" onchange="selectVault()">
-<option value="edge">rwaUSD Edge</option>
-<option value="moderate">rwaUSD Moderate</option>
-<option value="eur">rwaEUR</option>
-<option value="basket">Basket</option><option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option></select>
-<label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option disabled>USDC testnet (auto-swap roadmap, not live)</option><option disabled>EURC testnet (roadmap, not live)</option></select>
-<label>Amount</label><input id="amt" type="number" value="1000" min="0">
-<label>Borrow liquid to wallet <b id="levLabel">20%</b></label><input id="lev" type="range" min="0" max="50" step="5" value="20" oninput="preview()">
-<div class="row"><span class="muted">You receive</span><b id="receive">1,000 vRWA</b></div>
-<div class="row"><span class="muted">Liquid borrow to wallet</span><b id="debtPreview">$200</b></div><div class="row"><span class="muted">Estimated payoff</span><b id="payoffPreview">from vault yield</b></div>
-<div class="row"><span class="muted">Estimated APR</span><b class="green" id="aprPreview">8.81% blended APR</b></div>
-<div class="muted" style="font-size:13px;line-height:1.6">Borrow proceeds go liquid to your wallet, collateral stays working in the vault. Strategy locks at deposit. LP rewards auto-sell to XLM/USDC. Points excluded from APR.</div>
-<div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
-<button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
-<div class="row" id="rebalRow" style="margin-top:14px;display:none"><div><b>Profit-taking rebalance (Altcoin Maxi only)</b><div class="muted" id="rebalText">Optional: OFF, gains ride. HF protection always auto-ON below threshold.</div></div>
-<button class="toggle off" id="rebalToggle" aria-label="Toggle profit taking rebalance" onclick="flipRebal()"></button></div>
-<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="openPos()">Demo Mode: Try without Wallet</button>
-<label>Repay / re-borrow amount</label><input id="adjAmt" type="number" value="500" min="0">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><button class="btn alt" onclick="repayManual()">Repay Debt</button><button class="btn alt" onclick="reborrow()">Re-borrow</button></div>
-<p class="muted" style="font-size:13px">Self-repayment shrinks your debt over time. Repay faster anytime, or re-borrow liquid against freed margin up to the vault borrow cap.</p>
-<button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
-<p class="muted" id="log">Live on Stellar testnet. Connect Freighter, mint test mTBILL, deposit for real. Mock RWA and mock Spectra PT disclosed.</p></div>
-
-<div class="card"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300"></canvas>
+</div></div>
+<div class="card" style="grid-column:1/-1"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300"></canvas>
 <p class="muted">Flip self-repayment OFF and the line stops falling. That is the whole product, in 1 line.</p>
 <h3 id="points">Points leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th></tr>
 <tr><td>1</td><td>GDEMO…RWA7</td><td>48,210</td></tr><tr><td>2</td><td>GVAULT…X2</td><td>39,870</td></tr>
