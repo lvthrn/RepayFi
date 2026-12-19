@@ -110,7 +110,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <button class="btn alt" onclick="tick()">Simulate 30 Days</button></div></div>
 <div class="card"><div class="row"><b>Position</b><span class="pill" id="hfPill">HF 1.35 Healthy</span></div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><div class="stat"><span>Collateral</span><b id="coll">$1,000</b></div>
-<div class="stat"><span>Debt</span><b id="debt">$200</b></div><div class="stat"><span>Net APR target</span><b class="green">10–14%</b></div>
+<div class="stat"><span>Debt</span><b id="debt">$200</b></div><div class="stat"><span>Net APR target</span><b class="green" id="netApr">9.73%</b></div>
 <div class="stat"><span>Points</span><b id="pts">1,000</b></div></div>
 <label>Health factor</label><div class="gauge"><i id="gauge"></i></div>
 <div class="row"><span class="muted">Liquidation 1.00</span><b id="hf">1.35</b></div></div></section>
@@ -283,7 +283,7 @@ const tb=document.getElementById('bdBody');if(!tb)return;
 tb.innerHTML=b.rows.map(r=>'<tr><td><b>'+r[0]+'</b><br><span class="muted">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')
 +'<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>'+b.total+'</b></td><td>Before points</td></tr>';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
-let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v];$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow'}
+let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v];$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow'}
 let walletAddress=null;
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
