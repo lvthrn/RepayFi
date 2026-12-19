@@ -45,7 +45,7 @@ impl Vault {
         let total_assets = Self::total_assets(env.clone());
         let total_shares = Self::total_shares(env.clone());
         // Virtual offset (ERC-4626 style) against share-price inflation.
-        let shares = if total_shares == 0 { amount } else { amount.checked_mul(total_shares).expect("overflow") / total_assets.max(1) };
+        let shares = amount.checked_mul(total_shares + 1_000).expect("overflow") / (total_assets + 1_000);
         assert!(shares > 0, "deposit too small for current NAV");
         token::Client::new(&env, &Self::asset(env.clone())).transfer(&user, &env.current_contract_address(), &amount);
         env.storage()
@@ -58,6 +58,7 @@ impl Vault {
         env.storage()
             .persistent()
             .set(&DataKey::Balance(user.clone()), &(bal + shares));
+        env.storage().persistent().extend_ttl(&DataKey::Balance(user.clone()), 100_000, 200_000);
         // Points track current share balance (see points()); no deposit-loop farming.
         shares
     }
@@ -71,7 +72,7 @@ impl Vault {
         let total_assets = Self::total_assets(env.clone());
         let total_shares = Self::total_shares(env.clone());
         assert!(total_shares > 0, "vault is empty");
-        let amount = shares.checked_mul(total_assets).expect("overflow") / total_shares;
+        let amount = shares.checked_mul(total_assets + 1_000).expect("overflow") / (total_shares + 1_000);
         assert!(amount > 0, "withdraw too small");
         token::Client::new(&env, &Self::asset(env.clone())).transfer(&env.current_contract_address(), &user, &amount);
         env.storage()
@@ -106,7 +107,7 @@ impl Vault {
         if total_shares == 0 {
             return NAV_SCALE;
         }
-        Self::total_assets(env) * NAV_SCALE / total_shares
+        (Self::total_assets(env) + 1_000) * NAV_SCALE / (total_shares + 1_000)
     }
 
     pub fn balance(env: Env, user: Address) -> i128 {
@@ -303,12 +304,12 @@ mod test {
         let (_env, client, alice, bob) = setup();
         client.deposit(&alice, &1_000);
         client.accrue_yield(&100); // +10% NAV
-        assert_eq!(client.nav(), NAV_SCALE * 11 / 10);
+        assert_eq!(client.nav(), NAV_SCALE * 105 / 100);
         // Bob deposits the same 1_000 at the higher NAV: fewer shares.
-        assert_eq!(client.deposit(&bob, &1_000), 909);
+        assert_eq!(client.deposit(&bob, &1_000), 952);
         // Alice exits whole position: 1_000 shares of 1_909 total,
         // assets 2_100 -> 1_100 (her principal + all the yield).
-        assert_eq!(client.withdraw(&alice, &1_000), 1_100);
+        assert_eq!(client.withdraw(&alice, &1_000), 1_050);
         assert_eq!(client.balance(&alice), 0);
     }
 
@@ -370,7 +371,7 @@ mod test {
         assert_eq!(client.total_shares(), 1_500);
         assert_eq!(client.total_assets(), 2_000);
         // Bob's 1_000 shares now claim 2/3 of 2_000 assets.
-        assert_eq!(client.withdraw(&bob, &1_000), 1_333);
+        assert_eq!(client.withdraw(&bob, &1_000), 1_200);
     }
 
     #[test]

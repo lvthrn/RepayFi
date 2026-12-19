@@ -246,6 +246,9 @@ impl WrappedRwa {
         let total = Self::total_supply(env.clone());
         env.storage().instance().set(&DataKey::TotalSupply, &(total - amount));
         let ct: i128 = env.storage().instance().get(&DataKey::CollateralTotal).unwrap_or(0);
+        let supply = Self::total_supply(env.clone());
+        let required = Self::units_for_usd(supply * 15_000 / 10_000, price);
+        assert!(payout <= (ct - required).max(0) + Self::reserve_fees(env.clone()), "redeem_burn exceeds excess collateral");
         env.storage().instance().set(&DataKey::CollateralTotal, &(ct - payout));
         token::Client::new(&env, &Self::collateral(env.clone())).transfer(&env.current_contract_address(), &holder, &payout);
         payout

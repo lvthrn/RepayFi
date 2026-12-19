@@ -69,13 +69,13 @@ collateral value; the 95% RWA factor is set for when an RWA reserve exists.
 
 ## Testnet deployment (19 Dec 2026)
 Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV
-- rwaUSD Edge vault CBFEZ2V6BLOHPJLVD7DBIYP7C5OMMCGLDRJOIE3LE277ERXNSKWBDWK7
-- rwaUSD Moderate vault CCUWZDV6R3D37VPR7Y4QT6N6CFQKMZMC24GQNULFS4HFA5Q2UFXJ7BVA
-- rwaEUR vault CDZYJCGXQTZZ7STW6XNHJPC5TWD5P6EB3EXUJNC24Z4IFOV4VZO72ISR
-- Basket vault CBOHUXDIXZQUAJUKZJ2FFI25RBIWVTKUN2L6ECOAZZI5WNWMMRNY2Z5V
+- rwaUSD Edge vault CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR
+- rwaUSD Moderate vault CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
+- rwaEUR vault CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
+- Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
 - margin CDHZCKYICVS5EUMTQASJBX63LBMXKXXV6QTXOZLBJ3CFYGA3M33FCBDT
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
-- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CBN572U2YQD5FC5T47Y5WUGLFRT2Y3S4LILALWNY3TNJHRU2CD5OVKK4
+- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CDSIVRBY3IDWOW5B27XBNSG3XJLLLXFGRZK5VOQ2LMMTIVGL3WQFWJ6V
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
 Verified live flow: faucet mint 1,000 mTBILL; deposit 10 mTBILL into each
 of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; wrRWA
@@ -84,7 +84,7 @@ withdraw_excess returns the 50 mTBILL buffer; margin Blend borrow,
 repay-keep-collateral, re-borrow, per-asset factors and partial
 liquidation tested on-chain; allocator Edge cap 4x.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
-Stable Delta vault CANAMTM36O5ODVFN4TLWVCEL7W4563A7GOFV5MIPTCEFY7XSXU7GBASY target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
+Stable Delta vault CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
 wrRWA redesigned collateral-backed stablecoin separate from vault: lock RWA 150%, mint peg $1, redeem instant to RWA minus 0.1% fee, HF guard 1.25, Reflector oracle. Mint positions are tracked per user: close_position burns the minted debt and returns the full locked collateral minus the 0.1% fee (lock 1,500, mint 1,000, close returns 1,499), and withdraw_excess releases collateral above the 150% requirement after a partial redeem, so the 50% buffer is never trapped. Contract code updated test pass, deployed testnet 19 Dec 2026.
 wrRWA system fixed locally (deployed testnet 19 Dec 2026): SEP-40 oracle client (Reflector lastprice/decimals, 14-decimal normalization, stale >1h blocks mint), admin NAV fallback bounded $0.50-$1.50 max 5% move stale >24h until issuer feed lists, mint/redeem/close/withdraw-excess priced at oracle NAV, position-owner instant redeem to RWA fee 0.1% to reserve (third-party redeem blocked, no double-claim), top_up, liquidation HF<1.25 with 5% bonus, pause blocks mint only exits open, burn does not erase debt.
 Re-audit 19 Dec 2026, all 5 contracts; fixes deployed to testnet and pushed to the private repo the same day.
