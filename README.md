@@ -73,7 +73,7 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - rwaUSD Moderate vault CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
 - rwaEUR vault CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
-- margin CCAARE2U4PK4YZGUR5BQ6SUOUEVPE4ALRC7VG4ZQTXJR2ZL574GLVUHD
+- margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
 - wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CCTFEAQ3K7ZGIIA3TVPPQTUQ3WRMFZT4F4NRGSPPHYXZL7ZFQF7BV3F4
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
@@ -101,3 +101,5 @@ Tests 24/24 pass.
 - Pooled Blend account, points are balance-based, allocator guards are advisory views.
 
 Demo note: XLM margin 2-4x rejected by Blend nominal accounting, practical about 1.01x on 100 XLM. BlendUSDC trustline required before claim_proceeds/repay_blend (error 13 without). close_position fails after partial wrRWA transfer out. health_factor returns a huge sentinel with no position; UI shows -.
+
+Architecture disclosure: pooled Blend commingled, Blend interest not reconciled, alt-account bypass possible. Vault yield sandwich, faucet Sybil, points balance-based. Admin single-sig, apply_pnl unbounded, first set_price free within absolute band. Persistent TTL incomplete, allocator advisory. Liquidation and admin/oracle not field-tested on a truly liquidatable position. Self-repay is keeper/admin driven, not trustless yet. RWA is mock mTBILL; production deJTRSY/YLDS path not proven. Tests: 19 total (allocator 3, margin 1, mock 1, vault 8, wrRWA 6); new guard functions verified on-chain, not all unit-tested.

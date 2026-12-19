@@ -95,6 +95,13 @@ impl Margin {
         let debt = collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (leverage_bps as i128 - 10_000) / 10_000;
         token::Client::new(&env, &Self::collateral_asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &collateral);
+        if debt > 0 {
+            let pc = Self::price_of(env.clone(), Self::collateral_asset(env.clone()));
+            let pb = Self::price_of(env.clone(), Self::borrow_asset(env.clone()));
+            let coll_usd = collateral * pc / 10_000_000;
+            let debt_usd = debt * pb / 10_000_000;
+            assert!((coll_usd + debt_usd) * Self::position_factor(&env) / 10_000 * HF_SCALE / debt_usd.max(1) >= 12_500_000, "opening health factor below 1.25");
+        }
         let me = env.current_contract_address();
         let requests = vec![&env,
             BlendRequest { request_type: 2, address: Self::collateral_asset(env.clone()), amount: collateral },
@@ -197,9 +204,9 @@ impl Margin {
     // used margin, free margin, max additional re-borrow.
     pub fn margin_views(env: Env, user: Address) -> (i128, i128, i128, i128, i128) {
         let pos = Self::position(env.clone(), user).expect("no position");
-        let collateral_value = pos.collateral * Self::position_factor(&env) / 10_000;
-        let liquidation_value = pos.value * Self::position_factor(&env) / 10_000;
-        let used_margin = pos.debt;
+        let collateral_value = pos.collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / 10_000_000 * Self::position_factor(&env) / 10_000;
+        let liquidation_value = collateral_value + pos.debt * Self::price_of(env.clone(), Self::borrow_asset(env.clone())) / 10_000_000 * Self::position_factor(&env) / 10_000;
+        let used_margin = pos.debt * Self::price_of(env.clone(), Self::borrow_asset(env.clone())) / 10_000_000;
         let free_margin = collateral_value - used_margin;
         let max_debt = pos.collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
         let max_reborrow = (max_debt - pos.debt).max(0);
