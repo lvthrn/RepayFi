@@ -129,6 +129,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <div class="stat"><span>Debt after period</span><b id="simDebtAfter" style="font-size:20px!important">$0</b></div>
 <div class="stat"><span>Payoff time</span><b id="simPayoff" style="font-size:20px!important">-</b></div>
 <div class="stat"><span>HF at this borrow</span><b id="simHf" style="font-size:20px!important">-</b></div>
+<div class="stat"><span>Collateral after period</span><b id="simCollAfter" style="font-size:20px!important">$1,000</b></div>
 <div class="stat"><span>Points after period</span><b id="simPts" style="font-size:20px!important">1,000</b></div>
 </div>
 <p class="muted" style="font-size:13px;line-height:1.6" id="simNote">Estimates use selected vault APR on current collateral. Self-repayment ON pays debt first, excess grows collateral and points. Not a guarantee.</p>
@@ -310,7 +311,7 @@ $('simDaily').textContent=fmt2(daily);$('simWeekly').textContent=fmt2(daily*7);$
 $('simDebtAfter').textContent=fmt(debtAfter);$('simPayoff').textContent=borrow<=0?'no borrow':(daily>0?Math.ceil(borrow/daily)+' days':'-');
 let simH=borrow<=0?99:coll*0.75/borrow;$('simHf').textContent=borrow<=0?'∞':simH.toFixed(2);
 $('hf').textContent=borrow<=0?'∞':simH.toFixed(2);$('hfPill').textContent=borrow<=0?'No Debt':'HF '+simH.toFixed(2)+(simH>=1.25?' Healthy':simH>=1?' Warning':' Liquidatable');
-$('gauge').style.width=Math.min(100,simH/2*100)+'%';$('simPts').textContent=Math.round(collAfter).toLocaleString();
+$('gauge').style.width=Math.min(100,simH/2*100)+'%';$('simPts').textContent=Math.round(collAfter).toLocaleString();$('simCollAfter').textContent=fmt(collAfter);
 if($('vaultSel')&&$('simVaultSel'))$('simVaultSel').value=$('vaultSel').value;
 $('simNote').textContent='At '+apr.toFixed(2)+'% APR on '+fmt(coll)+' collateral, yield '+fmt(yPeriod)+' in '+days+' days. '+(on?'Self-repayment ON: debt '+fmt(borrow)+' → '+fmt(debtAfter)+', excess grows collateral and points.':'Self-repayment OFF: yield grows collateral, debt stays '+fmt(borrow)+' and borrow fee runs.')+' Estimate, not a guarantee.'}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
