@@ -118,7 +118,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <tr><td><b>rwaEUR</b><br><span class="muted">EURC borrow 0.53% vs USD yield, FX carry</span></td><td><b>6.26%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('eur')">Start Earning</button></td></tr>
 <tr><td><b>Stable Delta</b><br><span class="muted">Gami + sUSDe delta-neutral + USDY anchor + stable LP</span></td><td><b>11.56%</b></td><td>Moderate</td><td>50%</td><td><button class="btn" onclick="startEarning('stable')">Start Earning</button></td></tr><tr><td><b>Altcoin Maxi</b><br><span class="muted">XLM/USDC LP + xSolvBTC + XLM/AQUA LP, rewards auto-sold</span></td><td><b>8.50%</b></td><td>High</td><td>30%</td><td><button class="btn" onclick="startEarning('altcoin')">Start Earning</button></td></tr><tr><td><b>Basket</b><br><span class="muted">Split 40 / 30 / 30 across vaults, auto-rebalance</span></td><td><b>8.11%</b></td><td>Custom</td><td>Per vault</td><td><button class="btn" onclick="startEarning('basket')">Build a Basket</button></td></tr>
 </table><p class="muted">Points are leaderboard tracking only, excluded from APR. Targets from 19 Dec 2026 rates, not guarantees.</p></section>
-<section class="hero" id="vault" style="align-items:start"><div class="card"><h2>Deposit RWA</h2>
+<section class="hero" id="vault" style="align-items:start"><div class="card" style="grid-row:span 2"><h2>Deposit RWA</h2>
 <label>Vault</label><select id="vaultSel" onchange="selectVault()">
 <option value="edge">rwaUSD Edge</option>
 <option value="moderate">rwaUSD Moderate</option>
@@ -168,7 +168,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <p class="muted" style="font-size:12px;line-height:1.5;margin:10px 0" id="simNote">Estimate, not a guarantee.</p>
 <button class="btn" style="width:100%" onclick="tick()">Simulate</button>
 </div></div>
-<div class="card" style="grid-column:1/-1"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300" style="display:block;width:100%;max-width:700px;height:auto;margin:0 auto"></canvas>
+<div class="card"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300" style="display:block;width:100%;max-width:700px;height:auto;margin:0 auto"></canvas>
 <p class="muted">Flip self-repayment OFF and the line stops falling. That is the whole product, in 1 line.</p>
 </div></section>
 
