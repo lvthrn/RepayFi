@@ -106,7 +106,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <div id="dapp" style="display:none"><section class="hero" style="grid-template-columns:1fr"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
 <p class="muted" style="font-size:18px;line-height:1.6">Deposit RWA as collateral, borrow stablecoin liquid to your wallet, and let the vault work. Flip self-repayment ON and vault yield shrinks your debt every epoch. Leverage is the vault engine, not your slider.</p>
-<div class="row" style="justify-content:flex-start"><button class="btn" onclick="document.getElementById('vault').scrollIntoView({behavior:'smooth'})">Open Vault</button></div></div>
+<div class="row" style="justify-content:flex-start"></div></div>
 </section>
 
 
@@ -170,9 +170,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 </div></div>
 <div class="card" style="grid-column:1/-1"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300" style="display:block;width:100%;max-width:700px;height:auto;margin:0 auto"></canvas>
 <p class="muted">Flip self-repayment OFF and the line stops falling. That is the whole product, in 1 line.</p>
-<h3 id="points">Points leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th></tr>
-<tr><td>1</td><td>GDEMO…RWA7</td><td>48,210</td></tr><tr><td>2</td><td>GVAULT…X2</td><td>39,870</td></tr>
-<tr><td>3</td><td>You</td><td id="pts2">1,000</td></tr></table><p class="muted">Points are leaderboard tracking only. No token promise.</p></div></section>
+</div></section>
 
 
 
@@ -238,7 +236,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 let coll=1000,debt=200,pts=1000,simDays=0,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US'),fmt2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function hf(){return debt<=0?99:coll*0.75/debt}
 function vaultApr(){let v=$('vaultSel')?$('vaultSel').value:'edge';return {edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v]}
-function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
+function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();if($('pts2'))$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';if($('simBorrow'))simCalc();draw()}
 
