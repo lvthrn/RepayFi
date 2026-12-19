@@ -73,7 +73,7 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - rwaUSD Moderate vault CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
 - rwaEUR vault CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
-- margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
+- margin CD7B62HHU5OK27Z2AZBU3W52QC5SW5FBHE5L6C3EFYLBKHR7QO6DMAKM
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
 - wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CCTFEAQ3K7ZGIIA3TVPPQTUQ3WRMFZT4F4NRGSPPHYXZL7ZFQF7BV3F4
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
@@ -114,4 +114,7 @@ Architecture disclosure: pooled Blend commingled, Blend interest not reconciled,
 - Disclosure: sleeve routing to Gami, sUSDe, USDY, Aquarius LP and xSolvBTC is strategy design on testnet with mock RWA; live mainnet routing, allocator enforcement and keeper execution remain roadmap, not claimed live.
 
 ## xvRWA leveraged token (20 Dec 2026, testnet deployed)
-Mooncake-style unliquidable leveraged token on vRWA: no lending, no liquidation, leveraged + funding positions, auto-rebalance, redeem at NAV. 2xvRWA CA566LZLQDCOJYVJNPTMQAZT36PDJMOCNJNIXEIWWZXIUGXFSY6IGH7T, 3xvRWA CBSAGVUBUHIRCT42DZLM3OIZKNH6PTULOGPTW6YO2IR5MMFLHF22TXVT, funding 0.82% annual, funding seeded 200 mTBILL per pool. Proven on-chain: deposit 100 into 3xvRWA, NAV +10%, price 1.30, redeem 130. Mock NAV oracle admin-set on testnet, disclosed. Yield modes: pay debt / compound / convert xvRWA / paid as wrRWA. Not risk free.
+Mooncake-style unliquidable leveraged token on vRWA: no lending, no liquidation, leveraged + funding positions, auto-rebalance, redeem at NAV. 2xvRWA CB2A4PW3DA3OQUKAGHMTS3NM6LUJ7CAPWSFZTC7W4JBFR243TNXOO2FS, 3xvRWA CAZVXPRKRFKKWJ25WAQI5RG5XK3QJDS6VHGJEHQ2SNBK44CUJBGM33AL, funding 0.82% annual, funding seeded 200 mTBILL per pool. Proven on-chain: deposit 100 into 3xvRWA, NAV +10%, price 1.30, redeem 130. Mock NAV oracle admin-set on testnet, disclosed. Yield modes: pay debt / compound / convert xvRWA / paid as wrRWA. Not risk free.
+
+## Audit fix round (20 Dec 2026, external audit)
+xvRWA: leveraged deposit capped by funding backing (leveraged <= funding/(leverage-1)), funding redeem locked to excess above backing, redeem min_out, admin NAV 24h cooldown + max 5% move (wrRWA pattern), funding fee single transfer (drag = credit exactly), LevPrice 1% floor + epoch reset, funding accrual does not advance ledger on zero drag. Margin: open_or_topup topup branch HF 1.25 guard on combined position. Redeployed: 2xvRWA CB2A4PW3DA3OQUKAGHMTS3NM6LUJ7CAPWSFZTC7W4JBFR243TNXOO2FS, 3xvRWA CAZVXPRKRFKKWJ25WAQI5RG5XK3QJDS6VHGJEHQ2SNBK44CUJBGM33AL, margin CD7B62HHU5OK27Z2AZBU3W52QC5SW5FBHE5L6C3EFYLBKHR7QO6DMAKM. Verified on-chain: over-ratio leveraged deposit rejected. Tests 23/23.

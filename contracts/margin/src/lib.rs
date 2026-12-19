@@ -243,6 +243,21 @@ impl Margin {
         }
         user.require_auth();
         let debt = collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (leverage_bps as i128 - 10_000) / 10_000;
+        // Topup HF guard: same 1.25 check as opening, on the
+        // combined position after topup, before any transfer.
+        {
+            let pos = Self::position(env.clone(), user.clone()).unwrap();
+            let pc = Self::price_of(env.clone(), Self::collateral_asset(env.clone()));
+            let pb = Self::price_of(env.clone(), Self::borrow_asset(env.clone()));
+            let coll_usd = (pos.collateral + collateral) * pc / 10_000_000;
+            let debt_usd = (pos.debt + debt) * pb / 10_000_000;
+            if debt_usd > 0 {
+                let pnl = pos.value - pos.collateral - pos.debt;
+                let value_usd = (coll_usd + debt_usd + pnl * pb / 10_000_000).max(0);
+                assert!(value_usd * Self::position_factor(&env) / 10_000 * HF_SCALE / debt_usd.max(1) >= 12_500_000,
+                    "topup health factor below 1.25");
+            }
+        }
         token::Client::new(&env, &Self::collateral_asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &collateral);
         let me = env.current_contract_address();
