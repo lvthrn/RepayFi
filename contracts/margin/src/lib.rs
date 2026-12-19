@@ -299,8 +299,11 @@ impl Margin {
         env.storage().persistent().set(&DataKey::PriceTs(asset), &env.ledger().timestamp());
     }
     pub fn price_of(env: Env, asset: Address) -> i128 {
+        let ts: u64 = env.storage().persistent().get(&DataKey::PriceTs(asset.clone())).unwrap_or(0);
+        assert!(ts == 0 || env.ledger().timestamp() <= ts + 7 * 86_400, "price stale");
         env.storage().persistent().get(&DataKey::Price(asset)).unwrap_or(10_000_000)
     }
+    pub fn extend_ttl(env: Env) { env.storage().instance().extend_ttl(100_000, 200_000); }
     pub fn proceeds_of(env: Env, user: Address) -> i128 {
         env.storage().persistent().get(&DataKey::Proceeds(user)).unwrap_or(0)
     }

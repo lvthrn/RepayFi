@@ -159,7 +159,7 @@ impl WrappedRwa {
     // Liquidate a position below HF 1.25: liquidator burns wrRWA debt and
     // receives collateral worth 105% of the repaid amount at oracle NAV.
     pub fn liquidate(env: Env, liquidator: Address, user: Address, repay_amount: i128) -> i128 {
-        liquidator.require_auth(); assert!(repay_amount > 0, "amount must be positive");
+        liquidator.require_auth(); assert!(liquidator != user, "self-liquidation banned"); assert!(repay_amount > 0, "amount must be positive");
         assert!(Self::position_hf_bps(env.clone(), user.clone()) < LIQ_HF_BPS, "position healthy");
         let debt = Self::debt_of(env.clone(), user.clone());
         assert!(debt >= repay_amount, "repay exceeds debt");
@@ -224,6 +224,37 @@ impl WrappedRwa {
         token::Client::new(&env, &Self::collateral(env.clone())).transfer(&env.current_contract_address(), &user, &payout);
         env.events().publish((symbol_short!("close"), user), payout); payout
     }
+
+
+    pub fn withdraw_reserve(env: Env, amount: i128) -> i128 {
+        let admin = Self::admin(env.clone()); admin.require_auth();
+        let fees = Self::reserve_fees(env.clone());
+        let amt = amount.min(fees); assert!(amt > 0, "no reserve");
+        env.storage().instance().set(&DataKey::ReserveFees, &(fees - amt));
+        let ct: i128 = env.storage().instance().get(&DataKey::CollateralTotal).unwrap_or(0);
+        env.storage().instance().set(&DataKey::CollateralTotal, &(ct - amt));
+        token::Client::new(&env, &Self::collateral(env.clone())).transfer(&env.current_contract_address(), &admin, &amt);
+        amt
+    }
+    pub fn redeem_burn(env: Env, holder: Address, amount: i128) -> i128 {
+        holder.require_auth(); assert!(amount > 0, "amount positive");
+        let bal = Self::balance(env.clone(), holder.clone()); assert!(bal >= amount, "insufficient");
+        let price = Self::collateral_price_e7(env.clone());
+        let gross = Self::units_for_usd(amount, price);
+        let payout = gross - gross * 10 / 10_000;
+        env.storage().persistent().set(&DataKey::Balance(holder.clone()), &(bal - amount));
+        let total = Self::total_supply(env.clone());
+        env.storage().instance().set(&DataKey::TotalSupply, &(total - amount));
+        let ct: i128 = env.storage().instance().get(&DataKey::CollateralTotal).unwrap_or(0);
+        env.storage().instance().set(&DataKey::CollateralTotal, &(ct - payout));
+        token::Client::new(&env, &Self::collateral(env.clone())).transfer(&env.current_contract_address(), &holder, &payout);
+        payout
+    }
+    pub fn rotate_admin(env: Env, new_admin: Address) {
+        Self::admin(env.clone()).require_auth();
+        env.storage().instance().set(&DataKey::Admin, &new_admin);
+    }
+    pub fn extend_ttl(env: Env) { env.storage().instance().extend_ttl(100_000, 200_000); }
     pub fn decimals(_env: Env) -> u32 { 7 }
     pub fn name(env: Env) -> String { String::from_str(&env, "RWA-Backed Dollar") }
     pub fn symbol(env: Env) -> String { String::from_str(&env, "wrRWA") }
@@ -282,6 +313,7 @@ impl WrappedRwa {
         env.storage().instance().set(&symbol_short!("price"), &price);
         env.storage().instance().set(&symbol_short!("ts"), &timestamp);
     }
+
     pub fn decimals(_env: Env) -> u32 { 14 }
     pub fn lastprice(env: Env, _asset: Asset) -> Option<PriceData> {
         let price: i128 = env.storage().instance().get(&symbol_short!("price")).unwrap_or(0);
@@ -357,7 +389,7 @@ mod test {
         w.set_nav_price(&10_000_000);
         assert_eq!(w.mint(&alice,&1_500),1_000);
         assert_eq!(w.mint(&bob,&3_000),2_000);
-        for p in [9_500_000, 9_025_000, 8_573_750, 8_145_063] { w.set_nav_price(&p); }
+        for p in [9_500_000, 9_025_000, 8_573_750, 8_145_063] { env.ledger().set_timestamp(env.ledger().timestamp() + 86_400); w.set_nav_price(&p); }
         assert!(w.position_hf_bps(&alice) < 12_500);
         let payout = w.liquidate(&bob,&alice,&500);
         assert!(payout > 525); assert_eq!(w.debt_of(&alice),500);

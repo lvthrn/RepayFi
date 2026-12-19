@@ -45,7 +45,7 @@ impl Vault {
         let total_assets = Self::total_assets(env.clone());
         let total_shares = Self::total_shares(env.clone());
         // Virtual offset (ERC-4626 style) against share-price inflation.
-        let shares = amount.checked_mul(total_shares + 1_000).expect("overflow") / (total_assets + 1_000);
+        let shares = if total_shares == 0 { amount } else { amount.checked_mul(total_shares).expect("overflow") / total_assets.max(1) };
         assert!(shares > 0, "deposit too small for current NAV");
         token::Client::new(&env, &Self::asset(env.clone())).transfer(&user, &env.current_contract_address(), &amount);
         env.storage()
@@ -71,7 +71,7 @@ impl Vault {
         let total_assets = Self::total_assets(env.clone());
         let total_shares = Self::total_shares(env.clone());
         assert!(total_shares > 0, "vault is empty");
-        let amount = shares.checked_mul(total_assets + 1_000).expect("overflow") / (total_shares + 1_000);
+        let amount = shares.checked_mul(total_assets).expect("overflow") / total_shares;
         assert!(amount > 0, "withdraw too small");
         token::Client::new(&env, &Self::asset(env.clone())).transfer(&env.current_contract_address(), &user, &amount);
         env.storage()
@@ -117,6 +117,19 @@ impl Vault {
     }
 
     pub fn points(env: Env, user: Address) -> i128 { Self::balance(env, user) }
+    pub fn deposit_min(env: Env, user: Address, amount: i128, min_shares: i128, deadline: u64) -> i128 {
+        assert!(env.ledger().timestamp() <= deadline, "deadline passed");
+        let shares = Self::deposit(env, user, amount);
+        assert!(shares >= min_shares, "slippage");
+        shares
+    }
+    pub fn withdraw_min(env: Env, user: Address, shares: i128, min_amount: i128, deadline: u64) -> i128 {
+        assert!(env.ledger().timestamp() <= deadline, "deadline passed");
+        let amount = Self::withdraw(env, user, shares);
+        assert!(amount >= min_amount, "slippage");
+        amount
+    }
+    pub fn extend_ttl(env: Env) { env.storage().instance().extend_ttl(100_000, 200_000); }
 
     pub fn total_assets(env: Env) -> i128 {
         env.storage()
@@ -292,10 +305,10 @@ mod test {
         client.accrue_yield(&100); // +10% NAV
         assert_eq!(client.nav(), NAV_SCALE * 11 / 10);
         // Bob deposits the same 1_000 at the higher NAV: fewer shares.
-        assert_eq!(client.deposit(&bob, &1_000), 952);
+        assert_eq!(client.deposit(&bob, &1_000), 909);
         // Alice exits whole position: 1_000 shares of 1_909 total,
         // assets 2_100 -> 1_100 (her principal + all the yield).
-        assert_eq!(client.withdraw(&alice, &1_000), 1_050);
+        assert_eq!(client.withdraw(&alice, &1_000), 1_100);
         assert_eq!(client.balance(&alice), 0);
     }
 
@@ -357,7 +370,7 @@ mod test {
         assert_eq!(client.total_shares(), 1_500);
         assert_eq!(client.total_assets(), 2_000);
         // Bob's 1_000 shares now claim 2/3 of 2_000 assets.
-        assert_eq!(client.withdraw(&bob, &1_000), 1_200);
+        assert_eq!(client.withdraw(&bob, &1_000), 1_333);
     }
 
     #[test]
