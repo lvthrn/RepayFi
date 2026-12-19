@@ -287,7 +287,7 @@ impl Margin {
 
     pub fn set_price(env: Env, asset: Address, price_e7: i128) {
         Self::admin(env.clone()).require_auth();
-        assert!(price_e7 > 0, "price positive");
+        assert!(price_e7 >= 100_000 && price_e7 <= 1_000_000_000, "price out of absolute band 0.01-100");
         let prev: i128 = env.storage().persistent().get(&DataKey::Price(asset.clone())).unwrap_or(0);
         let prev_ts: u64 = env.storage().persistent().get(&DataKey::PriceTs(asset.clone())).unwrap_or(0);
         if prev > 0 {
@@ -376,6 +376,7 @@ impl Margin {
                         .submit(&me, &me, &me, &requests);
                 }
                 pos.debt -= repaid;
+                pos.value = (pos.value - repaid).max(0);
                 env.storage()
                     .persistent()
                     .set(&DataKey::Position(user), &pos);
