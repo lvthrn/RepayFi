@@ -325,7 +325,7 @@ if($('vaultSel')&&$('simVaultSel'))$('simVaultSel').value=$('vaultSel').value;
 $('simNote').textContent=apr.toFixed(2)+'% APR · yield '+fmt2(yPeriod)+' in '+days+' days · '+(on?'debt '+fmt(borrow)+' → '+fmt(debtAfter):'debt stays '+fmt(borrow))+'. Estimate, not a guarantee.'}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
 let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow';if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;simCalc()}}
-let walletAddress=null;
+let walletAddress=null;autoTrustline();
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
   try{
@@ -366,7 +366,7 @@ async function depositTestnet(){
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
     $('log').innerHTML='Deposit submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx</a>. Opening margin position next, approve Freighter.';
-    const margin=new StellarSdk.Contract('CD7B62HHU5OK27Z2AZBU3W52QC5SW5FBHE5L6C3EFYLBKHR7QO6DMAKM');
+    const margin=new StellarSdk.Contract('CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K');
     const acc2=await rpc.getAccount(walletAddress);
     let tx2=new StellarSdk.TransactionBuilder(acc2,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
       .addOperation(margin.call('open_or_topup',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(BigInt(Math.round((+$('amt').value||0)/0.12139*10000000)),{type:'i128'}),StellarSdk.nativeToScVal(10000+Math.round(Math.min(+$('lev').value/100,0.7)*0.12139*10000),{type:'u32'}),StellarSdk.nativeToScVal(on,{type:'bool'})))
@@ -390,6 +390,7 @@ let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();f
 x.fillStyle='#111111';x.font='16px Inter,system-ui,sans-serif';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(Math.max(0,start-coll*vaultApr()/100))+'  paid by yield':'Month 12  flat, fee accrues',40,78)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
+async function autoTrustline(){try{await addTrustline()}catch(e){}}
 async function addTrustline(){try{const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');const account=await rpc.getAccount(walletAddress);const asset=new StellarSdk.Asset('BlendUSDC','GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56');let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(StellarSdk.Operation.changeTrust({asset})).setTimeout(60).build();const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));$('log').textContent='BlendUSDC trustline submitted '+sent.status;}catch(e){$('log').textContent='Trustline failed: '+e.message}}
 </script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);</script><style>
 .hero .grid{grid-template-columns:1fr 1fr!important;gap:18px 24px!important;margin-top:18px}

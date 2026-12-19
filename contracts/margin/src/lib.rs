@@ -151,7 +151,10 @@ impl Margin {
         assert!(amount > 0, "amount must be positive");
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
         let repaid = amount.min(pos.debt);
-        assert!(repaid > 0, "no debt");
+        assert!(repaid > 0, "no debt to repay");
+        let bal = token::Client::new(&env, &Self::borrow_asset(env.clone())).balance(&user);
+        assert!(bal >= repaid,
+            "insufficient BlendUSDC balance or missing trustline: add BlendUSDC trustline and fund wallet before repay");
         token::Client::new(&env, &Self::borrow_asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &repaid);
         let me = env.current_contract_address();
