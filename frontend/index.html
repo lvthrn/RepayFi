@@ -74,7 +74,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <div class="muted" style="font-size:13px;line-height:1.6">At 8x: 18.96% base APR + LP rewards on top. LP rewards = swap fees + AQUA incentives + ICE boost up to 250%. Points are separate leaderboard tracking, NOT included in APR.</div>
 <div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
 <button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
-<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button>
+<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button>
 <button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
 <p class="muted" id="log">Simulation only. Soroban contracts compile, 14/14 tests pass, testnet deploy pending owner go.</p></div>
 
@@ -143,6 +143,21 @@ async function connect(){
     $('log').textContent='Wallet connected '+walletAddress+' network '+(net.network||net.networkPassphrase||'unknown')+'. Deposit signs a real Stellar testnet transaction.';
   }catch(e){$('log').textContent='Connect failed: '+e.message}
 }
+async function faucetMint(){
+  if(!walletAddress){await connect();if(!walletAddress)return}
+  try{
+    const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const account=await rpc.getAccount(walletAddress);
+    const mock=new StellarSdk.Contract('CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4');
+    let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(mock.call('faucet_mint',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(10000000000n,{type:'i128'})))
+      .setTimeout(120).build();
+    tx=await rpc.prepareTransaction(tx);
+    const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
+    const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
+    $('log').textContent='Faucet mint 1,000 mTBILL submitted tx '+sent.hash;
+  }catch(e){$('log').textContent='Faucet failed: '+(e.message||e)}
+}
 async function depositTestnet(){
   if(!walletAddress){await connect();if(!walletAddress)return}
   const amount=BigInt(Math.round((+$('amt').value||0)*10000000));
@@ -150,7 +165,7 @@ async function depositTestnet(){
   try{
     const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
     const account=await rpc.getAccount(walletAddress);
-    const vault=new StellarSdk.Contract('CD6EMY7JSOVMBLOLKIFDADJ5SRKV6HKZQNAH5MJLLLJNWHCVJFDGFJH7');
+    const vault=new StellarSdk.Contract('CDVO6YJIXXQCN7OQMGSGIFRLC3YAN3FUVK7F2KLQFZE6IAUX77K5FRCW');
     let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
       .addOperation(vault.call('deposit',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(amount,{type:'i128'})))
       .setTimeout(120).build();

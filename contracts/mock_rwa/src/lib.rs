@@ -26,6 +26,17 @@ impl MockRwa {
         env.storage().instance().set(&DataKey::TotalSupply, &(total + amount));
         env.events().publish((symbol_short!("mint"), to), amount);
     }
+    /// Public testnet faucet: anyone mints up to 10,000 mTBILL per call
+    /// so users and judges can real-test deposit without admin help.
+    pub fn faucet_mint(env: Env, to: Address, amount: i128) {
+        to.require_auth();
+        assert!(amount > 0 && amount <= 100_000_000_000, "faucet cap 10000 mTBILL");
+        let bal = Self::balance(env.clone(), to.clone());
+        env.storage().persistent().set(&DataKey::Balance(to.clone()), &(bal + amount));
+        let total = Self::total_supply(env.clone());
+        env.storage().instance().set(&DataKey::TotalSupply, &(total + amount));
+        env.events().publish((symbol_short!("faucet"), to), amount);
+    }
     pub fn decimals(_env: Env) -> u32 { 7 }
     pub fn name(env: Env) -> String { String::from_str(&env, "Mock T-Bill RWA") }
     pub fn symbol(env: Env) -> String { String::from_str(&env, "mTBILL") }
