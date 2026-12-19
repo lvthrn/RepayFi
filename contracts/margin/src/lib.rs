@@ -232,6 +232,47 @@ impl Margin {
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         pos.debt
     }
+
+    // Sleeve execution: deploy borrowed asset into Blend supply sleeve.
+    pub fn deploy_sleeve(env: Env, amount: i128) -> i128 {
+        Self::admin(env.clone()).require_auth();
+        assert!(amount > 0, "amount must be positive");
+        let me = env.current_contract_address();
+        let requests = vec![&env,
+            BlendRequest { request_type: 0, address: Self::borrow_asset(env.clone()), amount },
+        ];
+        Self::authorize_pool_pull(&env, Self::borrow_asset(env.clone()), amount);
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        amount
+    }
+    // Partial liquidation: HF below 1, liquidator repays part of debt and
+    // receives collateral worth repay + 5% discount from Blend.
+    pub fn liquidate_blend(env: Env, liquidator: Address, user: Address, repay_amount: i128) -> i128 {
+        liquidator.require_auth();
+        assert!(repay_amount > 0, "amount must be positive");
+        assert!(Self::health_factor(env.clone(), user.clone()) < HF_SCALE, "position healthy");
+        let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
+        let repaid = repay_amount.min(pos.debt);
+        let seized = (repaid * 10_500 / 10_000).min(pos.collateral);
+        token::Client::new(&env, &Self::borrow_asset(env.clone()))
+            .transfer(&liquidator, &env.current_contract_address(), &repaid);
+        let me = env.current_contract_address();
+        let requests = vec![&env,
+            BlendRequest { request_type: 5, address: Self::borrow_asset(env.clone()), amount: repaid },
+            BlendRequest { request_type: 3, address: Self::collateral_asset(env.clone()), amount: seized },
+        ];
+        Self::authorize_pool_pull(&env, Self::borrow_asset(env.clone()), repaid);
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        token::Client::new(&env, &Self::collateral_asset(env.clone()))
+            .transfer(&me, &liquidator, &seized);
+        pos.debt -= repaid;
+        pos.collateral -= seized;
+        pos.value = pos.collateral + pos.debt;
+        env.storage().persistent().set(&DataKey::Position(user), &pos);
+        seized
+    }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
     /// collateral * (leverage - 1), position value starts at
