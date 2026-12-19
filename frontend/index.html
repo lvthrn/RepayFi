@@ -116,32 +116,12 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>7.79%</b></td><td>Safe mode, before points</td></tr></tbody></table>
 <p class="muted">Edge mode shifts allocation: Core 20%, PT loop 45% at up to 5x, Stable LP 25%, wrRWA LP 5%, buffer 5%. Higher APR, higher liquidation and reward risk. Auto-rebalance when a sleeve drifts 5% from target, auto-unwind PT loop when spread falls below 0.8% or HF below 1.25. Points excluded from APR.</p>
 </section>
-<section><h2>What are LP rewards?</h2><div class="flow">
-<div class="step"><b>Swap fees</b><p class="muted">Swappers in the Aquarius USDC/EURC pool pay fees, split among LPs by liquidity share. The most real reward.</p></div>
-<div class="step"><b>AQUA incentives</b><p class="muted">Aquarius pays AQUA tokens to attract liquidity to specific pools. Amounts change per epoch, not a fixed promise.</p></div>
-<div class="step"><b>ICE boost</b><p class="muted">Locking AQUA into ICE can boost rewards up to 250%. Capital is locked and AQUA price can fall.</p></div>
-<div class="step"><b>Risks</b><p class="muted">Impermanent loss, reward token drops, quiet pools. Stable LP loss is small, but 3-5% APR stays a target, not a guarantee.</p></div>
-</div></section>
 
-<section><h2>What is rRWA for?</h2><div class="flow">
-<div class="step"><b>1. Receipt that earns</b><p class="muted">rRWA is your claim on vault assets. NAV rises as T-bill yield accrues, so 1,000 rRWA redeems for more than $1,000 later.</p></div>
-<div class="step"><b>2. Collateral</b><p class="muted">Lock rRWA in the margin account to borrow Blend USDC without selling your RWA. That is the leverage engine.</p></div>
-<div class="step"><b>3. Liquid / transferable</b><p class="muted">SEP-41 token: transfer, approve, sell or gift it. The buyer redeems at NAV. No waiting for T-bill maturity.</p></div>
-<div class="step"><b>4. Redeem anytime</b><p class="muted">Burn rRWA in withdraw, get underlying RWA back at NAV. Points track deposits, rRWA itself is the money claim.</p></div>
-</div><p class="muted">Without rRWA your deposit is trapped and invisible to other contracts. With rRWA it stays liquid, composable, and borrowable, like yoTokens or stETH for RWA.</p></section>
 
-<section><h2>wrRWA — wrapped, wstETH-style</h2><div class="flow">
-<div class="step"><b>Wrap 1:1</b><p class="muted">Lock rRWA, mint wrRWA. Clean SEP-41 with no vault logic, safe for LP pools and other protocols.</p></div>
-<div class="step"><b>LP / collateral</b><p class="muted">Pair wrRWA/USDC on Aquarius, earn swap fees plus AQUA, or post wrRWA as collateral elsewhere.</p></div>
-<div class="step"><b>Value accrues</b><p class="muted">Balance stays fixed, redemption value rises with vault NAV, exactly like wstETH.</p></div>
-<div class="step"><b>Unwrap anytime</b><p class="muted">Burn wrRWA, get rRWA back 1:1, then redeem RWA at NAV.</p></div>
-</div></section>
-<section><h2>How it works</h2><div class="flow">
-<div class="step"><b>01 Deposit</b><p class="muted">Mock T-bill RWA enters vault, NAV-priced rRWA shares mint.</p></div>
-<div class="step"><b>02 Stay liquid</b><p class="muted">rRWA is SEP-41: transfer, approve, use as collateral.</p></div>
-<div class="step"><b>03 Borrow + loop</b><p class="muted">Blend USDC into PT Spectra and Aquarius stable LP.</p></div>
-<div class="step"><b>04 Self-repay</b><p class="muted">Yield routes to principal when ON. Debt shrinks, HF rises.</p></div>
-</div></section>
+
+
+
+
 </div></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
