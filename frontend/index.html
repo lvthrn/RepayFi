@@ -100,13 +100,13 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <button class="btn alt" onclick="showBreakdown('basket')">Basket</button></div>
 <p class="muted" id="bdTitle">rwaUSD Edge — PT loop heavy, EURC carry, cap 4x</p>
 <p class="muted">Rates snapshot 19 Dec 2026: RWA yield deJTRSY 3.35% T-bill backed, Blend borrow USDC 1.12% fixed, spread +2.23% before leverage, PT Spectra fixed 3.17% maturity 15 Mar 2027.</p><p class="muted">One deposit, split across separated strategies. Vault rebalances automatically, each sleeve has its own cap and risk rule. No single strategy can blow up the vault.</p>
-<table id="bdTable"><thead><tr><th>Strategy</th><th>Allocation</th><th>APR</th><th>Contribution</th><th>Risk rule</th></tr>
+<table id="bdTable"><thead><tr><th>Strategy</th><th>Allocation</th><th>APR</th><th>Contribution</th><th>Risk rule</th></tr></thead><tbody id="bdBody">
 <tr><td><b>Core RWA T-bill</b><br><span class="muted">deJTRSY / mTBILL hold</span></td><td>40%</td><td>3.35%</td><td>1.34%</td><td>Anchor, never levered</td></tr>
 <tr><td><b>PT loop</b><br><span class="muted">Spectra PT fixed, Blend borrow</span></td><td>30%</td><td>13.95% at 3x</td><td>4.19%</td><td>Cap 3x safe, HF above 1.25</td></tr>
 <tr><td><b>Stable LP</b><br><span class="muted">Aquarius USDC/EURC, swap fees + AQUA + ICE</span></td><td>20%</td><td>8.50%</td><td>1.70%</td><td>Stable pairs only, IL guard</td></tr>
 <tr><td><b>wrRWA LP</b><br><span class="muted">wrRWA/USDC pool</span></td><td>5%</td><td>10.00%</td><td>0.50%</td><td>Small sleeve, exit liquidity</td></tr>
 <tr><td><b>Liquidity buffer</b><br><span class="muted">USDC idle for withdrawals</span></td><td>5%</td><td>1.12%</td><td>0.06%</td><td>Instant redeem cover</td></tr>
-<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>7.79%</b></td><td>Safe mode, before points</td></tr></table>
+<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>7.79%</b></td><td>Safe mode, before points</td></tr></tbody></table>
 <p class="muted">Edge mode shifts allocation: Core 20%, PT loop 45% at up to 5x, Stable LP 25%, wrRWA LP 5%, buffer 5%. Higher APR, higher liquidation and reward risk. Auto-rebalance when a sleeve drifts 5% from target, auto-unwind PT loop when spread falls below 0.8% or HF below 1.25. Points excluded from APR.</p>
 </section>
 <section><h2>What are LP rewards?</h2><div class="flow">
@@ -152,7 +152,7 @@ moderate:{t:'rwaUSD Moderate — core heavy, cap 3x',rows:[['Core RWA T-bill','d
 eur:{t:'rwaEUR — EURC borrow, USD yield, FX carry, cap 3x',rows:[['Core RWA T-bill','USD yield anchor','30%','3.35%','1.01%','Anchor'],['EURC carry loop','Borrow EURC 0.53%, hold USD RWA','40%','9.50%','3.80%','EUR/USD guard 5%'],['EURC stable LP','Aquarius EURC/USDC','20%','7.00%','1.40%','Stable only'],['Buffer','EURC idle','10%','0.53%','0.05%','Instant redeem']],total:'6.26%'},
 basket:{t:'Basket — 40 Edge / 30 Moderate / 30 rwaEUR, auto-rebalance',rows:[['rwaUSD Edge','PT heavy','40%','9.73%','3.89%','Cap 4x'],['rwaUSD Moderate','Core heavy','30%','7.79%','2.34%','Cap 3x'],['rwaEUR','FX carry','30%','6.26%','1.88%','FX guard']],total:'8.11%'}};
 function showBreakdown(k){const b=BD[k];$('bdTitle').textContent=b.t;
-const tb=document.querySelector('#bdTable tbody');if(!tb)return;
+const tb=document.getElementById('bdBody');if(!tb)return;
 tb.innerHTML=b.rows.map(r=>'<tr><td><b>'+r[0]+'</b><br><span class="muted">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')
 +'<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>'+b.total+'</b></td><td>Before points</td></tr>';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
