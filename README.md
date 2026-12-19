@@ -141,7 +141,7 @@ Fund epoch reset 24h grace at zero price, old funders keep recovery option, no 1
 stamp_fund_zero() permissionless non-reverting starts fund-zero grace clock; call rebalance() or stamp_fund_zero() before deposit_funding at fund_price 0. Funding deposits freeze 24h during grace, disclosed. Redeployed 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Tests 25/25.
 
 ## Field test (20 Dec 2026, external, ~85 on-chain steps)
-All public features pass: faucet, vault, wrRWA mint to redeem_burn, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly. Margin prices set: XLM $0.12139, BlendUSDC $1. Notes: wrRWA close_position fails after partial transfer out (accounting correct, disclosed UI), repay_blend error message unclear, rebalance standalone CLI budget tight (use higher fee/instruction budget in CLI).
+All public features pass: faucet, vault, wrRWA mint to redeem_burn, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly. Margin prices set: XLM $0.12139, BlendUSDC $1. Notes: wrRWA close_position fails after partial transfer out (accounting correct, disclosed UI), repay_blend clear balance/trustline error, rebalance standalone CLI budget tight (use higher fee/instruction budget in CLI).
 
 ## UX fix (20 Dec 2026)
 repay_blend clear error on insufficient BlendUSDC/trustline. UI auto-attempts BlendUSDC trustline on wallet connect. Margin redeployed CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K, prices set XLM $0.12139 BlendUSDC $1. Tests 25/25.

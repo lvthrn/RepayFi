@@ -325,14 +325,14 @@ if($('vaultSel')&&$('simVaultSel'))$('simVaultSel').value=$('vaultSel').value;
 $('simNote').textContent=apr.toFixed(2)+'% APR · yield '+fmt2(yPeriod)+' in '+days+' days · '+(on?'debt '+fmt(borrow)+' → '+fmt(debtAfter):'debt stays '+fmt(borrow))+'. Estimate, not a guarantee.'}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
 let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow';if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;simCalc()}}
-let walletAddress=null;autoTrustline();
+let walletAddress=null;
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
   try{
     const access=await window.freighterApi.requestAccess();
     walletAddress=access.address||(await window.freighterApi.getAddress()).address;
     const net=await window.freighterApi.getNetworkDetails();
-    connected=true;$('wallet').textContent=walletAddress.slice(0,4)+'…'+walletAddress.slice(-4);
+    connected=true;autoTrustline();$('wallet').textContent=walletAddress.slice(0,4)+'…'+walletAddress.slice(-4);
     $('log').textContent='Wallet connected '+walletAddress+' network '+(net.network||net.networkPassphrase||'unknown')+'. Deposit signs a real Stellar testnet transaction.';
   }catch(e){$('log').textContent='Connect failed: '+e.message}
 }
