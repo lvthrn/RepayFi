@@ -156,10 +156,13 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <p style="border-top:2px solid #111;padding:14px 0"><b>Templar / XOXNO</b> — backup lending markets for wrRWA collateral if Blend pool is full. Roadmap.</p>
 <p style="border-top:2px solid #111;padding:14px 0"><b>Payments / transfer</b> — send yield-bearing dollars to anyone, SEP-41 transfer, receiver redeems at NAV.</p>
 <p style="border-top:2px solid #111;border-bottom:2px solid #111;padding:14px 0"><b>Multiply (roadmap)</b> — isolated leverage markets using wrRWA, segregated from vault funds, user risk.</p></div>
-<h3>Mint wrRWA</h3><label>Pay with</label><select id="mintAsset"><option>mTBILL RWA (direct deposit)</option><option>USDC testnet (swap to RWA)</option><option>EURC testnet (swap to RWA)</option><option>XLM testnet (swap to RWA)</option></select>
+<div class="card" style="margin:22px 0;background:#fffbe6"><h3>Mint wrRWA</h3><label>Pay with</label><select id="mintAsset"><option>mTBILL RWA (direct deposit)</option><option>USDC testnet (swap to RWA)</option><option>EURC testnet (swap to RWA)</option><option>XLM testnet (swap to RWA)</option></select>
 <label>Amount</label><input id="mintAmt" type="number" value="100">
 <button class="btn" onclick="mintWr()">Mint wrRWA</button>
-<p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, wrap 1:1 mint wrRWA. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p>
+<div class="homeCards"><div class="card"><b>You pay</b><h2 id="mintPay">100 EURC</h2></div>
+<div class="card"><b>Rate</b><h2 id="mintRate">1 EURC = 1.0704 wrRWA</h2><p class="muted">Reflector testnet EUR feed</p></div>
+<div class="card"><b>You receive</b><h2 id="mintRecv">107.04 wrRWA</h2><p class="muted">NAV 1.00, before swap fee</p></div></div>
+<p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, wrap 1:1 mint wrRWA. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p></div>
 <p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
@@ -186,6 +189,14 @@ function showPage(page){
 }
 function launchApp(){showPage('vaults');return;document.getElementById('intro').style.display='none';document.getElementById('dapp').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
 
+
+function mintPreview(){const a=$('mintAsset').value,amt=+$('mintAmt').value||0;
+const rates={'mTBILL':[1,'mTBILL'],'USDC':[1,'USDC'],'EURC':[1.0704,'EURC'],'XLM':[0.12139,'XLM']};
+const k=Object.keys(rates).find(x=>a.startsWith(x))||'mTBILL';const r=rates[k];
+$('mintPay').textContent=amt+' '+r[1];$('mintRate').textContent='1 '+r[1]+' = '+r[0]+' wrRWA';
+$('mintRecv').textContent=(amt*r[0]).toFixed(2)+' wrRWA';}
+document.addEventListener('change',e=>{if(e.target.id==='mintAsset'||e.target.id==='mintAmt')mintPreview()});
+document.addEventListener('input',e=>{if(e.target.id==='mintAmt')mintPreview()});
 async function mintWr(){
   const asset=$('mintAsset').value, amt=+$('mintAmt').value||0;
   if(!asset.startsWith('mTBILL')){$('mintLog').textContent='Swap route: '+asset+' -> mTBILL via Soroswap testnet, then deposit + wrap. Integration roadmap, direct mTBILL mint is live.';return}
