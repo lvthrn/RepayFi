@@ -84,8 +84,8 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
 <p class="muted" id="log">Live on Stellar testnet. Connect Freighter, mint test mTBILL, deposit for real. Mock RWA and mock Spectra PT disclosed.</p></div>
 
-<div class="card"><h2>Debt shrinking</h2><p class="muted">The line is your remaining debt each month. Borrow $2,000, position yield pays it down monthly, a falling line means debt shrinking with no manual payment. Toggle OFF keeps the line flat. Steeper means faster payoff.</p><canvas id="chart" width="700" height="300"></canvas>
-<p class="muted">12 month projection at target yield. Toggle OFF keeps debt flat while borrow fee accrues.</p>
+<div class="card"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300"></canvas>
+<p class="muted">Flip self-repayment OFF and the line stops falling. That is the whole product, in 1 line.</p>
 <h3 id="points">Points leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th></tr>
 <tr><td>1</td><td>GDEMO…RWA7</td><td>48,210</td></tr><tr><td>2</td><td>GVAULT…X2</td><td>39,870</td></tr>
 <tr><td>3</td><td>You</td><td id="pts2">1,000</td></tr></table><p class="muted">Points are leaderboard tracking only. No token promise.</p></div></section>
@@ -191,7 +191,7 @@ function tick(){let y=(coll+debt)*0.12/12;if(on){debt=Math.max(0,debt-y);$('log'
 function unwind(){$('log').textContent='Unwound. Debt repaid from position, equity '+fmt(coll)+' returned, shares burned.';debt=0;render()}
 let chartAnim=0;function draw(){chartAnim=Math.min(1,chartAnim+0.04);let c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,700,300);x.strokeStyle='#cccccc';for(let i=0;i<5;i++){x.beginPath();x.moveTo(40,40+i*55);x.lineTo(670,40+i*55);x.stroke()}
 let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();for(let m=0;m<=12;m++){let d=on?Math.max(0,start-(coll+start)*0.12/12*m):start;let px=40+m*52*chartAnim,py=260-(d/start)*210;m?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-x.fillStyle='#111111';x.font='16px system-ui';x.fillText('Debt projection 12 months',40,28);x.fillText(fmt(start),40,55)}
+x.fillStyle='#111111';x.font='16px system-ui';x.fillText('Your debt, month by month',40,28);x.fillText(fmt(start),40,55)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
 </script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script></body></html>
