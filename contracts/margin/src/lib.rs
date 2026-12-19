@@ -172,7 +172,7 @@ impl Margin {
         amount
     }
 
-    // Arcadia-style margin views: collateral value, liquidation value,
+    // Margin views: collateral value, liquidation value,
     // used margin, free margin, max additional re-borrow.
     pub fn margin_views(env: Env, user: Address) -> (i128, i128, i128, i128, i128) {
         let pos = Self::position(env.clone(), user).expect("no position");

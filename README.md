@@ -13,9 +13,9 @@ and `SETUP.txt` for day-1 verification status.
 
 Deployed on Stellar testnet (see contract IDs below) with a Freighter
 frontend: connect wallet, mint mock mTBILL from the public faucet, deposit
-into any of the 4 vaults.
-18/18 unit tests pass (vault 8, margin 5, mock_rwa 1, wrapped_rwa 1, allocator 3) on soroban-sdk 30.
-`stellar contract build` (CLI 30.0.1) succeeds: vault.wasm 14,336 bytes, margin.wasm 10,550 bytes, mock_rwa.wasm 8,429 bytes, wrapped_rwa.wasm 9,853 bytes (wrRWA 1:1 wrap of vRWA for LP/collateral use, wstETH-style).
+into any of the 5 vaults.
+24/24 unit tests pass (vault 8, margin 6, mock_rwa 1, wrapped_rwa 6, allocator 3) on soroban-sdk 30.
+`stellar contract build` (CLI 30.0.1) succeeds for all 5 contracts. wrRWA is a separate collateral-backed stablecoin (lock RWA 150%, mint pegged $1, instant redeem to RWA minus 0.1% fee), not a wrap of vRWA.
 
 ### contracts/vault
 Mock-RWA vault accounting: `deposit` mints shares at current NAV
@@ -25,24 +25,30 @@ NAV per share scaled by 10,000,000, `balance` / `points` /
 (`vRWA`, 7 decimals): `transfer`, `approve` / `allowance` with ledger
 expiry, `transfer_from`, `burn` / `burn_from` (burn destroys shares
 without redeeming assets, raising NAV for remaining holders; redeeming
-is `withdraw`). vRWA is the vault receipt, not the liquid token: wrapping it 1:1 into
-wrRWA gives the clean liquid SEP-41 for LP pools and external collateral. `accrue_yield` is a mock demo hook that raises
-NAV; it must be removed or admin-gated before any mainnet use. Underlying asset leg is wired: `initialize(asset)` sets the SEP-41 RWA
-asset once, `deposit` pulls asset user->vault and `withdraw` sends
+is `withdraw`). vRWA is the vault receipt, not the liquid token; the liquid path is the
+separate wrRWA stablecoin below. `accrue_yield` is admin-only and pulls
+real asset from the admin, so NAV cannot rise unbacked. The constructor
+sets admin and the SEP-41 RWA asset atomically; `deposit` pulls asset user->vault and `withdraw` sends
 asset vault->user via token client, proven by integration test against
 contracts/mock_rwa (mTBILL SEP-41, admin mint, testnet demo only).
 
 ### contracts/margin
 Health-factor margin position + self-repayment:
-`open(collateral, leverage_bps)` (1x-8x) takes on
-debt = collateral x (leverage - 1); `health_factor` is
-position value x 90% liquidation factor / debt, scaled by 10,000,000,
-liquidation line at 1.0; `set_self_repay` toggles whether
+Leverage is capped at 4x. `health_factor` uses a per-asset liquidation
+factor (XLM 75%, mTBILL RWA 95%, default 90%), scaled by 10,000,000,
+liquidation line at 1.0. `set_self_repay` toggles whether
 `repay_from_yield` routes yield into debt repayment (OFF = yield
-accumulates, borrow fee runs); `liquidate` only fires below HF 1.0;
-`unwind` repays debt and returns equity. `apply_pnl` is a mock oracle
-hook for the demo; Blend borrow and Reflector/RedStone pricing land
-in the D4-7 step.
+accumulates, borrow fee runs). Cross-contract Blend borrow is deployed
+and tested on testnet: `open_or_topup` supplies collateral to the Blend
+TestnetV2 pool and borrows BlendUSDC in one flow, `repay_blend` repays
+debt while collateral stays in Blend, `reborrow_blend` borrows again
+against the freed margin, and `withdraw_collateral` is a separate exit.
+Partial liquidation is tested on-chain: at HF 0.469 a liquidator repaid
+1 USDC, received 1.05 XLM (5% discount), debt fell 7.0023 to 6.0023 and
+the position stayed alive. Blend testnet has no mTBILL reserve, so margin
+collateral on testnet is XLM (factor 75%) with borrow capped at 70% of
+collateral value; the 95% RWA factor is set for when an RWA reserve exists.
+`apply_pnl` is admin/oracle-only.
 
 ## Honest limitations
 
@@ -52,8 +58,11 @@ in the D4-7 step.
 - Spectra PT (sw-deJTRSY, fixed 3.17%) and Aquarius stable LP rewards
   are mainnet venues; testnet equivalents are unverified, so the demo
   mocks PT/LP legs until a testnet venue is proven on-chain.
-- Blend testnet pool address in the blueprint predates the 16 Dec 2026
-  testnet reset and must be re-verified on-chain before use.
+- Blend testnet pool was re-verified alive after the testnet reset and
+  cross-contract borrow/repay/re-borrow are tested on-chain (see BLEND_TEST.txt).
+  Sleeve execution is partial: `deploy_sleeve` supplies BlendUSDC to Blend
+  (9,254,868 bTokens recorded); PT/LP/EURC sleeves remain allocator
+  weights with mock/disclosed testnet legs, and keeper yield is admin-backed.
 - Points are leaderboard tracking only. No token, no airdrop promise.
 - APR figures in the blueprint are targets from live rates on
   19 Dec 2026, not guarantees; borrow rates can rise above yield.
@@ -68,15 +77,19 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
 - wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CBAVWQ54R5XU5T7HTFVCIFNXMGVNYSBP2C7KGZLPLXGBK2IL4CYPV4Q6
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
-Verified live flow: faucet mint 1,000 mTBILL, deposit 100 -> 100 vRWA, wrap 50 -> 50 wrRWA,
-margin 3x debt 200, health factor 1.35, self-repay ON, allocator Edge weights read back.
+Verified live flow: faucet mint 1,000 mTBILL; deposit 10 mTBILL into each
+of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; wrRWA
+lock 150 mTBILL -> mint 100 wrRWA at HF 1.50, redeem returns 99.9 mTBILL,
+withdraw_excess returns the 50 mTBILL buffer; margin Blend borrow,
+repay-keep-collateral, re-borrow, per-asset factors and partial
+liquidation tested on-chain; allocator Edge cap 4x.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
 Stable Delta vault CAH6FEDCY3WAJPCFEVTE46BNXXKMQZFOUEKUF6OLHTMDHYZTOAI5K5L2 target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
 wrRWA redesigned collateral-backed stablecoin separate from vault: lock RWA 150%, mint peg $1, redeem instant to RWA minus 0.1% fee, HF guard 1.25, Reflector oracle. Mint positions are tracked per user: close_position burns the minted debt and returns the full locked collateral minus the 0.1% fee (lock 1,500, mint 1,000, close returns 1,499), and withdraw_excess releases collateral above the 150% requirement after a partial redeem, so the 50% buffer is never trapped. Contract code updated test pass, deployed testnet 19 Dec 2026.
 wrRWA system fixed locally (deployed testnet 19 Dec 2026): SEP-40 oracle client (Reflector lastprice/decimals, 14-decimal normalization, stale >1h blocks mint), admin NAV fallback bounded $0.50-$1.50 max 5% move stale >24h until issuer feed lists, mint/redeem/close/withdraw-excess priced at oracle NAV, position-owner instant redeem to RWA fee 0.1% to reserve (third-party redeem blocked, no double-claim), top_up, liquidation HF<1.25 with 5% bonus, pause blocks mint only exits open, burn does not erase debt.
-Re-audit 19 Dec 2026, all 5 contracts, local only not deployed not pushed.
+Re-audit 19 Dec 2026, all 5 contracts; fixes deployed to testnet and pushed to the private repo the same day.
 CRITICAL fixed: vault accrue_yield was public unbacked NAV inflation -> admin-only and pulls real asset. Vault deposit without asset minted unbacked shares -> constructor sets admin+asset atomically, deposit always pulls SEP-41. Initialize front-running all contracts -> __constructor.
 HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repay_from_yield fake yield by user -> keeper/admin only. Leverage cap 8x vs web 4x -> 4x margin+allocator Edge/Degen. Points deposit-withdraw loop farming -> points = current share balance. First-deposit share inflation -> virtual offset 1000.
 MEDIUM fixed: faucet repeat mint -> 10000 cap + 17280 ledger cooldown per address. Allocator APR inputs unbounded -> range check. Withdraw zero payout burning shares -> assert amount>0. Liquidate unauthenticated -> liquidator auth.
-Residual disclosed: margin is position-math accounting, no collateral custody or Blend borrow yet; allocator is weights/guard view, does not move funds; mock RWA faucet testnet only; wrRWA NAV admin fallback until issuer SEP-40 feed lists; admin keys single-sig testnet; persistent storage TTL extension before mainnet; SEP-41 allowance/burn semantics standard.
-Tests 23/23 pass.
+Residual disclosed: margin collateral on testnet is XLM because Blend testnet has no mTBILL reserve; allocator PT/LP/EURC sleeves are weights with mock/disclosed legs (Blend sleeve supply is live); mock RWA faucet testnet only; wrRWA NAV admin fallback until issuer SEP-40 feed lists; admin keys single-sig testnet; persistent storage TTL extension before mainnet; SEP-41 allowance/burn semantics standard.
+Tests 24/24 pass.
