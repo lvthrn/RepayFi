@@ -177,6 +177,14 @@ impl LeveragedToken {
         e
     }
 
+    /// Permissionless non-reverting stamp: starts fund-zero grace
+    /// clock. Call rebalance() or this before deposit_funding at
+    /// fund_price 0, otherwise deposit reverts and stamp rolls back.
+    pub fn stamp_fund_zero(env: Env) -> u64 {
+        Self::rebalance(env.clone());
+        env.storage().instance().get(&DataKey::FundZeroSince).unwrap_or(0)
+    }
+
     pub fn deposit_leveraged(env: Env, user: Address, amount: i128) -> i128 {
         user.require_auth();
         assert!(amount > 0, "amount must be positive");
