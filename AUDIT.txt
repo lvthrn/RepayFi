@@ -1,0 +1,6 @@
+Re-audit 19 Dec 2026, all 5 contracts, local only not deployed not pushed.
+CRITICAL fixed: vault accrue_yield was public unbacked NAV inflation -> admin-only and pulls real asset. Vault deposit without asset minted unbacked shares -> constructor sets admin+asset atomically, deposit always pulls SEP-41. Initialize front-running all contracts -> __constructor.
+HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repay_from_yield fake yield by user -> keeper/admin only. Leverage cap 8x vs web 4x -> 4x margin+allocator Edge/Degen. Points deposit-withdraw loop farming -> points = current share balance. First-deposit share inflation -> virtual offset 1000.
+MEDIUM fixed: faucet repeat mint -> 10000 cap + 17280 ledger cooldown per address. Allocator APR inputs unbounded -> range check. Withdraw zero payout burning shares -> assert amount>0. Liquidate unauthenticated -> liquidator auth.
+Residual disclosed: margin is position-math accounting, no collateral custody or Blend borrow yet; allocator is weights/guard view, does not move funds; mock RWA faucet testnet only; wrRWA NAV admin fallback until issuer SEP-40 feed lists; admin keys single-sig testnet; persistent storage TTL extension before mainnet; SEP-41 allowance/burn semantics standard.
+Tests 23/23 pass.

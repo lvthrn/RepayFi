@@ -1,10 +1,9 @@
 // Soroban vault: mock-RWA deposit accounting, share NAV, points, and a
 // SEP-41 interface over the share balance so shares are liquid: they can be
 // transferred, approved, and pulled by the margin contract as collateral.
-// Testnet demo only. The underlying asset leg (mock RWA in/out) is still
-// accounting-only; wiring a real SEP-41 asset transfer into deposit/withdraw
-// is the next step. `accrue_yield` is a mock oracle hook for the demo and
-// must be removed or admin-gated before any mainnet use.
+// Testnet demo. Deposit pulls the SEP-41 asset, withdraw returns it.
+// `accrue_yield` is admin-only and pulls real asset from admin, so NAV is
+// always backed; virtual share/asset offset blocks first-deposit inflation.
 #![no_std]
 use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, token, Address, Env, String};
 
@@ -14,6 +13,7 @@ pub const NAV_SCALE: i128 = 10_000_000;
 #[contracttype]
 #[derive(Clone)]
 enum DataKey {
+    Admin,
     Asset,
     TotalAssets,
     TotalShares,
@@ -30,11 +30,12 @@ pub struct Vault;
 impl Vault {
     /// Set underlying SEP-41 RWA asset once. After this, deposit pulls
     /// asset user->vault and withdraw sends asset vault->user for real.
-    pub fn initialize(env: Env, asset: Address) {
-        assert!(!env.storage().instance().has(&DataKey::Asset), "already initialized");
+    pub fn __constructor(env: Env, admin: Address, asset: Address) {
+        env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Asset, &asset);
     }
-    pub fn asset(env: Env) -> Option<Address> { env.storage().instance().get(&DataKey::Asset) }
+    pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
+    pub fn asset(env: Env) -> Address { env.storage().instance().get(&DataKey::Asset).expect("not initialized") }
 
     /// Deposit `amount` of mock RWA, mint shares at current NAV.
     /// First deposit mints 1:1. Returns shares minted.
@@ -43,15 +44,10 @@ impl Vault {
         assert!(amount > 0, "amount must be positive");
         let total_assets = Self::total_assets(env.clone());
         let total_shares = Self::total_shares(env.clone());
-        let shares = if total_shares == 0 || total_assets == 0 {
-            amount
-        } else {
-            amount * total_shares / total_assets
-        };
+        // Virtual offset (ERC-4626 style) against share-price inflation.
+        let shares = amount.checked_mul(total_shares + 1_000).expect("overflow") / (total_assets + 1_000);
         assert!(shares > 0, "deposit too small for current NAV");
-        if let Some(asset) = Self::asset(env.clone()) {
-            token::Client::new(&env, &asset).transfer(&user, &env.current_contract_address(), &amount);
-        }
+        token::Client::new(&env, &Self::asset(env.clone())).transfer(&user, &env.current_contract_address(), &amount);
         env.storage()
             .instance()
             .set(&DataKey::TotalAssets, &(total_assets + amount));
@@ -62,12 +58,7 @@ impl Vault {
         env.storage()
             .persistent()
             .set(&DataKey::Balance(user.clone()), &(bal + shares));
-        // Points: 1 per unit deposited. Leaderboard tracking only,
-        // no token promise (see README).
-        let pts = Self::points(env.clone(), user.clone());
-        env.storage()
-            .persistent()
-            .set(&DataKey::Points(user), &(pts + amount));
+        // Points track current share balance (see points()); no deposit-loop farming.
         shares
     }
 
@@ -80,10 +71,9 @@ impl Vault {
         let total_assets = Self::total_assets(env.clone());
         let total_shares = Self::total_shares(env.clone());
         assert!(total_shares > 0, "vault is empty");
-        let amount = shares * total_assets / total_shares;
-        if let Some(asset) = Self::asset(env.clone()) {
-            token::Client::new(&env, &asset).transfer(&env.current_contract_address(), &user, &amount);
-        }
+        let amount = shares.checked_mul(total_assets + 1_000).expect("overflow") / (total_shares + 1_000);
+        assert!(amount > 0, "withdraw too small");
+        token::Client::new(&env, &Self::asset(env.clone())).transfer(&env.current_contract_address(), &user, &amount);
         env.storage()
             .instance()
             .set(&DataKey::TotalAssets, &(total_assets - amount));
@@ -99,7 +89,10 @@ impl Vault {
     /// Mock yield accrual for the testnet demo: raises NAV for all holders.
     /// NOT for mainnet as-is.
     pub fn accrue_yield(env: Env, amount: i128) -> i128 {
+        let admin = Self::admin(env.clone());
+        admin.require_auth();
         assert!(amount > 0, "amount must be positive");
+        token::Client::new(&env, &Self::asset(env.clone())).transfer(&admin, &env.current_contract_address(), &amount);
         let total_assets = Self::total_assets(env.clone()) + amount;
         env.storage()
             .instance()
@@ -123,12 +116,7 @@ impl Vault {
             .unwrap_or(0)
     }
 
-    pub fn points(env: Env, user: Address) -> i128 {
-        env.storage()
-            .persistent()
-            .get(&DataKey::Points(user))
-            .unwrap_or(0)
-    }
+    pub fn points(env: Env, user: Address) -> i128 { Self::balance(env, user) }
 
     pub fn total_assets(env: Env) -> i128 {
         env.storage()
@@ -277,10 +265,14 @@ mod test {
     fn setup() -> (Env, VaultClient<'static>, Address, Address) {
         let env = Env::default();
         env.mock_all_auths();
-        let id = env.register(Vault, ());
-        let client = VaultClient::new(&env, &id);
+        let admin = Address::generate(&env);
         let alice = Address::generate(&env);
         let bob = Address::generate(&env);
+        let asset_id = env.register(mock_rwa::MockRwa, (&admin,));
+        let asset = mock_rwa::MockRwaClient::new(&env, &asset_id);
+        asset.mint(&alice, &100_000); asset.mint(&bob, &100_000); asset.mint(&admin, &100_000);
+        let id = env.register(Vault, (&admin, &asset_id));
+        let client = VaultClient::new(&env, &id);
         (env, client, alice, bob)
     }
 
@@ -300,10 +292,10 @@ mod test {
         client.accrue_yield(&100); // +10% NAV
         assert_eq!(client.nav(), NAV_SCALE * 11 / 10);
         // Bob deposits the same 1_000 at the higher NAV: fewer shares.
-        assert_eq!(client.deposit(&bob, &1_000), 909);
+        assert_eq!(client.deposit(&bob, &1_000), 952);
         // Alice exits whole position: 1_000 shares of 1_909 total,
         // assets 2_100 -> 1_100 (her principal + all the yield).
-        assert_eq!(client.withdraw(&alice, &1_000), 1_100);
+        assert_eq!(client.withdraw(&alice, &1_000), 1_050);
         assert_eq!(client.balance(&alice), 0);
     }
 
@@ -365,23 +357,19 @@ mod test {
         assert_eq!(client.total_shares(), 1_500);
         assert_eq!(client.total_assets(), 2_000);
         // Bob's 1_000 shares now claim 2/3 of 2_000 assets.
-        assert_eq!(client.withdraw(&bob, &1_000), 1_333);
+        assert_eq!(client.withdraw(&bob, &1_000), 1_200);
     }
 
     #[test]
     fn deposit_pulls_real_sep41_asset_and_withdraw_returns_it() {
         let (env, client, alice, _bob) = setup();
-        let admin = Address::generate(&env);
-        let asset_id = env.register(mock_rwa::MockRwa, ());
-        let asset = mock_rwa::MockRwaClient::new(&env, &asset_id);
-        asset.initialize(&admin);
-        asset.mint(&alice, &1_000);
-        client.initialize(&asset_id);
+        let asset = mock_rwa::MockRwaClient::new(&env, &client.asset());
+        let before = asset.balance(&alice);
         assert_eq!(client.deposit(&alice, &600), 600);
-        assert_eq!(asset.balance(&alice), 400);
+        assert_eq!(asset.balance(&alice), before - 600);
         assert_eq!(asset.balance(&client.address), 600);
         assert_eq!(client.withdraw(&alice, &600), 600);
-        assert_eq!(asset.balance(&alice), 1_000);
+        assert_eq!(asset.balance(&alice), before);
         assert_eq!(asset.balance(&client.address), 0);
     }
 }

@@ -27,8 +27,7 @@ enum DataKey { Admin, Collateral, Oracle, OracleAsset, NavPrice, NavTimestamp, P
 #[contract] pub struct WrappedRwa;
 #[contractimpl]
 impl WrappedRwa {
-    pub fn initialize(env: Env, admin: Address, collateral: Address, oracle: Option<Address>, oracle_asset: Symbol) {
-        assert!(!env.storage().instance().has(&DataKey::Collateral), "already initialized");
+    pub fn __constructor(env: Env, admin: Address, collateral: Address, oracle: Option<Address>, oracle_asset: Symbol) {
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Collateral, &collateral);
         if let Some(o) = oracle { env.storage().instance().set(&DataKey::Oracle, &o); }
@@ -296,10 +295,8 @@ mod test {
     fn mint_overcollateralized_redeem_instant_rwa_fee() {
         let env=Env::default(); env.mock_all_auths();
         let alice=Address::generate(&env); let admin=Address::generate(&env);
-        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
-        r.initialize(&admin); r.mint(&alice,&1_500);
-        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
-        w.initialize(&admin,&rwa_id,&None,&Symbol::new(&env,"TBILL"));
+        let rwa_id=env.register(mock_rwa::MockRwa,(&admin,)); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id); r.mint(&alice,&1_500);
+        let id=env.register(WrappedRwa,(&admin,&rwa_id,&None::<Address>,&Symbol::new(&env,"TBILL"))); let w=WrappedRwaClient::new(&env,&id);
         w.set_nav_price(&10_000_000);
         assert_eq!(w.mint(&alice,&1_500),1_000);
         assert_eq!(w.balance(&alice),1_000); assert_eq!(w.health_factor_bps(),15_000);
@@ -313,10 +310,8 @@ mod test {
     fn close_position_returns_full_collateral_minus_fee() {
         let env=Env::default(); env.mock_all_auths();
         let alice=Address::generate(&env); let admin=Address::generate(&env);
-        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
-        r.initialize(&admin); r.mint(&alice,&1_500);
-        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
-        w.initialize(&admin,&rwa_id,&None,&Symbol::new(&env,"TBILL"));
+        let rwa_id=env.register(mock_rwa::MockRwa,(&admin,)); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id); r.mint(&alice,&1_500);
+        let id=env.register(WrappedRwa,(&admin,&rwa_id,&None::<Address>,&Symbol::new(&env,"TBILL"))); let w=WrappedRwaClient::new(&env,&id);
         w.set_nav_price(&10_000_000);
         assert_eq!(w.mint(&alice,&1_500),1_000);
         assert_eq!(w.collateral_of(&alice),1_500); assert_eq!(w.debt_of(&alice),1_000);
@@ -330,12 +325,10 @@ mod test {
         let env=Env::default(); env.mock_all_auths();
         env.ledger().set_timestamp(1_000_000);
         let alice=Address::generate(&env); let admin=Address::generate(&env);
-        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
-        r.initialize(&admin); r.mint(&alice,&1_500);
+        let rwa_id=env.register(mock_rwa::MockRwa,(&admin,)); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id); r.mint(&alice,&1_500);
         let oracle_id=env.register(MockOracle,()); let o=MockOracleClient::new(&env,&oracle_id);
         o.set_price(&102_000_000_000_000,&1_000_000); // $1.02 at 14 decimals
-        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
-        w.initialize(&admin,&rwa_id,&Some(oracle_id),&Symbol::new(&env,"TBILL"));
+        let id=env.register(WrappedRwa,(&admin,&rwa_id,&Some(oracle_id),&Symbol::new(&env,"TBILL"))); let w=WrappedRwaClient::new(&env,&id);
         assert_eq!(w.collateral_price_e7(),10_200_000);
         assert_eq!(w.mint(&alice,&1_500),1_020);
         assert_eq!(w.position_hf_bps(&alice),15_000);
@@ -346,22 +339,18 @@ mod test {
         let env=Env::default(); env.mock_all_auths();
         env.ledger().set_timestamp(1_000_000);
         let alice=Address::generate(&env); let admin=Address::generate(&env);
-        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
-        r.initialize(&admin); r.mint(&alice,&1_500);
+        let rwa_id=env.register(mock_rwa::MockRwa,(&admin,)); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id); r.mint(&alice,&1_500);
         let oracle_id=env.register(MockOracle,()); let o=MockOracleClient::new(&env,&oracle_id);
         o.set_price(&100_000_000_000_000,&900_000);
-        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
-        w.initialize(&admin,&rwa_id,&Some(oracle_id),&Symbol::new(&env,"TBILL"));
+        let id=env.register(WrappedRwa,(&admin,&rwa_id,&Some(oracle_id),&Symbol::new(&env,"TBILL"))); let w=WrappedRwaClient::new(&env,&id);
         w.mint(&alice,&1_500);
     }
     #[test]
     fn nav_drop_liquidation_and_top_up() {
         let env=Env::default(); env.mock_all_auths();
         let alice=Address::generate(&env); let bob=Address::generate(&env); let admin=Address::generate(&env);
-        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
-        r.initialize(&admin); r.mint(&alice,&2_000); r.mint(&bob,&3_000);
-        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
-        w.initialize(&admin,&rwa_id,&None,&Symbol::new(&env,"TBILL"));
+        let rwa_id=env.register(mock_rwa::MockRwa,(&admin,)); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id); r.mint(&alice,&2_000); r.mint(&bob,&3_000);
+        let id=env.register(WrappedRwa,(&admin,&rwa_id,&None::<Address>,&Symbol::new(&env,"TBILL"))); let w=WrappedRwaClient::new(&env,&id);
         w.set_nav_price(&10_000_000);
         assert_eq!(w.mint(&alice,&1_500),1_000);
         assert_eq!(w.mint(&bob,&3_000),2_000);
@@ -377,10 +366,8 @@ mod test {
     fn third_party_redeem_blocked() {
         let env=Env::default(); env.mock_all_auths();
         let alice=Address::generate(&env); let bob=Address::generate(&env); let admin=Address::generate(&env);
-        let rwa_id=env.register(mock_rwa::MockRwa,()); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id);
-        r.initialize(&admin); r.mint(&alice,&1_500);
-        let id=env.register(WrappedRwa,()); let w=WrappedRwaClient::new(&env,&id);
-        w.initialize(&admin,&rwa_id,&None,&Symbol::new(&env,"TBILL"));
+        let rwa_id=env.register(mock_rwa::MockRwa,(&admin,)); let r=mock_rwa::MockRwaClient::new(&env,&rwa_id); r.mint(&alice,&1_500);
+        let id=env.register(WrappedRwa,(&admin,&rwa_id,&None::<Address>,&Symbol::new(&env,"TBILL"))); let w=WrappedRwaClient::new(&env,&id);
         w.set_nav_price(&10_000_000);
         w.mint(&alice,&1_500);
         w.transfer(&alice,&bob,&1_000);

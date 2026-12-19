@@ -36,12 +36,13 @@ impl Allocator {
             Mode::Safe => Weights { core_rwa_bps: 3500, pt_loop_bps: 2500, stable_lp_bps: 1500, eurc_carry_bps: 1000, blend_supply_bps: 1000, buffer_bps: 500, max_leverage_bps: 30_000 },
             // Moderate-risk second vault: cap 3x, core-heavy, target 8-11%.
             Mode::Moderate => Weights { core_rwa_bps: 3000, pt_loop_bps: 3000, stable_lp_bps: 2000, eurc_carry_bps: 1000, blend_supply_bps: 500, buffer_bps: 500, max_leverage_bps: 30_000 },
-            Mode::Edge => Weights { core_rwa_bps: 2000, pt_loop_bps: 4000, stable_lp_bps: 2000, eurc_carry_bps: 1000, blend_supply_bps: 500, buffer_bps: 500, max_leverage_bps: 50_000 },
-            Mode::Degen => Weights { core_rwa_bps: 1000, pt_loop_bps: 6000, stable_lp_bps: 2000, eurc_carry_bps: 500, blend_supply_bps: 0, buffer_bps: 500, max_leverage_bps: 80_000 },
+            Mode::Edge => Weights { core_rwa_bps: 2000, pt_loop_bps: 4000, stable_lp_bps: 2000, eurc_carry_bps: 1000, blend_supply_bps: 500, buffer_bps: 500, max_leverage_bps: 40_000 },
+            Mode::Degen => Weights { core_rwa_bps: 1000, pt_loop_bps: 6000, stable_lp_bps: 2000, eurc_carry_bps: 500, blend_supply_bps: 0, buffer_bps: 500, max_leverage_bps: 40_000 },
         }
     }
     /// Blended APR bps from sleeve APRs bps. Points excluded by design.
     pub fn blended_apr_bps(env: Env, mode: Mode, core: i128, pt: i128, lp: i128, eurc: i128, blend: i128, buffer: i128) -> i128 {
+        for v in [core, pt, lp, eurc, blend, buffer] { assert!((-10_000..=100_000).contains(&v), "apr out of range"); }
         let w = Self::weights(env, mode);
         (core * w.core_rwa_bps as i128 + pt * w.pt_loop_bps as i128 + lp * w.stable_lp_bps as i128
             + eurc * w.eurc_carry_bps as i128 + blend * w.blend_supply_bps as i128
@@ -70,7 +71,7 @@ mod test {
             assert_eq!(w.core_rwa_bps + w.pt_loop_bps + w.stable_lp_bps + w.eurc_carry_bps + w.blend_supply_bps + w.buffer_bps, 10_000);
         }
         assert_eq!(c.weights(&Mode::Safe).max_leverage_bps, 30_000);
-        assert_eq!(c.weights(&Mode::Degen).max_leverage_bps, 80_000);
+        assert_eq!(c.weights(&Mode::Degen).max_leverage_bps, 40_000);
     }
     #[test]
     fn blended_apr_safe_vs_edge_vs_degen() {

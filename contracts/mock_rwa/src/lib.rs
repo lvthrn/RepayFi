@@ -5,15 +5,14 @@ use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, E
 
 #[contracttype]
 #[derive(Clone)]
-enum DataKey { Admin, Balance(Address), Allowance(Address, Address), TotalSupply }
+enum DataKey { Admin, Balance(Address), Allowance(Address, Address), TotalSupply, LastFaucet(Address) }
 
 #[contract]
 pub struct MockRwa;
 
 #[contractimpl]
 impl MockRwa {
-    pub fn initialize(env: Env, admin: Address) {
-        assert!(!env.storage().instance().has(&DataKey::Admin), "already initialized");
+    pub fn __constructor(env: Env, admin: Address) {
         env.storage().instance().set(&DataKey::Admin, &admin);
     }
     pub fn mint(env: Env, to: Address, amount: i128) {
@@ -31,6 +30,9 @@ impl MockRwa {
     pub fn faucet_mint(env: Env, to: Address, amount: i128) {
         to.require_auth();
         assert!(amount > 0 && amount <= 100_000_000_000, "faucet cap 10000 mTBILL");
+        let last: u32 = env.storage().persistent().get(&DataKey::LastFaucet(to.clone())).unwrap_or(0);
+        assert!(last == 0 || env.ledger().sequence() >= last + 17_280, "faucet cooldown 1 day");
+        env.storage().persistent().set(&DataKey::LastFaucet(to.clone()), &env.ledger().sequence());
         let bal = Self::balance(env.clone(), to.clone());
         env.storage().persistent().set(&DataKey::Balance(to.clone()), &(bal + amount));
         let total = Self::total_supply(env.clone());
@@ -108,8 +110,7 @@ mod test {
     fn mint_transfer_allowance() {
         let env = Env::default(); env.mock_all_auths();
         let admin = Address::generate(&env); let alice = Address::generate(&env); let bob = Address::generate(&env);
-        let id = env.register(MockRwa, ()); let client = MockRwaClient::new(&env, &id);
-        client.initialize(&admin); client.mint(&alice, &1_000);
+        let id = env.register(MockRwa, (&admin,)); let client = MockRwaClient::new(&env, &id); client.mint(&alice, &1_000);
         assert_eq!(client.balance(&alice), 1_000);
         client.transfer(&alice, &bob, &250);
         assert_eq!(client.balance(&bob), 250);

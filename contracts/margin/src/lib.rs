@@ -13,8 +13,8 @@ pub const HF_SCALE: i128 = 10_000_000;
 /// counts toward covering debt. Low-volatility T-bill/stable-LP collateral
 /// justifies a higher factor than volatile LP; revisit with real oracle data.
 pub const LIQUIDATION_FACTOR_BPS: i128 = 9_000;
-/// Leverage cap: 8x (degen vault ceiling from the blueprint).
-pub const MAX_LEVERAGE_BPS: u32 = 80_000;
+/// Leverage cap: 4x (Edge vault ceiling; allocator caps match).
+pub const MAX_LEVERAGE_BPS: u32 = 40_000;
 
 #[contracttype]
 #[derive(Clone)]
@@ -31,6 +31,7 @@ pub struct Position {
 #[contracttype]
 #[derive(Clone)]
 enum DataKey {
+    Admin,
     Position(Address),
     SelfRepay(Address),
 }
@@ -40,6 +41,10 @@ pub struct Margin;
 
 #[contractimpl]
 impl Margin {
+    pub fn __constructor(env: Env, admin: Address) {
+        env.storage().instance().set(&DataKey::Admin, &admin);
+    }
+    pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
     /// collateral * (leverage - 1), position value starts at
     /// collateral + debt. Returns the debt taken on.
@@ -48,7 +53,7 @@ impl Margin {
         assert!(collateral > 0, "collateral must be positive");
         assert!(
             (10_000..=MAX_LEVERAGE_BPS).contains(&leverage_bps),
-            "leverage out of range 1x-8x"
+            "leverage out of range 1x-4x"
         );
         assert!(
             Self::position(env.clone(), user.clone()).is_none(),
@@ -97,7 +102,7 @@ impl Margin {
     /// Route `amount` of yield into debt repayment when the toggle is ON.
     /// Returns amount actually repaid (0 when OFF or no position).
     pub fn repay_from_yield(env: Env, user: Address, amount: i128) -> i128 {
-        user.require_auth();
+        Self::admin(env.clone()).require_auth(); // keeper routes real yield only
         assert!(amount > 0, "amount must be positive");
         if !Self::self_repay(env.clone(), user.clone()) {
             return 0;
@@ -118,6 +123,7 @@ impl Margin {
     /// Mock oracle hook for the demo: mark position value by `delta`
     /// (negative = price drop). Returns new position value.
     pub fn apply_pnl(env: Env, user: Address, delta: i128) -> i128 {
+        Self::admin(env.clone()).require_auth(); // oracle/keeper mark only
         match Self::position(env.clone(), user.clone()) {
             None => 0,
             Some(mut pos) => {
@@ -133,7 +139,8 @@ impl Margin {
 
     /// Liquidate an unhealthy position (HF < 1.0). Clears it and returns
     /// the seized position value. Healthy positions panic.
-    pub fn liquidate(env: Env, user: Address) -> i128 {
+    pub fn liquidate(env: Env, liquidator: Address, user: Address) -> i128 {
+        liquidator.require_auth();
         assert!(
             Self::health_factor(env.clone(), user.clone()) < HF_SCALE,
             "position is healthy"
@@ -167,18 +174,20 @@ mod test {
     use super::*;
     use soroban_sdk::testutils::Address as _;
 
-    fn setup() -> (Env, MarginClient<'static>, Address) {
+    fn setup() -> (Env, MarginClient<'static>, Address, Address) {
         let env = Env::default();
         env.mock_all_auths();
-        let id = env.register(Margin, ());
+        let admin = Address::generate(&env);
+        let id = env.register(Margin, (&admin,));
         let client = MarginClient::new(&env, &id);
         let alice = Address::generate(&env);
-        (env, client, alice)
+        let bob = Address::generate(&env);
+        (env, client, alice, bob)
     }
 
     #[test]
     fn three_x_open_debt_and_health_factor() {
-        let (_env, client, alice) = setup();
+        let (_env, client, alice, bob) = setup();
         // 3x on 1_000 collateral -> 2_000 debt, 3_000 position value.
         assert_eq!(client.open(&alice, &1_000, &30_000), 2_000);
         // HF = 3_000 * 90% / 2_000 = 1.35
@@ -187,7 +196,7 @@ mod test {
 
     #[test]
     fn self_repay_toggle_gates_yield_repayment() {
-        let (_env, client, alice) = setup();
+        let (_env, client, alice, _bob) = setup();
         client.open(&alice, &1_000, &30_000);
         // Toggle OFF by default: yield does not repay.
         assert_eq!(client.repay_from_yield(&alice, &100), 0);
@@ -202,26 +211,26 @@ mod test {
 
     #[test]
     fn price_drop_makes_position_liquidatable() {
-        let (_env, client, alice) = setup();
+        let (_env, client, alice, bob) = setup();
         client.open(&alice, &1_000, &30_000);
         // Value 3_000 -> 2_100: HF = 1_890 / 2_000 = 0.945 < 1.0
         client.apply_pnl(&alice, &-900);
         assert!(client.health_factor(&alice) < HF_SCALE);
-        assert_eq!(client.liquidate(&alice), 2_100);
+        assert_eq!(client.liquidate(&bob, &alice), 2_100);
         assert!(client.position(&alice).is_none());
     }
 
     #[test]
     #[should_panic(expected = "position is healthy")]
     fn healthy_position_cannot_be_liquidated() {
-        let (_env, client, alice) = setup();
+        let (_env, client, alice, bob) = setup();
         client.open(&alice, &1_000, &30_000);
-        client.liquidate(&alice);
+        client.liquidate(&bob, &alice);
     }
 
     #[test]
     fn unwind_returns_equity() {
-        let (_env, client, alice) = setup();
+        let (_env, client, alice, bob) = setup();
         client.open(&alice, &1_000, &30_000);
         client.apply_pnl(&alice, &150); // yield marked into value
         assert_eq!(client.unwind(&alice), 1_150);
