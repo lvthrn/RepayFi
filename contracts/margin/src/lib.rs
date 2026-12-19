@@ -116,6 +116,15 @@ impl Margin {
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
         let max_debt = pos.collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
         assert!(pos.debt + amount <= max_debt, "exceeds leverage cap");
+        {
+            let pc = Self::price_of(env.clone(), Self::collateral_asset(env.clone()));
+            let pb = Self::price_of(env.clone(), Self::borrow_asset(env.clone()));
+            let coll_usd = pos.collateral * pc / 10_000_000;
+            let debt_usd = (pos.debt + amount) * pb / 10_000_000;
+            let pnl = pos.value - pos.collateral - pos.debt;
+            let value_usd = (coll_usd + debt_usd + pnl * pb / 10_000_000).max(0);
+            assert!(value_usd * Self::position_factor(&env) / 10_000 * HF_SCALE / debt_usd.max(1) >= 12_500_000, "health factor below 1.25");
+        }
         let me = env.current_contract_address();
         let requests = vec![&env,
             BlendRequest { request_type: 4, address: Self::borrow_asset(env.clone()), amount },
@@ -318,6 +327,17 @@ impl Margin {
         let avail = Self::proceeds_of(env.clone(), user.clone());
         let amt = amount.min(avail);
         assert!(amt > 0, "no proceeds");
+        if let Some(pos) = Self::position(env.clone(), user.clone()) {
+            if pos.debt > 0 {
+                let pc = Self::price_of(env.clone(), Self::collateral_asset(env.clone()));
+                let pb = Self::price_of(env.clone(), Self::borrow_asset(env.clone()));
+                let coll_usd = pos.collateral * pc / 10_000_000;
+                let debt_usd = pos.debt * pb / 10_000_000;
+                let pnl = pos.value - amt - pos.collateral - pos.debt;
+                let value_usd = (coll_usd + debt_usd + pnl * pb / 10_000_000).max(0);
+                assert!(value_usd * Self::position_factor(&env) / 10_000 * HF_SCALE / debt_usd.max(1) >= 12_500_000, "claim would breach health factor 1.25");
+            }
+        }
         env.storage().persistent().set(&DataKey::Proceeds(user.clone()), &(avail - amt));
         let tot: i128 = env.storage().instance().get(&DataKey::TotalProceeds).unwrap_or(0);
         env.storage().instance().set(&DataKey::TotalProceeds, &(tot - amt).max(0));
