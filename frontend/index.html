@@ -283,7 +283,7 @@ function tick(){let y=(coll+debt)*0.12/12;if(on){debt=Math.max(0,debt-y);$('log'
 function unwind(){$('log').textContent='Unwound. Debt repaid from position, equity '+fmt(coll)+' returned, shares burned.';debt=0;render()}
 let chartAnim=0;function draw(){chartAnim=Math.min(1,chartAnim+0.04);let c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,700,300);x.strokeStyle='#cccccc';for(let i=0;i<5;i++){x.beginPath();x.moveTo(40,110+i*40);x.lineTo(670,110+i*40);x.stroke()}
 let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();for(let m=0;m<=12;m++){let d=on?Math.max(0,start-(coll+start)*0.12/12*m):start;let px=40+m*52*chartAnim,py=270-(d/start)*150;m?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-x.fillStyle='#111111';x.font='16px 'Courier New',monospace';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(start*0.72)+'  paid by yield':'Month 12  flat, fee accrues',40,78)}
+x.fillStyle='#111111';x.font='16px Courier New,monospace';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(start*0.72)+'  paid by yield':'Month 12  flat, fee accrues',40,78)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
 </script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);</script></body></html>
