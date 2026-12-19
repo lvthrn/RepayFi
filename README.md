@@ -99,3 +99,5 @@ Tests 24/24 pass.
 - redeem_burn at par succeeds (payout 999 per 1000) and leaves orphan position debt; it reverts only when undercollateralized, when payout exceeds excess collateral above 150% backing.
 - Persistent TTL is extended for vault balances on deposit and instance storage via extend_ttl; other persistent entries are not extended at all; extend_ttl only extends instance storage.
 - Pooled Blend account, points are balance-based, allocator guards are advisory views.
+
+Demo note: XLM margin 2-4x rejected by Blend nominal accounting, practical about 1.01x on 100 XLM. BlendUSDC trustline required before claim_proceeds/repay_blend (error 13 without). close_position fails after partial wrRWA transfer out. health_factor returns a huge sentinel with no position; UI shows -.
