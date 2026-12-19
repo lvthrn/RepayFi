@@ -511,6 +511,18 @@
                       "key": {
                         "vec": [
                           {
+                            "symbol": "FundZeroSince"
+                          }
+                        ]
+                      },
+                      "val": {
+                        "u64": "0"
+                      }
+                    },
+                    {
+                      "key": {
+                        "vec": [
+                          {
                             "symbol": "FundingBps"
                           }
                         ]

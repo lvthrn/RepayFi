@@ -16,7 +16,7 @@ enum DataKey {
     Admin, Asset, LeverageBps, FundingBps,
     NavPrice, LastNav, LastLedger,
     LevPrice, FundPrice, Pool,
-    LevBalance(u32, Address), FundBalance(u32, Address), FundEpoch, Epoch, LastNavSet, FloorSince,
+    LevBalance(u32, Address), FundBalance(u32, Address), FundEpoch, FundZeroSince, Epoch, LastNavSet, FloorSince,
     LevTotal, FundTotal,
 }
 
@@ -133,7 +133,14 @@ impl LeveragedToken {
             }
             let lev_claim = lev_total * lev / SCALE;
             let fund_claim = (pool - lev_claim).max(0);
-            Self::set(&env, &DataKey::FundPrice, fund_claim * SCALE / fund_total);
+            let fp = fund_claim * SCALE / fund_total;
+            Self::set(&env, &DataKey::FundPrice, fp);
+            if fp == 0 {
+                let zs: u64 = env.storage().instance().get(&DataKey::FundZeroSince).unwrap_or(0);
+                if zs == 0 { env.storage().instance().set(&DataKey::FundZeroSince, &env.ledger().timestamp()); }
+            } else {
+                env.storage().instance().set(&DataKey::FundZeroSince, &0u64);
+            }
         }
         // Floor at 1% of par: rebalance stops, epoch can reset
         // after 24h grace so holders can redeem at floor first.
@@ -204,10 +211,16 @@ impl LeveragedToken {
         // shares via fund epoch so top-up is not diluted to
         // wiped-out funders. Mint at par in the new epoch.
         if price == 0 && Self::get(&env, &DataKey::FundTotal) > 0 {
+            // Grace 24h at zero price: old funders keep recovery
+            // option if NAV falls back, no 1-stroop epoch grab.
+            let zs: u64 = env.storage().instance().get(&DataKey::FundZeroSince).unwrap_or(0);
+            assert!(zs > 0 && env.ledger().timestamp() >= zs + 86_400,
+                "fund epoch reset grace 24h");
             let e = Self::fund_epoch(env.clone()) + 1;
             env.storage().instance().set(&DataKey::FundEpoch, &e);
             Self::set(&env, &DataKey::FundTotal, 0);
             Self::set(&env, &DataKey::FundPrice, SCALE);
+            env.storage().instance().set(&DataKey::FundZeroSince, &0u64);
         }
         let price = Self::fund_price(env.clone());
         let shares = amount * SCALE / price;
