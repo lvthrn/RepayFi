@@ -71,3 +71,4 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 Verified live flow: faucet mint 1,000 mTBILL, deposit 100 -> 100 vRWA, wrap 50 -> 50 wrRWA,
 margin 3x debt 200, health factor 1.35, self-repay ON, allocator Edge weights read back.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
+Stable Delta vault CADNRMH4DQFJXQ4SHW2Z7FZSPIB7VSFYGDGSRBO6NGXSCAY7WI4DCSCH target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
