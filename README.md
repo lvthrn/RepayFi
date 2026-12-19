@@ -14,7 +14,7 @@ Accounting layer plus SEP-41 share token implemented and unit-tested
 locally; not yet deployed.
 15/15 unit tests pass (vault 8, margin 5, mock_rwa 1, wrapped_rwa 1) on soroban-sdk 30 — SDK 23
 testutils no longer compiles against current transitive deps.
-`stellar contract build` (CLI 30.0.1) succeeds: vault.wasm 14,336 bytes, margin.wasm 10,550 bytes, mock_rwa.wasm 8,429 bytes, wrapped_rwa.wasm 9,853 bytes (wrRWA 1:1 wrap of rRWA for LP/collateral use, wstETH-style).
+`stellar contract build` (CLI 30.0.1) succeeds: vault.wasm 14,336 bytes, margin.wasm 10,550 bytes, mock_rwa.wasm 8,429 bytes, wrapped_rwa.wasm 9,853 bytes (wvRWA 1:1 wrap of vRWA for LP/collateral use, wstETH-style).
 Deploying to testnet needs a testnet identity (Friendbot-funded) — that
 step waits for the owner's explicit go, no wallet has been created.
 
@@ -23,7 +23,7 @@ Mock-RWA vault accounting: `deposit` mints shares at current NAV
 (first deposit 1:1), `withdraw` burns shares at NAV, `nav` reports
 NAV per share scaled by 10,000,000, `balance` / `points` /
 `total_assets` / `total_shares` are views. Shares are a SEP-41 token
-(`rRWA`, 7 decimals): `transfer`, `approve` / `allowance` with ledger
+(`vRWA`, 7 decimals): `transfer`, `approve` / `allowance` with ledger
 expiry, `transfer_from`, `burn` / `burn_from` (burn destroys shares
 without redeeming assets, raising NAV for remaining holders; redeeming
 is `withdraw`). That makes shares liquid and pullable by the margin
@@ -66,7 +66,7 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - mock_rwa CA63ONRMRRXSTJTNGCYPSENG2U4QWJULTP7ICEQJMY3ZC6ZMYIZQQYEY
 - wrapped_rwa CAY3UZF4QF4UJSEHFAIJWSNO7ATXQDXDRETBVQOP3YUKLTLGOB2RKWJT
 - allocator CAXRBSGCONWXP6TGRAQRMF3VRR324CWRCOH3YRODV2XLOTR5MCP6BS6F
-Verified live flow: mint 1,000 mTBILL, deposit 100 -> 100 rRWA, wrap 50 -> 50 wrRWA,
+Verified live flow: mint 1,000 mTBILL, deposit 100 -> 100 vRWA, wrap 50 -> 50 wvRWA,
 margin 3x debt 200, health factor 1.35, self-repay ON, allocator Edge weights read back.
 Faucet update: mock_rwa CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 public faucet_mint cap 10,000 mTBILL/call, vault CDVO6YJIXXQCN7OQMGSGIFRLC3YAN3FUVK7F2KLQFZE6IAUX77K5FRCW, wrapped CCFLKDRZUSBL6IGPME34WOF4A7RDILCHNKAASYTUK6252TI52DQWHD3W. Judges mint then deposit via Freighter testnet.
 Vault addresses testnet: Edge CDVO6YJIXXQCN7OQMGSGIFRLC3YAN3FUVK7F2KLQFZE6IAUX77K5FRCW, Moderate CBDVYL5M42JUCR2WPTZE4KUH5QKNCPRRMGDA5A5NI7Z6CKEUBHREVATX, rwaEUR CD674WUYW3VSPBNFUDYCSKLI66N2L3WIWQK2ELAVFVCGDEVWP5MUXTSD, Basket CDUAWFL242RVZROWUV277GBVCY5Z5FZNJY3XS4VVYGLM4UEXIYUFM67A.
