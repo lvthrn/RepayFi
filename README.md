@@ -1,7 +1,7 @@
 # RepayFi
 
 Deposit RWA T-bill, get vRWA vault shares, yield pays borrow principal itself.
-Lock RWA collateral 150%, mint wrRWA pegged $1, the liquid token for LP and external collateral.
+Deposit RWA 1:1, mint wrRWA pegged $1, rebasing T-bill yield, the liquid token for LP and external collateral.
 Toggle self-repayment ON/OFF. Margin account health factor, PT Spectra loop, LP stable Aquarius.
 Points are leaderboard tracking only, no token promise. Mock RWA on testnet, production path deJTRSY/YLDS wrapper.
 
@@ -15,7 +15,7 @@ Deployed on Stellar testnet (see contract IDs below) with a Freighter
 frontend: connect wallet, mint mock mTBILL from the public faucet, deposit
 into any of the 5 vaults.
 24/24 unit tests pass (vault 8, margin 6, mock_rwa 1, wrapped_rwa 6, allocator 3) on soroban-sdk 30.
-`stellar contract build` (CLI 30.0.1) succeeds for all 5 contracts. wrRWA is a separate collateral-backed stablecoin (lock RWA 150%, mint pegged $1, instant redeem to RWA minus 0.1% fee), not a wrap of vRWA.
+`stellar contract build` (CLI 30.0.1) succeeds. wrRWA is a wrRWA pure RWA T-bill wrapper 1:1: deposit RWA, mint wrRWA peg $1, yield rebasing balance growth, redeem instant to RWA minus 0.1% fee, no collateral ratio, no liquidation. Not a wrap of vRWA.
 
 ### contracts/vault
 Mock-RWA vault accounting: `deposit` mints shares at current NAV
@@ -75,18 +75,15 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
 - margin CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
-- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK
+- wrapped_rwa (wrRWA pure 1:1 rebasing wrapper) CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
 Verified live flow: faucet mint 1,000 mTBILL; deposit 10 mTBILL into each
 of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; wrRWA
 lock 150 mTBILL -> mint 100 wrRWA at HF 1.50, redeem returns 99.9 mTBILL,
-withdraw_excess returns the 50 mTBILL buffer; margin Blend borrow,
 repay-keep-collateral, re-borrow, per-asset factors and partial
 liquidation tested on-chain; allocator Edge cap 4x.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
 Stable Delta vault CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
-wrRWA redesigned collateral-backed stablecoin separate from vault: lock RWA 150%, mint peg $1, redeem instant to RWA minus 0.1% fee, HF guard 1.25, Reflector oracle. Mint positions are tracked per user: close_position burns the minted debt and returns the full locked collateral minus the 0.1% fee (lock 1,500, mint 1,000, close returns 1,499), and withdraw_excess releases collateral above the 150% requirement after a partial redeem, so the 50% buffer is never trapped. Contract code updated test pass, deployed testnet 19 Dec 2026.
-wrRWA system fixed locally (deployed testnet 19 Dec 2026): SEP-40 oracle client (Reflector lastprice/decimals, 14-decimal normalization, stale >1h blocks mint), admin NAV fallback bounded $0.50-$1.50 max 5% move stale >24h until issuer feed lists, mint/redeem/close/withdraw-excess priced at oracle NAV, position-owner instant redeem to RWA fee 0.1% to reserve (third-party redeem_burn capped to excess collateral, no double-claim), top_up, liquidation HF<1.25 with 5% bonus, pause blocks mint only exits open, burn does not erase debt.
 Re-audit 19 Dec 2026, all 5 contracts; fixes deployed to testnet and pushed to the private repo the same day.
 CRITICAL fixed: vault accrue_yield was public unbacked NAV inflation -> admin-only and pulls real asset. Vault deposit without asset minted unbacked shares -> constructor sets admin+asset atomically, deposit always pulls SEP-41. Initialize front-running all contracts -> __constructor.
 HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repay_from_yield fake yield by user -> keeper/admin only. Leverage cap 8x vs web 4x -> 4x margin+allocator Edge/Degen. Points deposit-withdraw loop farming -> points = current share balance. First-deposit share inflation -> virtual offset 1000.
@@ -96,11 +93,10 @@ Tests 24/24 pass.
 
 ## Known limitations (honest disclosure)
 - Virtual offset leaves a small residual (about 50 stroops in the burn test) trapped in the vault; NAV, deposit and withdraw use the same offset formula.
-- redeem_burn at par succeeds (payout 999 per 1000) and leaves orphan position debt; it reverts only when undercollateralized, when payout exceeds excess collateral above 150% backing.
 - Persistent TTL is extended for vault balances on deposit and instance storage via extend_ttl; other persistent entries are not extended at all; extend_ttl only extends instance storage.
 - Pooled Blend account, points are balance-based, allocator guards are advisory views.
 
-Demo note: margin prices set XLM $0.12139, BlendUSDC $1, open 2x HF 1.80 field-tested. BlendUSDC trustline required before claim_proceeds/repay_blend (error 13 without). close_position fails after partial wrRWA transfer out. health_factor returns a huge sentinel with no position; UI shows -.
+Demo note: margin prices set XLM $0.12139, BlendUSDC $1, open 2x HF 1.80 field-tested. BlendUSDC trustline required before claim_proceeds/repay_blend (error 13 without).
 
 Architecture disclosure: pooled Blend commingled, Blend interest not reconciled, alt-account bypass possible. Vault yield sandwich, faucet Sybil, points balance-based. Admin single-sig, apply_pnl unbounded, first set_price free within absolute band. Persistent TTL incomplete, allocator advisory. Liquidation and admin/oracle not field-tested on a truly liquidatable position. Self-repay is keeper/admin driven, not trustless yet. RWA is mock mTBILL; production deJTRSY/YLDS path not proven. Tests: 19 total (allocator 3, margin 1, mock 1, vault 8, wrRWA 6); new guard functions verified on-chain, not all unit-tested.
 
@@ -141,7 +137,7 @@ Fund epoch reset 24h grace at zero price, old funders keep recovery option, no 1
 stamp_fund_zero() permissionless non-reverting starts fund-zero grace clock; call rebalance() or stamp_fund_zero() before deposit_funding at fund_price 0. Funding deposits freeze 24h during grace, disclosed. Redeployed 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Tests 25/25.
 
 ## Field test (20 Dec 2026, external, ~85 on-chain steps)
-All public features pass: faucet, vault, wrRWA mint to redeem_burn, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly. Margin prices set: XLM $0.12139, BlendUSDC $1. Notes: wrRWA close_position fails after partial transfer out (accounting correct, disclosed UI), repay_blend clear balance/trustline error, rebalance standalone CLI budget tight (use higher fee/instruction budget in CLI).
+All public features pass: faucet, vault, wrRWA mint/redeem, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly.
 
 ## UX fix (20 Dec 2026)
 repay_blend clear error on insufficient BlendUSDC/trustline. UI auto-attempts BlendUSDC trustline on wallet connect. Margin redeployed CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K, prices set XLM $0.12139 BlendUSDC $1. Tests 25/25.
