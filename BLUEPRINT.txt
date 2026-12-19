@@ -1,0 +1,42 @@
+STELLAR RWA VAULT - BLUEPRINT
+Hackathon: Stellar Hacks Full Orbit, deadline 29 Dec 2026 20:00 UTC, prize $10,000 top 10
+
+PRODUCT 1 SENTENCE
+Deposit RWA T-bill, get liquid share token, position loops PT Spectra + LP stable Aquarius,
+yield pays borrow principal itself (Altitude self-repayment toggle ON/OFF),
+margin account Arcadia health factor guards liquidation.
+
+CORE (MVP, 10 days)
+1. Vault yo-style: deposit mock RWA testnet, mint share token SEP-41, withdraw, NAV.
+2. Margin account Arcadia: collateral share/RWA, borrow BlendUSDC Blend testnet pool
+   CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF (verify on-chain, testnet reset 16 Dec 2026),
+   health factor, partial liquidation, auto-unwind borrow rate > 2.5% or spread < 0.8%.
+3. Strategy: looping PT Spectra sw-deJTRSY fixed 3.17% maturity 15 Mar 2027 liquidity $757K,
+   LP stable Aquarius USDC/EURC rewards AQUA ICE boost 250%.
+4. Self-repayment Altitude toggle: ON yield -> repay principal, OFF yield accumulates, borrow fee 1.12% runs.
+5. Points + leaderboard: deposit x duration, no token promise in README.
+6. Gacha arisan roadmap: 10% yield prize pool, no-loss principal. NOT MVP unless time.
+DELETED: YT, delta neutral, agent operator.
+
+NUMBERS (live search 19 Dec 2026, verify day 1)
+RWA USDY 3.81% TVL $541.47M; deJTRSY variable 3.35% fixed PT 3.17%; YLDS ~3.25%.
+Borrow Blend USDC Fixed 1.12%, EURC 0.53%, YieldBlox USDC 5.26%.
+Spread 3.35-1.12=2.23%. Leverage 3x APR ~7.81%, 5x ~12.27%, 8x ~18.96%, 9x ~21.19%.
+Safe target 12-15%: PT loop 3x 7.81% + LP stable rewards 3-5% + BLND 1-2% (verify rewards live).
+Safe vault leverage cap 3x LTV 66% HF buffer >1.25 liquidity buffer 20%.
+Degen vault leverage 8x target 20% label liquidation risk honest.
+
+RISKS
+Mock RWA testnet (real RWA allowlisted YLDS/deJTRSY wrapper free transfer mainnet),
+borrow rate rises above yield, LP impermanent loss, Spectra order book liquidity,
+Aquarius rewards rate unverified, rules page unread eligibility/token promotion unverified,
+243 builds 993 hackers competition.
+
+DAY PLAN
+D1 verify rules, testnet Blend/Aquarius/Spectra contracts, rates, Stellar CLI setup. Kill/pivot if inaccessible.
+D2-3 vault share token + mock RWA + deposit/withdraw NAV.
+D4-6 margin account borrow health factor loop PT/LP atomic.
+D7 self-repay toggle + partial liquidation + auto-unwind.
+D8 frontend 1 balance debt shrinking points leaderboard.
+D9 README demo video tx hashes.
+D10 submit DoraHacks.

@@ -1,0 +1,8 @@
+[workspace]
+members = ["contracts/vault", "contracts/margin", "contracts/mock_rwa", "contracts/wrapped_rwa", "contracts/allocator"]
+resolver = "2"
+[workspace.dependencies]
+soroban-sdk = "30.0.0"
+
+[profile.release]
+overflow-checks = true
