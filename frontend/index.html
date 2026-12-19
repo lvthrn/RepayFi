@@ -41,7 +41,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 @keyframes slideDebt{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
 #debt{display:inline-block;animation:slideDebt .8s ease both}
 </style></head><body>
-<nav><div class="logo">REPAY<span>FI</span></div><div class="links"><span>Vault</span><span>Margin</span><span>Points</span><span>Docs</span></div>
+<nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#vaults">Vault</a><a href="#vault">Margin</a><a href="#points">Points</a><a href="https://github.com/lvthrn/RepayFi" target="_blank">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
 <main class="wrap">
 <section class="hero"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
@@ -57,7 +57,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <div class="row"><span class="muted">Liquidation 1.00</span><b id="hf">1.35</b></div></div></section>
 
 
-<section class="card" style="margin-top:26px"><h2>Vaults</h2>
+<section class="card" id="vaults" style="margin-top:26px"><h2>Vaults</h2>
 <p class="muted">Four vaults, one engine: Arcadia-style margin health factor plus Altitude-style self-repayment. Deposit RWA, vault does the work.</p>
 <table><tr><th>Vault</th><th>Yield target</th><th>Risk</th><th>Leverage cap</th><th></th></tr>
 <tr><td><b>rwaUSD Edge</b><br><span class="muted">PT loop + stable LP + EURC carry</span></td><td><b>10-14%</b></td><td>Moderate</td><td>4x</td><td><button class="btn">Start Earning</button></td></tr>
