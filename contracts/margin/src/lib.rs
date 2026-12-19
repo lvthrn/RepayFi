@@ -114,7 +114,7 @@ impl Margin {
         user.require_auth();
         assert!(amount > 0, "amount must be positive");
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
-        let max_debt = pos.collateral * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
+        let max_debt = pos.collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
         assert!(pos.debt + amount <= max_debt, "exceeds leverage cap");
         let me = env.current_contract_address();
         let requests = vec![&env,
@@ -186,7 +186,7 @@ impl Margin {
         let liquidation_value = pos.value * Self::position_factor(&env) / 10_000;
         let used_margin = pos.debt;
         let free_margin = collateral_value - used_margin;
-        let max_debt = pos.collateral * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
+        let max_debt = pos.collateral * Self::price_of(env.clone(), Self::collateral_asset(env.clone())) / Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
         let max_reborrow = (max_debt - pos.debt).max(0);
         (collateral_value, liquidation_value, used_margin, free_margin, max_reborrow)
     }
@@ -333,7 +333,15 @@ impl Margin {
             None => i128::MAX / 2,
             Some(pos) if pos.debt == 0 => i128::MAX / 2,
             Some(pos) => {
-                pos.value * Self::position_factor(&env) / 10_000 * HF_SCALE / pos.debt
+                {
+                    let pc = Self::price_of(env.clone(), Self::collateral_asset(env.clone()));
+                    let pb = Self::price_of(env.clone(), Self::borrow_asset(env.clone()));
+                    let coll_usd = pos.collateral * pc / 10_000_000;
+                    let debt_usd = pos.debt * pb / 10_000_000;
+                    let pnl = pos.value - pos.collateral - pos.debt;
+                    let value_usd = (coll_usd + debt_usd + pnl * pb / 10_000_000).max(0);
+                    value_usd * Self::position_factor(&env) / 10_000 * HF_SCALE / debt_usd.max(1)
+                }
             }
         }
     }
