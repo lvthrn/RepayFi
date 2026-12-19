@@ -74,7 +74,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <div class="muted" style="font-size:13px;line-height:1.6">At 8x: 18.96% base APR + LP rewards on top. LP rewards = swap fees + AQUA incentives + ICE boost up to 250%. Points are separate leaderboard tracking, NOT included in APR.</div>
 <div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
 <button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
-<button class="btn" style="width:100%;margin-top:20px" onclick="openPos()">Deposit + Open Position</button>
+<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button>
 <button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
 <p class="muted" id="log">Simulation only. Soroban contracts compile, 14/14 tests pass, testnet deploy pending owner go.</p></div>
 
@@ -132,7 +132,34 @@ let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textConten
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
 $('debtPreview').textContent=fmt(a*(l-1));let spread=3.17+2.0+1.5-1.12;let apr=3.35+(l-1)*spread-0.5;$('aprPreview').textContent=apr.toFixed(2)+'% net APR'}
-function connect(){connected=!connected;$('wallet').textContent=connected?'GDEMO…RWA7':'Connect Wallet';$('log').textContent=connected?'Demo wallet connected locally. No real wallet, no signing, no funds.':'Wallet disconnected.'}
+let walletAddress=null;
+async function connect(){
+  if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
+  try{
+    const access=await window.freighterApi.requestAccess();
+    walletAddress=access.address||(await window.freighterApi.getAddress()).address;
+    const net=await window.freighterApi.getNetworkDetails();
+    connected=true;$('wallet').textContent=walletAddress.slice(0,4)+'…'+walletAddress.slice(-4);
+    $('log').textContent='Wallet connected '+walletAddress+' network '+(net.network||net.networkPassphrase||'unknown')+'. Deposit signs a real Stellar testnet transaction.';
+  }catch(e){$('log').textContent='Connect failed: '+e.message}
+}
+async function depositTestnet(){
+  if(!walletAddress){await connect();if(!walletAddress)return}
+  const amount=BigInt(Math.round((+$('amt').value||0)*10000000));
+  $('log').textContent='Building testnet deposit transaction, approve in Freighter…';
+  try{
+    const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const account=await rpc.getAccount(walletAddress);
+    const vault=new StellarSdk.Contract('CD6EMY7JSOVMBLOLKIFDADJ5SRKV6HKZQNAH5MJLLLJNWHCVJFDGFJH7');
+    let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(vault.call('deposit',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(amount,{type:'i128'})))
+      .setTimeout(120).build();
+    tx=await rpc.prepareTransaction(tx);
+    const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
+    const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
+    $('log').textContent='Deposit submitted testnet tx '+sent.hash+' status '+sent.status;
+  }catch(e){$('log').textContent='Deposit failed: '+(e.message||e)+'. Need mTBILL balance first, mint via testnet faucet flow.'}
+}
 function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value-1);pts+=coll;$('log').textContent='Position opened: '+fmt(coll)+' collateral, '+fmt(debt)+' debt, rRWA shares minted.';render()}
 function flip(){on=!on;$('toggle').classList.toggle('off',!on);$('toggleText').textContent=on?'Yield pays principal automatically':'Yield accumulates, borrow fee runs';draw()}
 function tick(){let y=(coll+debt)*0.12/12;if(on){debt=Math.max(0,debt-y);$('log').textContent='30 days yield '+fmt(y)+' repaid debt. Debt now '+fmt(debt)+'.'}else{coll+=y;$('log').textContent='30 days yield '+fmt(y)+' accumulated. Debt stays '+fmt(debt)+'.'}pts+=25;render()}
@@ -142,4 +169,4 @@ let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();f
 x.fillStyle='#111111';x.font='16px system-ui';x.fillText('Debt projection 12 months',40,28);x.fillText(fmt(start),40,55)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script></body></html>
