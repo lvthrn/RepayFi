@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RepayFi — Deposit T-bills. Debt pays itself.</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#3b2d8f55,transparent),radial-gradient(800px 500px at 0% 20%,#00c2a855,transparent),#070b18;color:#eef2ff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,'Courier New',monospace,sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#3b2d8f55,transparent),radial-gradient(800px 500px at 0% 20%,#00c2a855,transparent),#070b18;color:#eef2ff}
 a{color:#9db4ff}nav{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;max-width:1240px;margin:auto}
 .logo{font-weight:900;font-size:22px}.logo span{color:#7c6cff}.links{display:flex;gap:22px;color:#aab6e8}.btn{background:linear-gradient(135deg,#7c6cff,#00c2a8);border:0;color:white;padding:12px 18px;border-radius:14px;font-weight:800;cursor:pointer}
 .btn.alt{background:#182044}.wrap{max-width:1240px;margin:auto;padding:10px 28px 50px}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:center;padding:34px 0}
@@ -14,7 +14,7 @@ input[type=range]{padding:0}.row{display:flex;justify-content:space-between;gap:
 .toggle{width:64px;height:34px;border-radius:999px;background:#00a878;position:relative;cursor:pointer;border:0}.toggle:after{content:"";position:absolute;width:26px;height:26px;background:white;border-radius:50%;top:4px;right:4px;transition:.25s}.toggle.off{background:#39477d}.toggle.off:after{right:34px}
 table{width:100%;border-collapse:collapse}td,th{padding:11px;border-bottom:1px solid #232d5c;text-align:left}.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.step{padding:18px;border-radius:18px;background:#0d1536;border:1px solid #2a3560}.step b{color:#8f7fff}
 canvas{width:100%;height:220px;background:#0a1028;border-radius:16px}button:focus-visible,input:focus-visible{outline:3px solid #00e0b8;outline-offset:2px}
-@media(max-width:820px){.hero{grid-template-columns:1fr}.links{display:none}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.links{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}nav{flex-wrap:wrap}}
 
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -84,7 +84,7 @@ body.dark .btn.alt{background:#111;color:#fff;border-color:#fff}body.dark .muted
 
 
 <section class="card" id="vaults" style="margin-top:26px"><h2>Vaults</h2>
-<p class="muted">Four vaults, one engine: health-factor guarded leverage with yield that repays your loan automatically. Deposit RWA, vault does the work.</p>
+<p class="muted">Five vaults, one engine: health-factor guarded leverage with yield that repays your loan automatically. Deposit RWA, vault does the work.</p>
 <table><tr><th>Vault</th><th>Yield target</th><th>Risk</th><th>Leverage cap</th><th></th></tr>
 <tr><td><b>rwaUSD Edge</b><br><span class="muted">PT loop + stable LP + EURC carry</span></td><td><b>10-14%</b></td><td>Moderate</td><td>4x</td><td><button class="btn" onclick="startEarning('edge')">Start Earning</button></td></tr>
 <tr><td><b>rwaUSD Moderate</b><br><span class="muted">Core-heavy RWA + PT loop</span></td><td><b>8-11%</b></td><td>Low-Moderate</td><td>3x</td><td><button class="btn" onclick="startEarning('moderate')">Start Earning</button></td></tr>
@@ -106,7 +106,7 @@ body.dark .btn.alt{background:#111;color:#fff;border-color:#fff}body.dark .muted
 <div class="muted" style="font-size:13px;line-height:1.6">LP rewards = swap fees + AQUA incentives + ICE boost up to 250%. Points are separate leaderboard tracking, NOT included in APR. Leverage capped per vault, no 8x in safe vaults.</div>
 <div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
 <button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
-<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button>
+<button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="openPos()">Demo Mode: Try without Wallet</button>
 <button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
 <p class="muted" id="log">Live on Stellar testnet. Connect Freighter, mint test mTBILL, deposit for real. Mock RWA and mock Spectra PT disclosed.</p></div>
 
@@ -168,18 +168,18 @@ body.dark .btn.alt{background:#111;color:#fff;border-color:#fff}body.dark .muted
 <p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, mint at 150% collateral mint wrRWA. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p></div>
 <p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section><section id="page-points" class="card" style="display:none;margin-top:26px"><h2>Points</h2>
 <p class="lead">Earn by depositing. Climb by staying.</p>
-<div class="homeCards"><div class="card"><b>Your points</b><h2>1,000</h2><p class="muted">Rank 3 demo</p></div>
+<div class="homeCards"><div class="card"><b>Your points</b><h2 id="pts3">1,000</h2><p class="muted">Rank 3 demo</p></div>
 <div class="card"><b>Deposit</b><h2>1 pt / $1 / day</h2><p class="muted">all 5 vaults</p></div>
 <div class="card"><b>Self-repay ON</b><h2>+20%</h2><p class="muted">boost while debt shrinks</p></div>
 <div class="card"><b>wrRWA LP</b><h2>+50%</h2><p class="muted">liquidity boost roadmap</p></div></div>
 <h3>Leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th><th>Tier</th></tr>
 <tr><td>1</td><td>GDEMO…RWA7</td><td>48,210</td><td>Orbit</td></tr>
 <tr><td>2</td><td>GVAULT…X2</td><td>39,870</td><td>Orbit</td></tr>
-<tr><td>3</td><td>You</td><td>1,000</td><td>Starter</td></tr></table>
+<tr><td>3</td><td>You</td><td id="pts4">1,000</td><td>Starter</td></tr></table>
 <p class="muted">Tiers Starter, Builder, Orbit. Points leaderboard tracking only, excluded from APR, no token promise.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
-function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
+function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 
@@ -194,7 +194,7 @@ function showPage(page){
   hero.style.display=page==='deposit'?'grid':'none';
   vaults.style.display=page==='vaults'?'block':'none';
   deposit.style.display=page==='deposit'?'grid':'none';
-  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='wrrwa'?'block':'none';if(ptsPage)ptsPage.style.display=page==='points'?'block':'none';
+  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='wrrwa'?'block':'none';if(page==='wrrwa')mintPreview();if(ptsPage)ptsPage.style.display=page==='points'?'block':'none';
   document.querySelectorAll('#dapp > section, #dapp > div').forEach(el=>{
     if(el!==vaults&&el!==deposit&&el!==hero) el.style.display=(page==='vaults')?'':'none';
   });
@@ -209,7 +209,7 @@ const k=Object.keys(rates).find(x=>a.startsWith(x))||'mTBILL';const r=rates[k];
 $('mintPay').textContent=amt+' '+r[1];$('mintRate').textContent='1 '+r[1]+' = '+r[0]+' wrRWA';
 $('mintRecv').textContent=(amt*r[0]).toFixed(2)+' wrRWA';}
 document.addEventListener('change',e=>{if(e.target.id==='mintAsset'||e.target.id==='mintAmt')mintPreview()});
-document.addEventListener('input',e=>{if(e.target.id==='mintAmt')mintPreview()});
+document.addEventListener('input',e=>{if(e.target.id==='mintAmt')mintPreview()});mintPreview();
 async function mintWr(){
   const asset=$('mintAsset').value, amt=+$('mintAmt').value||0;
   if(!asset.startsWith('mTBILL')){$('mintLog').textContent='Swap route: '+asset+' -> mTBILL via Soroswap testnet, then deposit + wrap. Integration roadmap, direct mTBILL mint is live.';return}
@@ -250,14 +250,14 @@ async function faucetMint(){
   try{
     const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
     const account=await rpc.getAccount(walletAddress);
-    const mock=new StellarSdk.Contract('<a href="https://stellar.expert/explorer/testnet/contract/CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4" target="_blank" style="color:#111">CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4</a>');
+    const mock=new StellarSdk.Contract('CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4');
     let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
       .addOperation(mock.call('faucet_mint',StellarSdk.Address.fromString(walletAddress).toScVal(),StellarSdk.nativeToScVal(10000000000n,{type:'i128'})))
       .setTimeout(120).build();
     tx=await rpc.prepareTransaction(tx);
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
-    $('log').textContent='Faucet mint 1,000 mTBILL submitted tx '+sent.hash;
+    $('log').innerHTML='Faucet mint 1,000 mTBILL submitted <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx on Stellar Expert</a>';
   }catch(e){$('log').textContent='Faucet failed: '+(e.message||e)}
 }
 async function depositTestnet(){
@@ -274,7 +274,7 @@ async function depositTestnet(){
     tx=await rpc.prepareTransaction(tx);
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
-    $('log').textContent='Deposit submitted testnet tx '+sent.hash+' status '+sent.status;
+    $('log').innerHTML='Deposit submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx on Stellar Expert</a>';openPos();
   }catch(e){$('log').textContent='Deposit failed: '+(e.message||e)+'. Need mTBILL balance first, mint via testnet faucet flow.'}
 }
 function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value-1);pts+=coll;$('log').textContent='Position opened: '+fmt(coll)+' collateral, '+fmt(debt)+' debt, vRWA shares minted.';render()}
@@ -283,7 +283,7 @@ function tick(){let y=(coll+debt)*0.12/12;if(on){debt=Math.max(0,debt-y);$('log'
 function unwind(){$('log').textContent='Unwound. Debt repaid from position, equity '+fmt(coll)+' returned, shares burned.';debt=0;render()}
 let chartAnim=0;function draw(){chartAnim=Math.min(1,chartAnim+0.04);let c=$('chart'),x=c.getContext('2d');x.clearRect(0,0,700,300);x.strokeStyle='#cccccc';for(let i=0;i<5;i++){x.beginPath();x.moveTo(40,110+i*40);x.lineTo(670,110+i*40);x.stroke()}
 let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();for(let m=0;m<=12;m++){let d=on?Math.max(0,start-(coll+start)*0.12/12*m):start;let px=40+m*52*chartAnim,py=270-(d/start)*150;m?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
-x.fillStyle='#111111';x.font='16px system-ui';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(start*0.72)+'  paid by yield':'Month 12  flat, fee accrues',40,78)}
+x.fillStyle='#111111';x.font='16px 'Courier New',monospace';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(start*0.72)+'  paid by yield':'Month 12  flat, fee accrues',40,78)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
 </script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);</script></body></html>
