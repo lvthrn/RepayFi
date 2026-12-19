@@ -198,7 +198,9 @@ impl LeveragedToken {
         assert!(amount > 0, "amount must be positive");
         Self::rebalance(env.clone());
         let price = Self::fund_price(env.clone());
-        let shares = amount * SCALE / price;
+        // Fund price can hit 0 when lev claim eats pool; top-up
+        // must still work exactly then: mint at par.
+        let shares = if price == 0 { amount } else { amount * SCALE / price };
         assert!(shares > 0, "deposit too small");
         token::Client::new(&env, &Self::asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &amount);
@@ -245,8 +247,12 @@ impl LeveragedToken {
         let excess = (Self::fund_claim(env.clone()) - backing).max(0);
         if amount > excess { amount = excess; }
         assert!(amount >= min_out, "redeem below min_out");
-        env.storage().persistent().set(&DataKey::FundBalance(user.clone()), &(bal - shares));
-        Self::set(&env, &DataKey::FundTotal, Self::get(&env, &DataKey::FundTotal) - shares);
+        // Burn shares proportional to payout, not all requested:
+        // backing left behind keeps an owner, bank run stays shut.
+        let price = Self::fund_price(env.clone());
+        let burned = if price == 0 { 0 } else { (amount * SCALE / price).min(shares) };
+        env.storage().persistent().set(&DataKey::FundBalance(user.clone()), &(bal - burned));
+        Self::set(&env, &DataKey::FundTotal, Self::get(&env, &DataKey::FundTotal) - burned);
         Self::set(&env, &DataKey::Pool, pool - amount);
         if amount > 0 {
             token::Client::new(&env, &Self::asset(env.clone()))
