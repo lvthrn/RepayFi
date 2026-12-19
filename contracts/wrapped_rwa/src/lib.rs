@@ -28,6 +28,7 @@ enum DataKey { Admin, Collateral, Oracle, OracleAsset, NavPrice, NavTimestamp, P
 #[contractimpl]
 impl WrappedRwa {
     pub fn __constructor(env: Env, admin: Address, collateral: Address, oracle: Option<Address>, oracle_asset: Symbol) {
+        assert!(token::Client::new(&env, &collateral).decimals() == 7, "collateral decimals must be 7");
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Collateral, &collateral);
         if let Some(o) = oracle { env.storage().instance().set(&DataKey::Oracle, &o); }

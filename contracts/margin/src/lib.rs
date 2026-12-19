@@ -49,6 +49,8 @@ enum DataKey {
     Position(Address),
     SelfRepay(Address),
     Factor(Address),
+    Price(Address),
+    Proceeds(Address),
 }
 
 #[contract]
@@ -100,7 +102,8 @@ impl Margin {
         BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
             .submit(&me, &me, &me, &requests);
         let pos = Position { collateral, debt, value: collateral + debt };
-        env.storage().persistent().set(&DataKey::Position(user), &pos);
+        env.storage().persistent().set(&DataKey::Position(user.clone()), &pos);
+        Self::add_proceeds(&env, &user, debt);
         debt
     }
 
@@ -255,7 +258,7 @@ impl Margin {
         assert!(Self::health_factor(env.clone(), user.clone()) < HF_SCALE, "position healthy");
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
         let repaid = repay_amount.min(pos.debt / 2).max(1).min(pos.debt);
-        let seized = (repaid * 10_500 / 10_000).min(pos.collateral);
+        let seized = (repaid * Self::price_of(env.clone(), Self::borrow_asset(env.clone())) * 10_500 / 10_000 / Self::price_of(env.clone(), Self::collateral_asset(env.clone()))).min(pos.collateral);
         token::Client::new(&env, &Self::borrow_asset(env.clone()))
             .transfer(&liquidator, &env.current_contract_address(), &repaid);
         let me = env.current_contract_address();
@@ -273,6 +276,32 @@ impl Margin {
         pos.value = (pos.value - repaid - seized).max(0);
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         seized
+    }
+
+    pub fn set_price(env: Env, asset: Address, price_e7: i128) {
+        Self::admin(env.clone()).require_auth();
+        assert!(price_e7 > 0, "price positive");
+        env.storage().persistent().set(&DataKey::Price(asset), &price_e7);
+    }
+    pub fn price_of(env: Env, asset: Address) -> i128 {
+        env.storage().persistent().get(&DataKey::Price(asset)).unwrap_or(10_000_000)
+    }
+    pub fn proceeds_of(env: Env, user: Address) -> i128 {
+        env.storage().persistent().get(&DataKey::Proceeds(user)).unwrap_or(0)
+    }
+    pub fn claim_proceeds(env: Env, user: Address, amount: i128) -> i128 {
+        user.require_auth();
+        let avail = Self::proceeds_of(env.clone(), user.clone());
+        let amt = amount.min(avail);
+        assert!(amt > 0, "no proceeds");
+        env.storage().persistent().set(&DataKey::Proceeds(user.clone()), &(avail - amt));
+        token::Client::new(&env, &Self::borrow_asset(env.clone()))
+            .transfer(&env.current_contract_address(), &user, &amt);
+        amt
+    }
+    fn add_proceeds(env: &Env, user: &Address, amount: i128) {
+        let cur = Self::proceeds_of(env.clone(), user.clone());
+        env.storage().persistent().set(&DataKey::Proceeds(user.clone()), &(cur + amount));
     }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Health factor, scaled by HF_SCALE. No position or no debt reports
