@@ -140,7 +140,7 @@ $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
-$('debtPreview').textContent=fmt(a*(l-1));let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:8.81,moderate:7.75,eur:6.50,basket:7.90}[v];let apr=base+(l-3)*1.80;$('aprPreview').textContent=apr.toFixed(2)+'% blended APR'}
+$('debtPreview').textContent=fmt(a*(l-1));let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:8.81,moderate:7.75,eur:6.50,basket:7.90}[v];let apr=base+(l-3)*1.80;$('aprPreview').textContent=apr.toFixed(2)+'–'+(apr+3.39).toFixed(2)+'% blended APR'}
 let walletAddress=null;
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
