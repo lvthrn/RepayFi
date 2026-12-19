@@ -30,10 +30,14 @@ const guard = invoke(allocator,'guard_unwind',['--spread_bps',spreadBps,'--healt
 const selfRepay = invoke(margin,'self_repay',['--user',user]);
 console.log(JSON.stringify({mode,weights:JSON.parse(weights),vault_assets:assets,nav,health_factor:hf,spread_bps:spreadBps,guard_unwind:guard,self_repay:selfRepay,yield_amount:yieldAmount,execute},null,2));
 if (!execute) { console.log('dry-run: pass --execute to accrue yield and self-repay'); process.exit(0); }
-if (guard === 'true') {
+const hfNum = Number(hf.replaceAll('"',''));
+if (hfNum < 12500000) {
+  console.log('auto-deleverage: HF below 1.25, repaying 10x yield tick');
+  console.log('repay_from_yield', invoke(margin,'repay_from_yield',['--user',user,'--amount',String(Number(yieldAmount)*10)],true));
+} else if (guard === 'true') {
   console.log('guard unwind: routing yield to debt repayment only');
 } else {
   console.log('accrue_yield', invoke(vault,'accrue_yield',['--amount',yieldAmount],true));
 }
-console.log('repay_from_yield', invoke(margin,'repay_from_yield',['--user',user,'--amount',yieldAmount],true));
+if (hfNum >= 12500000) console.log('repay_from_yield', invoke(margin,'repay_from_yield',['--user',user,'--amount',yieldAmount],true));
 console.log('position', invoke(margin,'position',['--user',user]));

@@ -170,6 +170,25 @@ impl Margin {
         }
         amount
     }
+
+    // Arcadia-style margin views: collateral value, liquidation value,
+    // used margin, free margin, max additional re-borrow.
+    pub fn margin_views(env: Env, user: Address) -> (i128, i128, i128, i128, i128) {
+        let pos = Self::position(env.clone(), user).expect("no position");
+        let collateral_value = pos.collateral * LIQUIDATION_FACTOR_BPS / 10_000;
+        let liquidation_value = pos.value * LIQUIDATION_FACTOR_BPS / 10_000;
+        let used_margin = pos.debt;
+        let free_margin = collateral_value - used_margin;
+        let max_debt = pos.collateral * (MAX_LEVERAGE_BPS as i128 - 10_000) / 10_000;
+        let max_reborrow = (max_debt - pos.debt).max(0);
+        (collateral_value, liquidation_value, used_margin, free_margin, max_reborrow)
+    }
+    // Flash action: open Blend position and set self-repayment in one tx.
+    pub fn open_position(env: Env, user: Address, collateral: i128, leverage_bps: u32, self_repay_on: bool) -> i128 {
+        let debt = Self::open_blend(env.clone(), user.clone(), collateral, leverage_bps);
+        env.storage().persistent().set(&DataKey::SelfRepay(user), &self_repay_on);
+        debt
+    }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
     /// collateral * (leverage - 1), position value starts at
