@@ -121,35 +121,54 @@ impl Margin {
         env.storage().persistent().set(&DataKey::Position(user), &pos);
         pos.debt
     }
-    // Repay Blend debt with borrow asset pulled from user, then withdraw the
-    // freed collateral share back to the user. Full repay closes position.
+    // Repay Blend debt only. Collateral stays in Blend so freed margin
+    // accumulates for re-borrow; withdraw_collateral_blend is separate.
     pub fn repay_blend(env: Env, user: Address, amount: i128) -> i128 {
         user.require_auth();
         assert!(amount > 0, "amount must be positive");
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
         let repaid = amount.min(pos.debt);
+        assert!(repaid > 0, "no debt");
         token::Client::new(&env, &Self::borrow_asset(env.clone()))
             .transfer(&user, &env.current_contract_address(), &repaid);
         let me = env.current_contract_address();
-        let freed = if repaid == pos.debt { pos.collateral } else { pos.collateral * repaid / pos.debt };
         let requests = vec![&env,
             BlendRequest { request_type: 5, address: Self::borrow_asset(env.clone()), amount: repaid },
-            BlendRequest { request_type: 3, address: Self::collateral_asset(env.clone()), amount: freed },
         ];
         Self::authorize_pool_pull(&env, Self::borrow_asset(env.clone()), repaid);
         BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
             .submit(&me, &me, &me, &requests);
-        token::Client::new(&env, &Self::collateral_asset(env.clone()))
-            .transfer(&me, &user, &freed);
         pos.debt -= repaid;
-        pos.collateral -= freed;
         pos.value = pos.collateral + pos.debt;
-        if pos.debt == 0 {
+        env.storage().persistent().set(&DataKey::Position(user), &pos);
+        repaid
+    }
+    // Withdraw collateral explicitly, keeping health factor >= 1.25.
+    pub fn withdraw_collateral_blend(env: Env, user: Address, amount: i128) -> i128 {
+        user.require_auth();
+        assert!(amount > 0, "amount must be positive");
+        let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
+        assert!(amount <= pos.collateral, "exceeds collateral");
+        if pos.debt > 0 {
+            let hf_after = (pos.collateral - amount + pos.debt) * LIQUIDATION_FACTOR_BPS / 10_000 * HF_SCALE / pos.debt;
+            assert!(hf_after >= 12_500_000, "health factor below 1.25");
+        }
+        let me = env.current_contract_address();
+        let requests = vec![&env,
+            BlendRequest { request_type: 3, address: Self::collateral_asset(env.clone()), amount },
+        ];
+        BlendPoolClient::new(&env, &Self::blend_pool(env.clone()))
+            .submit(&me, &me, &me, &requests);
+        token::Client::new(&env, &Self::collateral_asset(env.clone()))
+            .transfer(&me, &user, &amount);
+        pos.collateral -= amount;
+        pos.value = pos.collateral + pos.debt;
+        if pos.collateral == 0 && pos.debt == 0 {
             env.storage().persistent().remove(&DataKey::Position(user));
         } else {
             env.storage().persistent().set(&DataKey::Position(user), &pos);
         }
-        repaid
+        amount
     }
     pub fn admin(env: Env) -> Address { env.storage().instance().get(&DataKey::Admin).expect("not initialized") }
     /// Open a leveraged position. `leverage_bps` 30_000 = 3x: debt is
@@ -381,6 +400,9 @@ mod test {
         assert_eq!(client.position(&alice).unwrap().debt, 2_000);
         borrow.mint(&alice, &2_000);
         assert_eq!(client.repay_blend(&alice, &2_000), 2_000);
+        assert_eq!(coll.balance(&alice), 0);
+        assert_eq!(client.position(&alice).unwrap().collateral, 1_000);
+        assert_eq!(client.withdraw_collateral_blend(&alice, &1_000), 1_000);
         assert_eq!(coll.balance(&alice), 1_000);
         assert!(client.position(&alice).is_none());
     }
