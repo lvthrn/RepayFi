@@ -60,20 +60,20 @@ in the D4-7 step.
 
 ## Testnet deployment (19 Dec 2026)
 Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV
-- rwaUSD Edge vault CAP3ZPTVPGMWL2VR5JCE6NGBOU7AI6XBPRXKMPD4EFM7HT6ZJUUB7WAQ
-- rwaUSD Moderate vault CBEXGZLUY6GIPX6MOOUQBJNWNPX7FIGWSYI5OLRJIG5XBXNYUS443CCF
-- rwaEUR vault CCCZCSY76T77OTAIFWCNNKMIJHE4PP3MUWELSJKYDRF6V6ZH3JR43EFK
-- Basket vault CCTMJFB7AXPDHUVB3QOL76KUIMMDBCPURXFI6EK5XZ4KA4CF7SXVQGNW
-- margin CC2BSUFHKHZO7FHRRD6F5PAZDVKIWNIZVBGD26EFYRYTYTZ6HUNXRA72
+- rwaUSD Edge vault CAQKZL23PZI5JC7WP5PPQPKZ2W3IVA2TAAFKZMVYQ25YEL3ZBCLOKUYQ
+- rwaUSD Moderate vault CAV62QNDQSSCRGIDJJNF23WGVIIGPHC5GR6G2UNRTUHP7LT36KZBEHU7
+- rwaEUR vault CDFKEKNVBMLCAZH7Q7XBTVOD6ZIUP3RTZGUUZMXSBHSKPMBZKO7QCQVT
+- Basket vault CCXXOY5YU62HTDPDOYGQGVGXNOTF5YP6P4VARBZGRXOQ2FWH4A3H5IRS
+- margin CB66Q6W3MWBVR2EPKDJJ6S3SLWGZHJBA7G5XJIVN5FPNNP4KGZ7LPYMU
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
-- wrapped_rwa (wrRWA, wraps Edge vRWA) CCNNKI4LUTKIR3IRWDST6UHSX25I4O5PEIGXLNF76O5C3ASLTQ6U6YDW
-- allocator CAXRBSGCONWXP6TGRAQRMF3VRR324CWRCOH3YRODV2XLOTR5MCP6BS6F
+- wrapped_rwa (wrRWA, wraps Edge vRWA) CBAVWQ54R5XU5T7HTFVCIFNXMGVNYSBP2C7KGZLPLXGBK2IL4CYPV4Q6
+- allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
 Verified live flow: faucet mint 1,000 mTBILL, deposit 100 -> 100 vRWA, wrap 50 -> 50 wrRWA,
 margin 3x debt 200, health factor 1.35, self-repay ON, allocator Edge weights read back.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
-Stable Delta vault CADNRMH4DQFJXQ4SHW2Z7FZSPIB7VSFYGDGSRBO6NGXSCAY7WI4DCSCH target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
-wrRWA redesigned collateral-backed stablecoin separate from vault: lock RWA 150%, mint peg $1, redeem instant to RWA minus 0.1% fee, HF guard 1.25, Reflector oracle. Mint positions are tracked per user: close_position burns the minted debt and returns the full locked collateral minus the 0.1% fee (lock 1,500, mint 1,000, close returns 1,499), and withdraw_excess releases collateral above the 150% requirement after a partial redeem, so the 50% buffer is never trapped. Contract code updated test pass, NOT deployed yet, old testnet wrRWA address superseded pending deploy approval.
-wrRWA system fixed locally (not deployed, not pushed): SEP-40 oracle client (Reflector lastprice/decimals, 14-decimal normalization, stale >1h blocks mint), admin NAV fallback bounded $0.50-$1.50 max 5% move stale >24h until issuer feed lists, mint/redeem/close/withdraw-excess priced at oracle NAV, position-owner instant redeem to RWA fee 0.1% to reserve (third-party redeem blocked, no double-claim), top_up, liquidation HF<1.25 with 5% bonus, pause blocks mint only exits open, burn does not erase debt.
+Stable Delta vault CAH6FEDCY3WAJPCFEVTE46BNXXKMQZFOUEKUF6OLHTMDHYZTOAI5K5L2 target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
+wrRWA redesigned collateral-backed stablecoin separate from vault: lock RWA 150%, mint peg $1, redeem instant to RWA minus 0.1% fee, HF guard 1.25, Reflector oracle. Mint positions are tracked per user: close_position burns the minted debt and returns the full locked collateral minus the 0.1% fee (lock 1,500, mint 1,000, close returns 1,499), and withdraw_excess releases collateral above the 150% requirement after a partial redeem, so the 50% buffer is never trapped. Contract code updated test pass, deployed testnet 19 Dec 2026.
+wrRWA system fixed locally (deployed testnet 19 Dec 2026): SEP-40 oracle client (Reflector lastprice/decimals, 14-decimal normalization, stale >1h blocks mint), admin NAV fallback bounded $0.50-$1.50 max 5% move stale >24h until issuer feed lists, mint/redeem/close/withdraw-excess priced at oracle NAV, position-owner instant redeem to RWA fee 0.1% to reserve (third-party redeem blocked, no double-claim), top_up, liquidation HF<1.25 with 5% bonus, pause blocks mint only exits open, burn does not erase debt.
 Re-audit 19 Dec 2026, all 5 contracts, local only not deployed not pushed.
 CRITICAL fixed: vault accrue_yield was public unbacked NAV inflation -> admin-only and pulls real asset. Vault deposit without asset minted unbacked shares -> constructor sets admin+asset atomically, deposit always pulls SEP-41. Initialize front-running all contracts -> __constructor.
 HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repay_from_yield fake yield by user -> keeper/admin only. Leverage cap 8x vs web 4x -> 4x margin+allocator Edge/Degen. Points deposit-withdraw loop farming -> points = current share balance. First-deposit share inflation -> virtual offset 1000.
