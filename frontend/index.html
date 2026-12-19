@@ -48,7 +48,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 .homeCards .card{animation:floaty 4s ease-in-out infinite}
 .homeCards .card:nth-child(2){animation-delay:.6s}.homeCards .card:nth-child(3){animation-delay:1.2s}.homeCards .card:nth-child(4){animation-delay:1.8s}
 </style></head><body>
-<nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#" onclick="showPage('intro');return false">Home</a><a href="#" onclick="showPage('vaults');return false">Vaults</a><a href="#" onclick="showPage('deposit');return false">Deposit</a><a href="#" onclick="showPage('points');return false">Points</a><a href="#" onclick="showPage('docs');return false">Docs</a></div>
+<nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#" onclick="showPage('intro');return false">Home</a><a href="#" onclick="showPage('vaults');return false">Vaults</a><a href="#" onclick="showPage('deposit');return false">Deposit</a><a href="#" onclick="showPage('points');return false">Points</a><a href="#" onclick="showPage('wrrwa');return false">wrRWA</a><a href="#" onclick="showPage('docs');return false">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
 <main class="wrap">
 <section id="intro" style="min-height:72vh;display:flex;flex-direction:column;justify-content:center">
@@ -143,7 +143,17 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <h3>rRWA and wrRWA</h3><p>rRWA SEP-41 liquid share, NAV rises with T-bill yield, transferable, collateral, redeem anytime. wrRWA wrap 1:1 clean token for LP pools and external collateral on Blend Aquarius Soroswap, unwrap anytime, value accrues.</p>
 <h3>LP rewards</h3><p>Swap fees Aquarius stable pools, AQUA incentives per epoch, ICE boost locking AQUA up to 250%. Risks impermanent loss, reward cuts, AQUA price. Points leaderboard only, excluded from APR, no token promise.</p>
 <h3>Risks and guards</h3><p>Health factor guard, auto-unwind spread below 0.8% or HF below 1.25, leverage caps per vault, liquidity buffer instant redeem, stable pairs only. Borrow rate can rise, PT liquidity thin, FX risk rwaEUR, issuer and oracle risk mainnet.</p>
-<h3>Disclosure</h3><p>Mock RWA and mock Spectra PT on testnet, disclosed for hackathon. APR targets from 19 Dec 2026 rates snapshot, not guarantees. No real funds.</p></section></main><script>
+<h3>Disclosure</h3><p>Mock RWA and mock Spectra PT on testnet, disclosed for hackathon. APR targets from 19 Dec 2026 rates snapshot, not guarantees. No real funds.</p></section><section id="page-wrrwa" class="card" style="display:none;margin-top:26px"><h2>wrRWA</h2>
+<p class="lead">Your vault share, wrapped for the rest of Stellar.</p>
+<p>Lock rRWA, mint wrRWA 1:1. Balance stays fixed, redemption value rises with vault NAV. Unwrap anytime back to rRWA, redeem RWA at NAV. Contract CCFLKDRZUSBL6IGPME34WOF4A7RDILCHNKAASYTUK6252TI52DQWHD3W testnet.</p>
+<div class="homeCards">
+<div class="card"><b>Blend</b><p>Post wrRWA as collateral in an isolated pool, borrow USDC without selling your T-bill position. Roadmap listing, LTV 75-85% target.</p></div>
+<div class="card"><b>Aquarius</b><p>Pair wrRWA/USDC LP, earn swap fees plus AQUA incentives on top of vault yield. Testnet pool route.</p></div>
+<div class="card"><b>Soroswap</b><p>Trade wrRWA instantly, exit without waiting vault redeem. Testnet app and API live.</p></div>
+<div class="card"><b>Templar / XOXNO</b><p>Backup lending markets for wrRWA collateral if Blend pool is full. Roadmap.</p></div>
+<div class="card"><b>Payments / transfer</b><p>Send yield-bearing dollars to anyone, SEP-41 transfer, receiver redeems at NAV.</p></div>
+<div class="card"><b>Multiply (roadmap)</b><p>Isolated leverage markets using wrRWA, segregated from vault funds, user risk.</p></div></div>
+<p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
@@ -154,14 +164,14 @@ $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 function showPage(page){
   const intro=document.getElementById('intro'),dapp=document.getElementById('dapp');
   const vaults=document.getElementById('vaults'),deposit=document.getElementById('vault');
-  const docs=document.getElementById('page-docs');
+  const docs=document.getElementById('page-docs');const wr=document.getElementById('page-wrrwa');
   const hero=dapp.querySelector('.hero');
   intro.style.display=page==='intro'?'flex':'none';
   dapp.style.display=page==='intro'?'none':'block';
   hero.style.display=page==='deposit'?'grid':'none';
   vaults.style.display=page==='vaults'?'block':'none';
   deposit.style.display=page==='deposit'?'grid':'none';
-  docs.style.display=page==='docs'?'block':'none';
+  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='wrrwa'?'block':'none';
   document.querySelectorAll('#dapp > section, #dapp > div').forEach(el=>{
     if(el!==vaults&&el!==deposit&&el!==hero) el.style.display=(page==='points'||page==='vaults')?'':'none';
   });
