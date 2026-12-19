@@ -155,11 +155,11 @@ impl Vault {
     }
 
     pub fn name(env: Env) -> String {
-        String::from_str(&env, "RWA Vault Share")
+        String::from_str(&env, "Vault RWA Share")
     }
 
     pub fn symbol(env: Env) -> String {
-        String::from_str(&env, "rRWA")
+        String::from_str(&env, "vRWA")
     }
 
     pub fn allowance(env: Env, from: Address, spender: Address) -> i128 {
@@ -319,7 +319,7 @@ mod test {
     fn sep41_metadata_and_transfer_moves_shares() {
         let (_env, client, alice, bob) = setup();
         assert_eq!(client.decimals(), 7);
-        assert_eq!(client.symbol(), String::from_str(&_env, "rRWA"));
+        assert_eq!(client.symbol(), String::from_str(&_env, "vRWA"));
         client.deposit(&alice, &1_000);
         client.transfer(&alice, &bob, &400);
         assert_eq!(client.balance(&alice), 600);
