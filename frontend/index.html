@@ -76,7 +76,7 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <label>Leverage <b id="levLabel">3.0x</b></label><input id="lev" type="range" min="1" max="4" step="0.5" value="3" oninput="preview()">
 <div class="row"><span class="muted">You receive</span><b id="receive">1,000 rRWA</b></div>
 <div class="row"><span class="muted">Debt opened</span><b id="debtPreview">$2,000</b></div>
-<div class="row"><span class="muted">Estimated APR</span><b class="green" id="aprPreview">13.95% net APR</b></div>
+<div class="row"><span class="muted">Estimated APR</span><b class="green" id="aprPreview">8.81% blended APR</b></div>
 <div class="muted" style="font-size:13px;line-height:1.6">LP rewards = swap fees + AQUA incentives + ICE boost up to 250%. Points are separate leaderboard tracking, NOT included in APR. Leverage capped per vault, no 8x in safe vaults.</div>
 <div class="row" style="margin-top:18px"><div><b>Self-Repayment</b><div class="muted" id="toggleText">Yield pays principal automatically</div></div>
 <button class="toggle" id="toggle" aria-label="Toggle self repayment" onclick="flip()"></button></div>
@@ -140,7 +140,7 @@ $('gauge').style.width=Math.min(100,h/2*100)+'%';draw()}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l.toFixed(1)+'x';$('receive').textContent=a.toLocaleString()+' rRWA';
-$('debtPreview').textContent=fmt(a*(l-1));let spread=3.17+2.0+1.5-1.12;let apr=3.35+(l-1)*spread-0.5;$('aprPreview').textContent=apr.toFixed(2)+'% net APR'}
+$('debtPreview').textContent=fmt(a*(l-1));let v=$('vaultSel')?$('vaultSel').value:'edge';let base={edge:8.81,moderate:7.75,eur:6.50,basket:7.90}[v];let apr=base+(l-3)*1.80;$('aprPreview').textContent=apr.toFixed(2)+'% blended APR'}
 let walletAddress=null;
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
