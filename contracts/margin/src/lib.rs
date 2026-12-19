@@ -157,7 +157,13 @@ impl Margin {
         let mut pos = Self::position(env.clone(), user.clone()).expect("no position");
         assert!(amount <= pos.collateral, "exceeds collateral");
         if pos.debt > 0 {
-            let hf_after = (pos.value - amount).max(0) * Self::position_factor(&env) / 10_000 * HF_SCALE / pos.debt;
+            let pc = Self::price_of(env.clone(), Self::collateral_asset(env.clone()));
+            let pb = Self::price_of(env.clone(), Self::borrow_asset(env.clone()));
+            let coll_usd = (pos.collateral - amount) * pc / 10_000_000;
+            let debt_usd = pos.debt * pb / 10_000_000;
+            let pnl = pos.value - pos.collateral - pos.debt;
+            let value_usd = (coll_usd + debt_usd + pnl * pb / 10_000_000).max(0);
+            let hf_after = value_usd * Self::position_factor(&env) / 10_000 * HF_SCALE / debt_usd.max(1);
             assert!(hf_after >= 12_500_000, "health factor below 1.25");
         }
         let me = env.current_contract_address();
@@ -317,6 +323,10 @@ impl Margin {
         env.storage().instance().set(&DataKey::TotalProceeds, &(tot - amt).max(0));
         token::Client::new(&env, &Self::borrow_asset(env.clone()))
             .transfer(&env.current_contract_address(), &user, &amt);
+        if let Some(mut pos) = Self::position(env.clone(), user.clone()) {
+            pos.value = (pos.value - amt).max(0);
+            env.storage().persistent().set(&DataKey::Position(user), &pos);
+        }
         amt
     }
     fn add_proceeds(env: &Env, user: &Address, amount: i128) {

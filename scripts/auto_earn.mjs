@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 const bin = process.env.STELLAR_BIN || `${process.env.HOME}/workspace/tools/stellar`;
 const source = process.env.SOURCE || 'orbit-testnet';
 const vault = process.env.VAULT || 'CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR';
-const margin = process.env.MARGIN || 'CDKLJXE3QWAJRO3RA3K66EXYBVAWV5ZFOXB4C4WHFOHU52IQV3SVRAAY';
+const margin = process.env.MARGIN || 'CCU4CQMM6JD5KW7STB5EIYROBX6A4BHGUYXBZRYSP5YDBSGNC4SPHESR';
 const allocator = process.env.ALLOCATOR || 'CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD';
 const user = process.env.USER || 'GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV';
 const mode = process.env.MODE || 'Edge';
