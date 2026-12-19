@@ -38,6 +38,7 @@ impl LeveragedToken {
         s.set(&DataKey::FundPrice, &SCALE);
         s.set(&DataKey::LastLedger, &env.ledger().sequence());
         s.set(&DataKey::Epoch, &0u32);
+        s.set(&DataKey::LastNavSet, &env.ledger().timestamp());
     }
     fn get(env: &Env, k: &DataKey) -> i128 { env.storage().instance().get(k).unwrap_or(0) }
     fn set(env: &Env, k: &DataKey, v: i128) { env.storage().instance().set(k, &v); }
@@ -75,11 +76,11 @@ impl LeveragedToken {
         assert!(price_e7 > 0, "price must be positive");
         let prev = Self::nav_price(env.clone());
         let prev_ts: u64 = env.storage().instance().get(&DataKey::LastNavSet).unwrap_or(0);
-        if prev_ts > 0 {
-            assert!(env.ledger().timestamp() >= prev_ts + 86_400, "NAV cooldown 24h");
-            let diff = if price_e7 > prev { price_e7 - prev } else { prev - price_e7 };
-            assert!(diff * 10_000 <= prev * 500, "NAV move above 5%");
-        }
+        // No free first set: constructor stamps LastNavSet, every
+        // update including the first obeys cooldown + 5% band.
+        assert!(env.ledger().timestamp() >= prev_ts + 86_400, "NAV cooldown 24h");
+        let diff = if price_e7 > prev { price_e7 - prev } else { prev - price_e7 };
+        assert!(diff * 10_000 <= prev * 500, "NAV move above 5%");
         Self::set(&env, &DataKey::NavPrice, price_e7);
         env.storage().instance().set(&DataKey::LastNavSet, &env.ledger().timestamp());
     }
@@ -143,7 +144,7 @@ impl LeveragedToken {
         assert!(amount > 0, "amount must be positive");
         Self::rebalance(env.clone());
         let price = Self::lev_price(env.clone());
-        assert!(price > 0, "leveraged price is zero");
+        assert!(price > SCALE / 100, "epoch floored, deposit closed until reset");
         let shares = amount * SCALE / price;
         assert!(shares > 0, "deposit too small");
         // Bank-run guard: leveraged claim capped by funding backing.
@@ -212,7 +213,7 @@ impl LeveragedToken {
         // lev_claim * (leverage - 1) may leave.
         let lev_bps = Self::leverage_bps(env.clone());
         let backing = Self::lev_claim(env.clone()) * (lev_bps - 10_000) / 10_000;
-        let excess = (pool - backing).max(0);
+        let excess = (Self::fund_claim(env.clone()) - backing).max(0);
         if amount > excess { amount = excess; }
         assert!(amount >= min_out, "redeem below min_out");
         env.storage().persistent().set(&DataKey::FundBalance(user.clone()), &(bal - shares));
@@ -314,5 +315,21 @@ mod test {
         env.ledger().set_timestamp(1_000_000);
         c.set_nav_price(&10_500_000);
         c.set_nav_price(&11_000_000); // same ledger: rejected
+    }
+    #[test]
+    fn funding_excess_zero_at_inception() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let admin = Address::generate(&env);
+        let user = Address::generate(&env);
+        let asset_id = env.register(mock_rwa::MockRwa, (admin.clone(),));
+        let asset = mock_rwa::MockRwaClient::new(&env, &asset_id);
+        asset.faucet_mint(&user, &10_000_000_000);
+        let id = env.register(LeveragedToken, (admin.clone(), asset_id.clone(), 30_000i128, 82i128));
+        let c = LeveragedTokenClient::new(&env, &id);
+        let fshares = c.deposit_funding(&user, &2_000_000_000);
+        c.deposit_leveraged(&user, &1_000_000_000);
+        // inception excess must be 0: funding cannot pull backing
+        assert_eq!(c.redeem_funding(&user, &fshares, &0), 0);
     }
 }
