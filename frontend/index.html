@@ -48,13 +48,15 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 .homeCards .card{animation:floaty 4s ease-in-out infinite}
 .homeCards .card:nth-child(2){animation-delay:.6s}.homeCards .card:nth-child(3){animation-delay:1.2s}.homeCards .card:nth-child(4){animation-delay:1.8s}
 .links a,.links a:visited,.links a:hover,.links a:active{color:#111!important;font-weight:800;text-decoration:underline}
+@keyframes itselfPop{0%,100%{transform:scale(1);text-shadow:3px 3px 0 #ffe600}50%{transform:scale(1.08) rotate(-1deg);text-shadow:7px 7px 0 #ffe600}}
+.itself{display:inline-block;animation:itselfPop 2.2s ease-in-out infinite;background:#ffe600;padding:0 10px;border:3px solid #111;box-shadow:6px 6px 0 #111}
 </style></head><body>
 <nav><div class="logo">REPAY<span>FI</span></div><div class="links"><a href="#" onclick="showPage('intro');return false">Home</a><a href="#" onclick="showPage('vaults');return false">Vaults</a><a href="#" onclick="showPage('deposit');return false">Deposit</a><a href="#" onclick="showPage('points');return false">Points</a><a href="#" onclick="showPage('wrrwa');return false">wrRWA</a><a href="#" onclick="showPage('docs');return false">Docs</a></div>
 <button class="btn" id="wallet" onclick="connect()">Connect Wallet</button></nav>
 <main class="wrap">
 <section id="intro" style="min-height:72vh;display:flex;flex-direction:column;justify-content:center">
 <div class="pill">Stellar Testnet · Mock RWA Demo</div>
-<h1>Deposit T-bills.<br>Debt pays itself.</h1>
+<h1>Deposit T-bills.<br>Debt pays <span class="itself">itself</span>.</h1>
 <p class="lead">Pick a vault. Deposit. Watch your debt shrink.</p>
 <div><button class="btn" onclick="launchApp()">Launch App</button>
 <button class="btn alt" onclick="showPage('vaults')">Explore Vaults</button></div>
