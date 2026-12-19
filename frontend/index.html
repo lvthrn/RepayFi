@@ -154,6 +154,10 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 <div class="card"><b>Templar / XOXNO</b><p>Backup lending markets for wrRWA collateral if Blend pool is full. Roadmap.</p></div>
 <div class="card"><b>Payments / transfer</b><p>Send yield-bearing dollars to anyone, SEP-41 transfer, receiver redeems at NAV.</p></div>
 <div class="card"><b>Multiply (roadmap)</b><p>Isolated leverage markets using wrRWA, segregated from vault funds, user risk.</p></div></div>
+<h3>Mint wrRWA</h3><label>Pay with</label><select id="mintAsset"><option>mTBILL RWA (direct deposit)</option><option>USDC testnet (swap to RWA)</option><option>EURC testnet (swap to RWA)</option><option>XLM testnet (swap to RWA)</option></select>
+<label>Amount</label><input id="mintAmt" type="number" value="100">
+<button class="btn" onclick="mintWr()">Mint wrRWA</button>
+<p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, wrap 1:1 mint wrRWA. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p>
 <p class="muted">Usecase live on testnet: wrap unwrap transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
@@ -179,6 +183,14 @@ function showPage(page){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function launchApp(){showPage('vaults');return;document.getElementById('intro').style.display='none';document.getElementById('dapp').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+
+async function mintWr(){
+  const asset=$('mintAsset').value, amt=+$('mintAmt').value||0;
+  if(!asset.startsWith('mTBILL')){$('mintLog').textContent='Swap route: '+asset+' -> mTBILL via Soroswap testnet, then deposit + wrap. Integration roadmap, direct mTBILL mint is live.';return}
+  $('mintLog').textContent='Minting wrRWA: deposit '+amt+' mTBILL to Edge vault, receive vRWA, wrap 1:1. Approve Freighter steps.';
+  $('vaultSel').value='edge';$('amt').value=amt;await depositTestnet();
+  $('mintLog').textContent='Deposit submitted. Wrap vRWA to wrRWA in wallet flow next, contract CCNNKI4LUTKIR3IRWDST6UHSX25I4O5PEIGXLNF76O5C3ASLTQ6U6YDW.';
+}
 function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();showPage('deposit');$('amt').focus();}
 function selectVault(){const v=$('vaultSel').value;const caps={edge:4,moderate:3,eur:3,basket:4};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
