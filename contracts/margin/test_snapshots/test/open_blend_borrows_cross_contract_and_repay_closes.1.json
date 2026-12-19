@@ -695,6 +695,18 @@
                       "val": {
                         "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
                       }
+                    },
+                    {
+                      "key": {
+                        "vec": [
+                          {
+                            "symbol": "TotalProceeds"
+                          }
+                        ]
+                      },
+                      "val": {
+                        "i128": "2000"
+                      }
                     }
                   ]
                 }
