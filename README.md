@@ -75,7 +75,7 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
 - margin CDHZCKYICVS5EUMTQASJBX63LBMXKXXV6QTXOZLBJ3CFYGA3M33FCBDT
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
-- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CDSIVRBY3IDWOW5B27XBNSG3XJLLLXFGRZK5VOQ2LMMTIVGL3WQFWJ6V
+- wrapped_rwa (wrRWA collateral-backed stablecoin, separate from vault) CCTFEAQ3K7ZGIIA3TVPPQTUQ3WRMFZT4F4NRGSPPHYXZL7ZFQF7BV3F4
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
 Verified live flow: faucet mint 1,000 mTBILL; deposit 10 mTBILL into each
 of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; wrRWA
@@ -93,3 +93,9 @@ HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repa
 MEDIUM fixed: faucet repeat mint -> 10000 cap + 17280 ledger cooldown per address. Allocator APR inputs unbounded -> range check. Withdraw zero payout burning shares -> assert amount>0. Liquidate unauthenticated -> liquidator auth.
 Residual disclosed: margin collateral on testnet is XLM because Blend testnet has no mTBILL reserve; allocator PT/LP/EURC sleeves are weights with mock/disclosed legs (Blend sleeve supply is live); mock RWA faucet testnet only; wrRWA NAV admin fallback until issuer SEP-40 feed lists; admin keys single-sig testnet; persistent storage TTL extension before mainnet; SEP-41 allowance/burn semantics standard.
 Tests 24/24 pass.
+
+## Known limitations (honest disclosure)
+- Virtual offset leaves a small residual (about 50 stroops in the burn test) trapped in the vault; NAV, deposit and withdraw use the same offset formula.
+- redeem_burn is capped to excess collateral above 150% backing; at par with no excess it reverts, and position debt is not reduced by a third-party burn.
+- Persistent TTL is extended for vault balances on deposit and instance storage via extend_ttl; other persistent entries rely on periodic extend_ttl calls.
+- Pooled Blend account, points are balance-based, allocator guards are advisory views.
