@@ -136,11 +136,14 @@ canvas{background:#fff!important;border:3px solid #111;border-radius:0!important
 
 
 </div><section id="page-docs" class="card" style="display:none;margin-top:26px"><h2>Docs</h2>
-<p><b>LP rewards:</b> swap fees, AQUA incentives, ICE boost up to 250%, risks IL and reward cuts.</p>
-<p><b>rRWA:</b> liquid SEP-41 share, NAV rises with T-bill yield, collateral and redeem anytime.</p>
-<p><b>wrRWA:</b> wrap 1:1 clean token for LP and external collateral, unwrap anytime.</p>
-<p><b>How it works:</b> deposit, borrow, loop, self-repay. Debt shrinks, health factor rises.</p>
-<p class="muted">Full docs in repo DOCS.md. Mock RWA and mock Spectra PT disclosed, testnet only.</p></section></main><script>
+<h3>What is RepayFi?</h3><p>Deposit T-bill RWA, receive liquid rRWA shares, vault borrows against them and loops into PT and stable LP. Yield repays loan principal automatically when self-repayment is ON. Debt shrinks, health factor rises, no manual payments.</p>
+<h3>Vaults</h3><p><b>rwaUSD Edge</b> 10-14% cap 4x PT loop heavy EURC carry. <b>rwaUSD Moderate</b> 8-11% cap 3x core heavy. <b>rwaEUR</b> 7-10% cap 3x EURC borrow FX carry. <b>Basket</b> 40/30/30 auto-rebalance.</p>
+<h3>Vault addresses (Stellar testnet)</h3><p>Edge CDVO6YJIXXQCN7OQMGSGIFRLC3YAN3FUVK7F2KLQFZE6IAUX77K5FRCW<br>Moderate CBDVYL5M42JUCR2WPTZE4KUH5QKNCPRRMGDA5A5NI7Z6CKEUBHREVATX<br>rwaEUR CD674WUYW3VSPBNFUDYCSKLI66N2L3WIWQK2ELAVFVCGDEVWP5MUXTSD<br>Basket CDUAWFL242RVZROWUV277GBVCY5Z5FZNJY3XS4VVYGLM4UEXIYUFM67A<br>Mock mTBILL faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4</p>
+<h3>How to test</h3><p>1 Install Freighter, network Testnet, fund Friendbot. 2 Connect Wallet. 3 Mint Test mTBILL faucet cap 10,000. 4 Pick vault, amount, leverage. 5 Deposit Testnet, approve signing. rRWA shares mint to your wallet.</p>
+<h3>rRWA and wrRWA</h3><p>rRWA SEP-41 liquid share, NAV rises with T-bill yield, transferable, collateral, redeem anytime. wrRWA wrap 1:1 clean token for LP pools and external collateral on Blend Aquarius Soroswap, unwrap anytime, value accrues.</p>
+<h3>LP rewards</h3><p>Swap fees Aquarius stable pools, AQUA incentives per epoch, ICE boost locking AQUA up to 250%. Risks impermanent loss, reward cuts, AQUA price. Points leaderboard only, excluded from APR, no token promise.</p>
+<h3>Risks and guards</h3><p>Health factor guard, auto-unwind spread below 0.8% or HF below 1.25, leverage caps per vault, liquidity buffer instant redeem, stable pairs only. Borrow rate can rise, PT liquidity thin, FX risk rwaEUR, issuer and oracle risk mainnet.</p>
+<h3>Disclosure</h3><p>Mock RWA and mock Spectra PT on testnet, disclosed for hackathon. APR targets from 19 Dec 2026 rates snapshot, not guarantees. No real funds.</p></section></main><script>
 let coll=1000,debt=2000,pts=1000,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 function hf(){return debt<=0?99:(coll+debt)*0.9/debt}
 function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();$('pts2').textContent=Math.round(pts).toLocaleString();
