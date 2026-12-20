@@ -120,3 +120,4 @@ PAYOFF SIMULATOR (20 Dec 2026)
 - Simulator scenarios added: APR rises 50%, collateral down 20% HF guard check, reUSD index 2.0, xvRWA funding 5%, small deposit $100 preset, exit all payout. Simple one-sentence explanations.
 - Fixed simulator chart not rendering: removed out-of-scope variable reference in updateSimControls that threw before bars rendered; reUSD index 2.0 scenario now applied inside simCalc.
 - Simulator audit fix: exit preview payout, no-borrow NAV/collateral notes, HF NAV shock, small-deposit stale note, manual deposit sync range, borrow cap clamp, scenario APR sync, exit bars, position tick debt reset, chart interest line.
+- Grouped simulator scenarios into Main and Advanced.
