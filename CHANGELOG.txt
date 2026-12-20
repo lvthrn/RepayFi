@@ -100,3 +100,8 @@ PAYOFF SIMULATOR (20 Dec 2026)
   angka payoff, HF Position tidak ditimpa simulator (simulated HF terpisah
   berlabel), step slider samakan 1, rwaEUR borrow rate EURC 0.53%,
   static HTML month 25 samakan hitungan JS. Edge 1000 borrow 50% bulan 64.
+- Kosmetik payoff simulator: simDeposit step 1 (manual 1050 tidak desync
+  ke 1100), format negatif -$0.34, bar debt dedupe bulan dan OFF tumbuh
+  kelihatan, static aprPreview 9.73% Edge, dropdown yield mode sinkron
+  dua arah toggle self-repay. Angka demo tidak berubah, Edge 1000
+  borrow 50% tetap bulan 64.
