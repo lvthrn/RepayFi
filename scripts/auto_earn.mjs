@@ -28,7 +28,16 @@ const nav = invoke(vault,'nav');
 const hf = invoke(margin,'health_factor',['--user',user]);
 const guard = invoke(allocator,'guard_unwind',['--spread_bps',spreadBps,'--health_factor',hf.replaceAll('"','')]);
 const selfRepay = invoke(margin,'self_repay',['--user',user]);
-console.log(JSON.stringify({mode,weights:JSON.parse(weights),vault_assets:assets,nav,health_factor:hf,spread_bps:spreadBps,guard_unwind:guard,self_repay:selfRepay,yield_amount:yieldAmount,execute},null,2));
+// repay_from_yield pulls borrow_asset from admin, so admin must hold
+// BlendUSDC. Check up front: fail loud instead of accruing yield first
+// and then dying on repay (HostError #10, 20 Dec 2026 ticks).
+const borrowAsset = process.env.BORROW_ASSET || 'CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU';
+const adminBorrowBal = Number(invoke(borrowAsset,'balance',['--id',user]).replaceAll('"',''));
+console.log(JSON.stringify({mode,weights:JSON.parse(weights),vault_assets:assets,nav,health_factor:hf,spread_bps:spreadBps,guard_unwind:guard,self_repay:selfRepay,yield_amount:yieldAmount,admin_borrow_balance:adminBorrowBal,execute},null,2));
+if (execute && selfRepay === 'true' && adminBorrowBal < Number(yieldAmount)) {
+  console.error(`admin BlendUSDC balance ${adminBorrowBal} < yield tick ${yieldAmount}; top up admin first (borrow against XLM collateral on Blend TestnetV2), tick aborted before accrue`);
+  process.exit(1);
+}
 if (!execute) { console.log('dry-run: pass --execute to accrue yield and self-repay'); process.exit(0); }
 const hfNum = Number(hf.replaceAll('"',''));
 if (hfNum < 12500000) {
