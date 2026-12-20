@@ -87,3 +87,5 @@ DOCS SYNC (20 Dec 2026, temuan Claude)
 - README model CDP lama lock 150 mint 100 HF 1.50 diganti reUSD 1:1 rebasing redeem minus 0.1%. Frontend close position dihapus, margin CCBQ tidak punya fungsi itu. Demo script SUBMISSION tambah xvRWA 2x/3x deposit/redeem. Alamat basi disamakan, pool lama superseded, Altcoin Maxi dan xvRWA masuk daftar deployment. Angka disamakan: tests 26/26 reUSD 7, bukti reUSD current mint 100 yield 10 redeem 11, Altcoin UI target 8.50% range 7-11% variable, HF guard kode 1.25 likuidasi di bawah 1.0, points 6 vaults. SETUP/BLUEPRINT/AUDIT ditandai historis/roadmap. Repo private dicatat akan public sebelum submit.
 
 - Blend pool reUSD current CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deploy 20 Dec 2026, reserves reUSD/BlendUSDC dan emissions 50/50 set, status 6 on-ice supply/borrow ditolak #1206 backstop belum funded.
+- Stress test total 10 wallet: 240/240 langkah lolos, 0 gagal, 5 paralel,
+  HF margin semua 1.80, tidak ada race/sequence error.

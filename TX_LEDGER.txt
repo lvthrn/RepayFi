@@ -124,3 +124,17 @@ STRESS TEST v28 + POINTER MARGIN (20 Dec 2026)
   jalan di dalam deposit/redeem.
 
 - Blend pool reUSD current 20 Dec 2026: deploy tx 5800304702cb17613a9accc3d2b0175c6c9a8ca9b70c91d752134705395494f3 pool CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX, queue reUSD tx 0a153ba4c0b7d73b2e951db039033c1410a7c26fea7d7a9d335e7e001434924a, queue BlendUSDC tx 5b92c7586777e4590ca52c35fbb4a506e0df62a46de57d06c95a67655a225b8d, set_reserve reUSD tx 5798640e7afb2448d3ae6dd751a9f6ee4efa88f0a85c7bf2de85bef1dfc9c84c, set_reserve BlendUSDC tx dbae50c8b4e5d5e12ba38116e7e08be6fa0efa87dd46e609d0d628f70aeaf517, emissions 50/50 tx dce26e2781d6f3a41b1b21520124ee4432e965d2f68cecd993bd7b5a6ad2b617. Status 6 on-ice, update_status ditolak #1204, supply reUSD dan borrow BlendUSDC simulasi ditolak #1206, backstop sekitar 50.000 LP belum funded, borrow belum live.
+
+STRESS TEST TOTAL 10 WALLET (20 Dec 2026, external)
+- 240/240 langkah lolos, 0 gagal, 10 wallet baru repay-stress-1..10,
+  5 wallet paralel, total 221.4 detik. 170 tx hash tercatat di laporan
+  stress-test-10wallet.md, sampel terverifikasi Horizon testnet 200.
+- Per wallet 24 langkah: faucet, deposit Edge dan Moderate, withdraw,
+  mint/redeem reUSD, xvRWA 3x dan 2x, transfer antar wallet, margin
+  open 20 XLM 2x HF semua persis 1.80, self-repay, allocator.
+- Tidak ada race, sequence error, atau revert konkurensi di vault NAV,
+  pool xvRWA, margin pooled selama 5 wallet paralel.
+- reUSD mint 100 di index 1.1 balance 99.9999999 tidak di atas deposit,
+  regresi mint ceil tidak muncul di lapangan.
+EN: 240/240 steps passed, 10 fresh wallets, 5 parallel, no race or
+sequence errors, HF exactly 1.80 on every margin open.
