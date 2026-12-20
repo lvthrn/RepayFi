@@ -4,7 +4,7 @@ Tx dan alamat kontrak lengkap di TX_LEDGER.txt.
 
 DITAMBAH
 - 6 vault RWA: Edge 9.73%, Moderate 7.79%, rwaEUR 6.26%, Basket 8.11%,
-  Stable Delta 11.56%, Altcoin Maxi 8.50%. Deposit RWA/T-bill, borrow
+  Stable Delta 11.56%, Altcoin Maxi UI target 8.50% (range 7-11% variable). Deposit RWA/T-bill, borrow
   liquid ke wallet (slider 0-50%, Altcoin Maxi cap 30% default 20%),
   yield bayar interest lalu principal, toggle self-repay, payoff estimate.
 - Margin engine cross-contract Blend testnet: open/repay/reborrow/
@@ -18,7 +18,7 @@ DITAMBAH
 - Oracle sendiri reUSD/USDC harga $1, Soroswap pool reUSD/XLM dan
   reUSD/USDC live swap terbukti, Blend pool reUSD deploy reserves dan
   emissions (on-ice, backstop belum funded), Aquarius registry-gated.
-- Frontend: Home/Vaults/Deposit/Points/wr/Docs, demo mode, simulate
+- Frontend: Home/Vaults/Deposit/Points/reUSD/Docs, demo mode, simulate
   slider HF live, Freighter connect, auto-trustline, points leaderboard.
 - TX_LEDGER.txt: 16 alamat kontrak, 8 tx terverifikasi Horizon testnet,
   prove per fitur, disclosure jujur buat judges.
@@ -31,7 +31,7 @@ DIPERBAIKI
   stamp_fund_zero non-reverting grace clock. Redeploy tiap ronde.
   Stress test 115 langkah v28 on-chain lolos, tests 26/26.
 - Margin: harga XLM $0.12139 dan BlendUSDC $1 diset, repay error jelas,
-  auto-trustline pas connect, close_position disclosure.
+  auto-trustline pas connect, margin pointer dan copy disinkronkan ke kontrak aktif (tidak ada close_position di margin CCBQ).
 - Auto-earn keeper: gagal 2x repay error #10 karena saldo BlendUSDC
   admin 0. Diperbaiki jalur sah testnet, admin supply 500 XLM collateral
   Blend TestnetV2 borrow 20 BlendUSDC, tick sukses debt 119590000 ke
@@ -82,3 +82,6 @@ STRESS v28 + POINTER MARGIN (20 Dec 2026)
 - Stress test v28 115 langkah: regresi reUSD bersih, fitur lama lolos seperti v26.
 - Pointer margin diperbaiki CCRJK v12 superseded ke CCBQ v25 topup HF guard terbukti.
 - Posisi demo CCBQ + tick auto-earn sukses debt 121390000 ke 121290000.
+
+DOCS SYNC (20 Dec 2026, temuan Claude)
+- README model CDP lama lock 150 mint 100 HF 1.50 diganti reUSD 1:1 rebasing redeem minus 0.1%. Frontend close position dihapus, margin CCBQ tidak punya fungsi itu. Demo script SUBMISSION tambah xvRWA 2x/3x deposit/redeem. Alamat basi disamakan, pool lama superseded, Altcoin Maxi dan xvRWA masuk daftar deployment. Angka disamakan: tests 26/26 reUSD 7, bukti reUSD current mint 100 yield 10 redeem 11, Altcoin UI target 8.50% range 7-11% variable, HF guard kode 1.25 likuidasi di bawah 1.0, points 6 vaults. SETUP/BLUEPRINT/AUDIT ditandai historis/roadmap. Repo private dicatat akan public sebelum submit.

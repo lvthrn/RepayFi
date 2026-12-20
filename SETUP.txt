@@ -1,4 +1,10 @@
-DAY 1 VERIFY BEFORE BUILD - status 19 Dec 2026
+STATUS CURRENT 20 Dec 2026: deployed on Stellar testnet, 6 vaults,
+reUSD, xvRWA 2x/3x, margin CCBQ, allocator, oracle, Soroswap pools live
+(addresses in README/TX_LEDGER). Tests 26/26. Repo currently private,
+will be made public before DoraHacks submission. Deadline 29 Dec 2026
+20:00 UTC. Historical day-1 notes below, superseded where they conflict.
+
+DAY 1 VERIFY BEFORE BUILD - status 19 Dec 2026 (historical)
 1. Rules DoraHacks: deadline 29 Dec 2026 20:00 UTC, prize $10,000 top 10,
    public repo + README + testnet contract IDs/tx hashes required,
    demo video optional, judging Working 30 / Innovation 25 / Market 25 /
@@ -20,7 +26,7 @@ DAY 1 VERIFY BEFORE BUILD - status 19 Dec 2026
    liquidation/unwind) implemented with unit tests; soroban-sdk bumped
    23 -> 30 because SDK 23 testutils no longer compiles against current
    transitive deps (ed25519-dalek 3 / ChaCha20Rng trait error).
-6. Deploy testnet: BLOCKED on owner go for a testnet identity
+6. Deploy testnet: was BLOCKED on owner go (historical, resolved 19 Dec, deployed)
    (Friendbot-funded throwaway). No wallet/identity created yet.
    After go: stellar keys generate, Friendbot fund, deploy both wasm,
    record contract IDs + tx hashes here and in README.
