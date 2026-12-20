@@ -29,7 +29,7 @@ DIPERBAIKI
   grace 24h, residual funding claim, upside payable, overfund seed,
   proportional funding burn, fund_price zero top-up, ceil burn,
   stamp_fund_zero non-reverting grace clock. Redeploy tiap ronde.
-  Stress test sekitar 85 langkah on-chain lolos, tests 26/26.
+  Stress test 115 langkah v28 on-chain lolos, tests 26/26.
 - Margin: harga XLM $0.12139 dan BlendUSDC $1 diset, repay error jelas,
   auto-trustline pas connect, close_position disclosure.
 - Auto-earn keeper: gagal 2x repay error #10 karena saldo BlendUSDC
