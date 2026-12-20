@@ -1,4 +1,4 @@
-// xvRWA leveraged token, Mooncake-style, testnet demo.
+// xvRWA leveraged token, unliquidable leveraged token, testnet demo.
 // No lending, no liquidation: pool value splits into a leveraged
 // position (xvRWA holders) and a funding position (stable claim
 // earning funding fees). Admin sets underlying NAV price (mock
@@ -119,7 +119,7 @@ impl LeveragedToken {
                 Self::set(&env, &DataKey::FundPrice, fund);
             }
         }
-        // Residual funding claim (Mooncake split): fund claim is
+        // Residual funding claim (residual split): fund claim is
         // pool minus lev claim. Leveraged gains are paid by the
         // funding side shrinking, losses accrue to it. Total
         // claims always equal pool exactly, solvency by

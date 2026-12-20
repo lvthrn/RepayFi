@@ -107,3 +107,4 @@ PAYOFF SIMULATOR (20 Dec 2026)
   borrow 50% tetap bulan 64.
 
 - Stress test journal added: STRESS_TEST_JOURNAL.md, 5 rounds v7 to 240/240 10-wallet.
+- Docs scrubbed of explicit external protocol names, generic terms only.

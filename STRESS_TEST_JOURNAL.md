@@ -120,7 +120,7 @@ Konteksnya: semalaman bro nambah xvRWA (leveraged token 2x/3x unliquidable)
 di v13, audit nemu bank run solvabilitas, admin NAV tanpa cooldown, funding
 fee menciptakan klaim, LevPrice 0 mati permanen, accrual griefing. Lalu
 delapan ronde fix redeploy (v14–v21): rasio deposit dibatasi funding,
-cooldown NAV, funding fee satu angka, residual split Mooncake, epoch grace
+cooldown NAV, funding fee satu angka, residual split, epoch grace
 dua lapis, stamp_fund_zero. Ronde ini ngebuktiin semua itu jalan bareng fitur
 lama dalam satu alur.
 
