@@ -2,6 +2,13 @@
 
 > Testnet in 5 steps.
 
+## What you can do
+
+- Deposit RWA into 6 vaults
+- Borrow liquid stablecoin, yield erodes the debt
+- Wrap RWA into rebasing reUSD
+- Leverage yield with xvRWA, no liquidation price
+
 ## Steps
 
 - 1. Install Freighter, network Testnet, fund with Friendbot

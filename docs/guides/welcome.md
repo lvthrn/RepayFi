@@ -13,13 +13,6 @@ RepayFi is the self-repaying layer for Stellar RWA. Stellar holds about $4.25B i
 - xvRWA: 2x/3x leveraged yield, no liquidation price
 - Points: leaderboard only
 
-## What you can do
-
-- Deposit RWA into 6 vaults
-- Borrow liquid stablecoin, yield erodes the debt
-- Wrap RWA into rebasing reUSD
-- Leverage yield with xvRWA, no liquidation price
-
 ## The problem chain
 
 - Stellar holds about $4.25B tokenized RWA: eurSAFO ~$1.96B, BENJI ~$1.03B, USDY ~$542M
