@@ -136,7 +136,7 @@ Fund epoch reset 24h grace at zero price, old funders keep recovery option, no 1
 ## Audit fix round 8 (20 Dec 2026)
 stamp_fund_zero() permissionless non-reverting starts fund-zero grace clock; call rebalance() or stamp_fund_zero() before deposit_funding at fund_price 0. Funding deposits freeze 24h during grace, disclosed. Redeployed 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Tests 26/26.
 
-## Field test (20 Dec 2026, external, ~85 on-chain steps)
+## Field test (20 Dec 2026, external, 115 on-chain steps (stress v28))
 All public features pass: faucet, vault, reUSD mint/redeem, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly.
 
 ## UX fix (20 Dec 2026)
