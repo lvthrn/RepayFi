@@ -113,3 +113,4 @@ PAYOFF SIMULATOR (20 Dec 2026)
 - Dark mode logo whitened: REPAY white, FI bright green, logo icon inverted for contrast.
 - Payoff simulator yield modes: Pay debt, Compound into collateral, Convert yield to xvRWA 2x/3x with funding drag and decay disclosure, Pay yield as reUSD with rebasing. Simulator mode syncs with yield mode dropdown and self-repayment toggle, preview label and bars follow the selected mode, actual position HF untouched. Example Edge deposit 1000 borrow 20%: compound collateral 1101.76 after 12 months, 2xvRWA 106.06, 3xvRWA 111.00, reUSD 99.10.
 - Fixed xvRWA simulator funding drag to (leverage-1) x funding rate; 3x net APR 27.55% matches table.
+- Simplified payoff simulator labels: 4 stats only (Yield, Borrow cost, After 12 months, Payoff/Net equity/Contributed/Rebasing gain), duplicate yield figure removed, rates in note only, mobile 2-column grid.
