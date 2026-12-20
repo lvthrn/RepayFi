@@ -96,3 +96,7 @@ PAYOFF SIMULATOR (20 Dec 2026)
   USDC 0.82%, yield/bunga/net repay bulanan, estimasi lunas bulan ke berapa,
   bar debt turun, toggle self-repay on/off. Contoh Edge deposit 1000 borrow
   50% lunas bulan 64. Frontend doang, kontrak tidak disentuh.
+- Payoff simulator fix: preview utama sinkron slider simulator satu sumber
+  angka payoff, HF Position tidak ditimpa simulator (simulated HF terpisah
+  berlabel), step slider samakan 1, rwaEUR borrow rate EURC 0.53%,
+  static HTML month 25 samakan hitungan JS. Edge 1000 borrow 50% bulan 64.
