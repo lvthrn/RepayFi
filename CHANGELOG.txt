@@ -109,3 +109,4 @@ PAYOFF SIMULATOR (20 Dec 2026)
 - Stress test journal added: STRESS_TEST_JOURNAL.md, 5 rounds v7 to 240/240 10-wallet.
 - Docs scrubbed of explicit external protocol names, generic terms only.
 - Mobile responsive fix: full-width cards under 768px, contract addresses break instead of overflowing, no horizontal scroll.
+- Mobile vault tables become stacked cards under 768px, theme toggle is sun/moon icon only.
