@@ -1,147 +1,147 @@
-RepayFi — Ledger Bukti Tx dan Hasil Build (Stellar Testnet)
-Dicatat 20 Dec 2026 atas order David, buat laporan DoraHacks Stellar Hacks Full Orbit.
-Deadline submit: 29 Dec 2026 20:00 UTC.
+RepayFi — Transaction Evidence Ledger and Build Results (Stellar Testnet)
+Recorded on 20 Dec 2026 at David's request, for the DoraHacks Stellar Hacks Full Orbit submission report.
+Submission deadline: 29 Dec 2026 20:00 UTC.
 Tagline: Deposit T-bills. Debt pays itself.
-EN: Evidence ledger of deployed contracts, transaction hashes, and proven results on Stellar testnet. Mocked parts are disclosed at the end.
+Evidence ledger of deployed contracts, transaction hashes, and proven results on Stellar testnet. Mocked parts are disclosed at the end.
 
-1. Kontrak terdeploy testnet
-- Vault Edge 9,73%: CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR
-- Vault Moderate 7,79%: CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
-- Vault rwaEUR 6,26%: CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
-- Vault Basket 8,11%: CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
-- Vault Stable Delta 11,56%: CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB
-- Vault Altcoin Maxi UI target 8,50% (range 7-11% variable): CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD
+1. Contracts deployed on testnet
+- Edge vault 9.73%: CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR
+- Moderate vault 7.79%: CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
+- rwaEUR vault 6.26%: CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
+- Basket vault 8.11%: CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
+- Stable Delta vault 11.56%: CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB
+- Altcoin Maxi vault, UI target 8.50% (range 7-11% variable): CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD
 - reUSD pure 1:1 rebasing wrapper: CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
 - mTBILL mock collateral: CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4
-- Margin engine aktif: CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K
+- Active margin engine: CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K
 - xvRWA 2x: CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK
 - xvRWA 3x: CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR
 - Allocator: CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
-- Oracle reUSD/USDC $1: CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG
-- Soroswap pool reUSD/XLM: CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO
-- Soroswap pool reUSD/USDC: CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6
-- Blend pool reUSD current (on-ice): CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX
-- Blend pool token lama (superseded, historis, on-ice): CBEQCUSZ3RV6URDHH6VGTNUI7ONEBHBB4PMYCDUNLJ6H3RJZADJF6MN5
-EN: 6 RWA vaults, pure reUSD wrapper, margin engine, xvRWA 2x/3x, allocator, own oracle, 2 Soroswap pools, 1 Blend pool, all on Stellar testnet.
+- reUSD/USDC $1 oracle: CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG
+- Soroswap reUSD/XLM pool: CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO
+- Soroswap reUSD/USDC pool: CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6
+- Current Blend reUSD pool (on-ice): CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX
+- Old Blend token pool (superseded, historical, on-ice): CBEQCUSZ3RV6URDHH6VGTNUI7ONEBHBB4PMYCDUNLJ6H3RJZADJF6MN5
+Summary: 6 RWA vaults, pure reUSD wrapper, margin engine, xvRWA 2x/3x, allocator, own oracle, 2 Soroswap pools, 1 Blend pool, all on Stellar testnet.
 
-2. Tx hash tercatat, terverifikasi Horizon testnet 20 Dec 2026
-- Deploy Altcoin Maxi vault: 9f67866ea3c294e52e18d3fa4a7c5e0c25c47c7d44f40b13a19b10f8ff443524 [verified 200]
-- BlendUSDC trustline admin: ad9ac81dcb9270931c4872ced240c74040e02f9270c562283c83a0ecba23c327 [verified 200]
-- Blend supply collateral 100 XLM + borrow 1 BlendUSDC, 1 tx: b662c67f6257ef410cd51071fdb9616f7bb592c26a6effc7d516f8e2b1148c24 [verified 200]
-- Auto-earn tick gagal sebagian 15:06 WIB, accrue 0,01 mTBILL masuk: 9ecb33d88773a57e85c779bfa172910d458ae342a93061d1d5469c3509480565 [verified 200]
-- Auto-earn tick gagal sebagian 16:06 WIB, accrue 0,01 mTBILL masuk: d3e35352a78e86cf29531419c239dd323f27d73da73ef44c2a5b2847a636ee36 [verified 200]
-- Keeper funding, admin supply 500 XLM collateral + borrow 20 BlendUSDC: 980679b89be2200ea31a5592559bd24c62d2d9d4c90e7169aa5fdb2293b30cc5 [verified 200]
-- Tick sukses accrue_yield: 6dc65665858608003a4d164f06b34750d7af70cf60dfd92b090a7587e580be7e [verified 200]
-- Tick sukses repay_from_yield, debt 119590000 ke 119490000: f8a782d51359334b82f42ce8d6f6515e5fdecd3a0eb14d9c8d44b5e9f9457730 [verified 200]
-- Catatan jujur: banyak tx deploy/field-test lain tidak hash-nya dicatat di docs saat kejadian, yang tercatat di sini hanya yang hash-nya ada di repo/memory/packet. Alamat kontrak di atas bisa dicek langsung di explorer testnet.
-EN: 8 transaction hashes recorded and verified against Horizon testnet. Other field-test transactions were not hash-logged at the time; contract addresses above are checkable on the testnet explorer.
+2. Recorded transaction hashes, verified against Horizon testnet on 20 Dec 2026
+- Altcoin Maxi vault deploy: 9f67866ea3c294e52e18d3fa4a7c5e0c25c47c7d44f40b13a19b10f8ff443524 [verified 200]
+- Admin BlendUSDC trustline: ad9ac81dcb9270931c4872ced240c74040e02f9270c562283c83a0ecba23c327 [verified 200]
+- Blend supply of 100 XLM collateral + borrow of 1 BlendUSDC, 1 tx: b662c67f6257ef410cd51071fdb9616f7bb592c26a6effc7d516f8e2b1148c24 [verified 200]
+- Auto-earn tick partially failed at 15:06 WIB, 0.01 mTBILL accrued: 9ecb33d88773a57e85c779bfa172910d458ae342a93061d1d5469c3509480565 [verified 200]
+- Auto-earn tick partially failed at 16:06 WIB, 0.01 mTBILL accrued: d3e35352a78e86cf29531419c239dd323f27d73da73ef44c2a5b2847a636ee36 [verified 200]
+- Keeper funding, admin supply of 500 XLM collateral + borrow of 20 BlendUSDC: 980679b89be2200ea31a5592559bd24c62d2d9d4c90e7169aa5fdb2293b30cc5 [verified 200]
+- Successful accrue_yield tick: 6dc65665858608003a4d164f06b34750d7af70cf60dfd92b090a7587e580be7e [verified 200]
+- Successful repay_from_yield tick, debt 119590000 to 119490000: f8a782d51359334b82f42ce8d6f6515e5fdecd3a0eb14d9c8d44b5e9f9457730 [verified 200]
+- Honest note: many other deploy/field-test transactions were not hash-logged in the docs when they happened; only hashes present in the repo, memory, or packet are recorded here. The contract addresses above can be checked directly on the testnet explorer.
+Summary: 8 transaction hashes recorded and verified against Horizon testnet. Other field-test transactions were not hash-logged at the time; contract addresses above are checkable on the testnet explorer.
 
-3. Prove dan hasil per fitur
-- Tests: 26/26 lolos (allocator 3, leveraged_token/xvRWA 6, margin 1, mock 1, vault 8, reUSD 7).
-- Vault: deposit/withdraw NAV terbukti, 6 vault dengan target APR dan cap borrow liquid per vault, Altcoin Maxi cap 30% default 20%, vault lain cap 50%.
-- Margin Blend: open/repay/reborrow/withdraw, partial liquidation, HF guard 1,25, cross-contract submit ke Blend TestnetV2 terbukti.
-- xvRWA: audit 8 ronde, stress test 115 langkah v28 on-chain, deposit/redeem NAV, funding drag, rebalance, bank-run cap, epoch grace. Funding awal 200, deposit 100 3x NAV naik 10% harga 1,30 redeem 130 terbukti.
-- reUSD pure current: mint 100, distribute yield 10, balance tumbuh 110 index 1,1, redeem 11 dibayar 10,989 minus fee 0,1%. Peg $1, rebasing, tanpa lockup, pause mint tidak blokir redeem. Bukti historis kontrak lama superseded: mint 901, yield 34,3, balance 935,2999888, redeem 35,3 dibayar 35,2647.
-- Pools current: Soroswap reUSD/XLM CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO seed 10 + 82,4 swap 0,1 reUSD ke 0,8134182 XLM terbukti. Soroswap reUSD/USDC CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6 seed 0,8/0,8 swap 0,01 USDC ke 0,0098472 reUSD terbukti. Pool lama CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L dan CDCQEYJPMALDI7QKSU4FNWFJCRYUC32BJ3ZLNBMGVZ5OMTOU35SVHBDZ superseded historis.
-- Oracle: oracle sendiri harga reUSD dan BlendUSDC $1 terverifikasi, oracle bersama tidak disentuh.
-- Blend pool token lama superseded: deploy + reserves + emissions terbukti historis, status on-ice backstop sekitar 50.000 LP belum funded, borrow belum live. Pool Blend reUSD current CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deploy+reserves+emissions terbukti, status 6 on-ice, supply/borrow ditolak #1206, borrow belum live.
-- Aquarius: init pool ditolak registry gate, dicatat sebagai roadmap.
-- Auto-earn keeper: tick hourly, accrue 0,01 mTBILL lalu repay debt, tick sukses debt turun 119590000 ke 119490000, keeper preflight saldo BlendUSDC admin.
-EN: 26/26 tests, 8 audit rounds on xvRWA, 115 on-chain stress steps v28, reUSD mint/yield/redeem proven with numbers above, Soroswap swaps proven, Blend pool deployed but on-ice pending backstop funding.
+3. Proof and results by feature
+- Tests: 26/26 passing (allocator 3, leveraged_token/xvRWA 6, margin 1, mock 1, vault 8, reUSD 7).
+- Vaults: deposit/withdraw at NAV proven, 6 vaults with target APRs and per-vault liquid borrow caps; Altcoin Maxi cap 30%, default 20%; other vaults cap 50%.
+- Blend margin: open/repay/reborrow/withdraw, partial liquidation, HF guard 1.25, cross-contract submit to Blend TestnetV2 proven.
+- xvRWA: 8 audit rounds, 115-step v28 on-chain stress test, deposit/redeem at NAV, funding drag, rebalance, bank-run cap, epoch grace. Initial funding 200, deposit 100 at 3x, NAV up 10%, price 1.30, redeem 130 proven.
+- Current pure reUSD: mint 100, distribute yield 10, balance grows to 110 at index 1.1, redeem 11 paid 10.989 minus the 0.1% fee. $1 peg, rebasing, no lockup, pausing mint does not block redeem. Historical proof from the superseded old contract: mint 901, yield 34.3, balance 935.2999888, redeem 35.3 paid 35.2647.
+- Current pools: Soroswap reUSD/XLM CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO seeded 10 + 82.4, swap of 0.1 reUSD to 0.8134182 XLM proven. Soroswap reUSD/USDC CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6 seeded 0.8/0.8, swap of 0.01 USDC to 0.0098472 reUSD proven. Old pools CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L and CDCQEYJPMALDI7QKSU4FNWFJCRYUC32BJ3ZLNBMGVZ5OMTOU35SVHBDZ are superseded and historical.
+- Oracle: own oracle pricing reUSD and BlendUSDC at $1 verified; the shared oracle was not touched.
+- Superseded old Blend token pool: deploy + reserves + emissions proven historically, status on-ice, backstop of roughly 50,000 LP not yet funded, borrowing not yet live. Current Blend reUSD pool CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deploy+reserves+emissions proven, status 6 on-ice, supply/borrow rejected with #1206, borrowing not yet live.
+- Aquarius: pool init rejected by the registry gate, recorded as roadmap.
+- Auto-earn keeper: hourly tick, accrues 0.01 mTBILL then repays debt; successful tick lowered debt from 119590000 to 119490000; keeper preflights the admin BlendUSDC balance.
+Summary: 26/26 tests, 8 audit rounds on xvRWA, 115 on-chain stress steps v28, reUSD mint/yield/redeem proven with the numbers above, Soroswap swaps proven, Blend pool deployed but on-ice pending backstop funding.
 
-4. Disclosure jujur
-- Backing testnet mock mTBILL, bukan USDY live. Mainnet kandidat USDY, belum diklaim live.
-- Keeper/admin-backed, belum trustless. Self-repay liquidity di testnet didanai admin borrow BlendUSDC pakai collateral XLM sendiri.
-- Sleeve yield mock/advisory, APR target bukan jaminan, tidak ada label risk free.
-- Belum audit eksternal, audit internal 8 ronde xvRWA plus field stress.
-- Freighter path belum end-to-end verified di browser.
-- Repo masih private, belum submit DoraHacks, belum hosting permanen, belum demo video.
-- Points leaderboard saja, bukan janji token, points di luar APR.
-EN: Testnet mock backing, keeper-funded self-repay, advisory sleeves, no external audit yet, Freighter path not end-to-end verified, repo private and not yet submitted.
+4. Honest disclosure
+- Testnet backing is mock mTBILL, not live USDY. USDY is the mainnet candidate and is not claimed to be live.
+- Keeper/admin-backed, not yet trustless. Self-repay liquidity on testnet is funded by the admin borrowing BlendUSDC against its own XLM collateral.
+- Sleeve yield is mock/advisory, target APRs are not guarantees, and nothing is labeled risk free.
+- No external audit yet; 8 internal audit rounds on xvRWA plus field stress testing.
+- The Freighter path is not yet end-to-end verified in a browser.
+- The repo is still private, not yet submitted to DoraHacks, no permanent hosting yet, no demo video yet.
+- Points are leaderboard only, not a token promise, and points sit outside the APR.
+Summary: Testnet mock backing, keeper-funded self-repay, advisory sleeves, no external audit yet, Freighter path not end-to-end verified, repo private and not yet submitted.
 
-UPDATE 20 Dec 2026 — audit fix reUSD mint floor
-- Temuan: mint ceil shares cetak uang saat index >= 2 (1 stroop -> 1 share
-  -> balance 2). Fix: mint floor shares, dust revert "amount too small",
-  redeem/transfer/burn tetap ceil. Test regresi index 2.0, tests 26/26.
+UPDATE 20 Dec 2026 — reUSD mint floor audit fix
+- Finding: minting with ceil shares printed money when index >= 2 (1 stroop -> 1 share
+  -> balance 2). Fix: mint floor shares, dust reverts with "amount too small",
+  redeem/transfer/burn remain ceil. Regression test at index 2.0, tests 26/26.
 - reUSD redeploy: CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
   deploy tx 004662c1f25d097c3312930259698eef49ba1d7e201f0c17586a1563d7e5933b
   mint 1000000000 tx 300fe885de98a610834b4e6001f0ac6e0fb8427148e9d3d6f60d350476045da9 balance 1000000000
   distribute_yield 100000000 tx 94820cae2beb7073d77d666011b25ec747787baf650126ed0d614c94b10e24ba balance 1100000000 index 11000000
   redeem 110000000 tx d8c3af94d30729e0646dc1b50702bd1c04f5a23a7583ef5e32a72b9c86883ec3 payout 109890000 balance 990000000
-- Disclosure sandwich distribute_yield reUSD: yield didistribusi keeper/
-  admin dalam 1 tx, jadi aktor yang tahu timing bisa mint sebelum
-  distribute dan redeem sesudah, menangkap yield yang bukan hak periode
-  pegangnya dan mendilusi holder lama. Ini risiko timing keeper/admin
-  di testnet, belum dimitigasi di kontrak. Roadmap mitigasi: distribusi
-  kecil berkala terjadwal, snapshot holder sebelum distribusi, atau
-  vesting index linear per ledger. Jangan klaim trustless.
-EN: reUSD mint rounding fixed to floor shares (ceil printed money at
+- reUSD distribute_yield sandwich disclosure: yield is distributed by the keeper/
+  admin in 1 tx, so an actor who knows the timing can mint before the
+  distribution and redeem after it, capturing yield they did not earn over
+  their holding period and diluting existing holders. This is a keeper/admin
+  timing risk on testnet and is not yet mitigated in the contract. Mitigation
+  roadmap: small scheduled periodic distributions, a holder snapshot before
+  distribution, or linear index vesting per ledger. Do not claim trustless.
+Summary: reUSD mint rounding fixed to floor shares (ceil printed money at
 index >= 2), regression test added, 26/26 tests, redeployed and proven
 mint/yield/redeem above. distribute_yield sandwich timing risk disclosed:
 mint before distribution, redeem after, dilutes existing holders;
 keeper/admin timing risk on testnet, mitigation on roadmap.
 
-RENAME reUSD (20 Dec 2026 16:29 WIB, keputusan David)
-- reUSD, Repay Rebasing USD, symbol reUSD. Nama sebelumnya wrRWA, diganti
-  karena balance-nya yang tumbuh dari T-bill yield, bukan value wrapper.
-  Tagline: dollar yang balance-nya tumbuh sendiri dari T-bill yield.
-- Kontrak reUSD baru CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
+reUSD RENAME (20 Dec 2026 16:29 WIB, David's decision)
+- reUSD, Repay Rebasing USD, symbol reUSD. The previous name was wrRWA, changed
+  because the balance grows from T-bill yield rather than wrapper value.
+  Tagline: the dollar whose balance grows on its own from T-bill yield.
+- New reUSD contract CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
   deploy tx fca98be417815c5d60c3f012525951cd29f66cba700a52082ecbdb4b0f078b92
-  name/symbol terverifikasi on-chain "Repay Rebasing USD" / "reUSD".
+  name/symbol verified on-chain as "Repay Rebasing USD" / "reUSD".
 - mint 1000000000 tx fe17e92f483d78021098fb624c4f0bc19de6eb1045127d2c852dd0602111b922 balance 1000000000
 - distribute_yield 100000000 tx 7d6c76f6c7e1539336d3237daf49f9478908bb668fb78cd72d0a8a2def81ef10 balance 1100000000 index 11000000
-- redeem 110000000 tx f1bf073f0d7697f354184619f2ffa119f8b352d063ac938cc0bd634fede9009d payout 109890000 balance sisa 990000000
-- Soroswap pool reUSD/XLM CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO
-  seed 10 reUSD + 82.4 XLM, swap bukti 0.1 reUSD -> 0.8134182 XLM
+- redeem 110000000 tx f1bf073f0d7697f354184619f2ffa119f8b352d063ac938cc0bd634fede9009d payout 109890000 remaining balance 990000000
+- Soroswap reUSD/XLM pool CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO
+  seed 10 reUSD + 82.4 XLM, proof swap 0.1 reUSD -> 0.8134182 XLM
   tx a6e233ecfbeea50b451720d9ddf22e8737c64fd8064e2978e69e1e0fe84c5732.
-  Swap arah XLM masuk kena Contract #114 di router testnet, dicatat jujur.
-- Soroswap pool reUSD/USDC CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6
-  seed 0.8/0.8, swap bukti 0.01 USDC -> 0.0098472 reUSD.
-- Oracle CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG aset diganti
-  ke reUSD + BlendUSDC, harga $1 terverifikasi lastprice 10000000.
+  Swaps in the XLM-in direction hit Contract #114 in the testnet router, recorded honestly.
+- Soroswap reUSD/USDC pool CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6
+  seed 0.8/0.8, proof swap 0.01 USDC -> 0.0098472 reUSD.
+- Oracle CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG assets switched
+  to reUSD + BlendUSDC, $1 price verified, lastprice 10000000.
   set_data tx 952b95e70256f51c71feff08707cb3c9c9f084343f6bd095ba523853f84e1ba8
   set_price_stable tx a2b21db3af404ea9c4fce1d1af3b031ef50ce5e79ea06775b7b2970fc0bdda36
-- Pool lama pasangan nama sebelumnya tetap bukti historis, bukan pool aktif.
-- Tests 26/26 sesudah rename.
+- The old pools under the previous name remain historical proof, not active pools.
+- Tests 26/26 after the rename.
 
-STRESS TEST v28 + POINTER MARGIN (20 Dec 2026)
-- Stress test v28 115 langkah Stellar testnet: regresi reUSD bersih,
-  mint dust 1 stroop ditolak floor shares, mint 100 balance 99.9999999
-  tidak di atas deposit, transfer/approve/burn/redeem lolos, fitur lama
-  vault/margin/allocator/xvRWA 2x/3x lolos seperti v26.
-- Temuan: pointer margin docs mundur ke CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
-  deployment v12 tanpa topup HF guard, simulasi open_or_topup 1000 XLM 4x lolos.
-  Margin benar CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K deployment v25,
-  simulasi yang sama ditolak HF guard. Kontrak aman, pointer docs diperbaiki
-  di README/DOCS/SUBMISSION/AGENTS/TX_LEDGER/CHANGELOG/frontend/auto_earn/packet.
-  CCRJK dicatat superseded.
-- Posisi demo CCBQ disiapkan: open_or_topup 100 XLM 2x self_repay on,
-  collateral 1000000000 debt 121390000, harga XLM $0.12139 BlendUSDC $1.
-- Tick auto-earn ke CCBQ sukses: accrue_yield tx ecf01a3ab84568cccad61c0474bd80730c837db2f96d6a51bdf36d6f68fd8692,
+STRESS TEST v28 + MARGIN POINTER (20 Dec 2026)
+- Stress test v28, 115 steps on Stellar testnet: reUSD regression clean,
+  dust mint of 1 stroop rejected by floor shares, mint 100 balance 99.9999999
+  not above the deposit, transfer/approve/burn/redeem passing, legacy
+  vault/margin/allocator/xvRWA 2x/3x features passing as in v26.
+- Finding: the docs margin pointer had regressed to CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB,
+  the v12 deployment without the topup HF guard; simulation of open_or_topup 1000 XLM at 4x passed.
+  The correct margin contract is CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K, the v25 deployment;
+  the same simulation is rejected by the HF guard. The contract is safe; the docs pointer was fixed
+  in README/DOCS/SUBMISSION/AGENTS/TX_LEDGER/CHANGELOG/frontend/auto_earn/packet.
+  CCRJK is recorded as superseded.
+- CCBQ demo position prepared: open_or_topup 100 XLM at 2x, self_repay on,
+  collateral 1000000000, debt 121390000, XLM price $0.12139, BlendUSDC $1.
+- Auto-earn tick to CCBQ succeeded: accrue_yield tx ecf01a3ab84568cccad61c0474bd80730c837db2f96d6a51bdf36d6f68fd8692,
   repay_from_yield tx e5285f5a2cbcbb42622aea91f159116adb706e27f3b49e13ffb6be35cea7b313,
   debt 121390000 -> 121290000.
-- Temuan lama: xv3 rebalance standalone budget exceeded_limit, fungsi
-  jalan di dalam deposit/redeem.
+- Older finding: standalone xv3 rebalance exceeded the budget (exceeded_limit); the function
+  works inside deposit/redeem.
 
-- Blend pool reUSD current 20 Dec 2026: deploy tx 5800304702cb17613a9accc3d2b0175c6c9a8ca9b70c91d752134705395494f3 pool CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX, queue reUSD tx 0a153ba4c0b7d73b2e951db039033c1410a7c26fea7d7a9d335e7e001434924a, queue BlendUSDC tx 5b92c7586777e4590ca52c35fbb4a506e0df62a46de57d06c95a67655a225b8d, set_reserve reUSD tx 5798640e7afb2448d3ae6dd751a9f6ee4efa88f0a85c7bf2de85bef1dfc9c84c, set_reserve BlendUSDC tx dbae50c8b4e5d5e12ba38116e7e08be6fa0efa87dd46e609d0d628f70aeaf517, emissions 50/50 tx dce26e2781d6f3a41b1b21520124ee4432e965d2f68cecd993bd7b5a6ad2b617. Status 6 on-ice, update_status ditolak #1204, supply reUSD dan borrow BlendUSDC simulasi ditolak #1206, backstop sekitar 50.000 LP belum funded, borrow belum live.
+- Current Blend reUSD pool, 20 Dec 2026: deploy tx 5800304702cb17613a9accc3d2b0175c6c9a8ca9b70c91d752134705395494f3, pool CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX, queue reUSD tx 0a153ba4c0b7d73b2e951db039033c1410a7c26fea7d7a9d335e7e001434924a, queue BlendUSDC tx 5b92c7586777e4590ca52c35fbb4a506e0df62a46de57d06c95a67655a225b8d, set_reserve reUSD tx 5798640e7afb2448d3ae6dd751a9f6ee4efa88f0a85c7bf2de85bef1dfc9c84c, set_reserve BlendUSDC tx dbae50c8b4e5d5e12ba38116e7e08be6fa0efa87dd46e609d0d628f70aeaf517, emissions 50/50 tx dce26e2781d6f3a41b1b21520124ee4432e965d2f68cecd993bd7b5a6ad2b617. Status 6 on-ice, update_status rejected with #1204, supply reUSD and borrow BlendUSDC simulations rejected with #1206, backstop of roughly 50,000 LP not yet funded, borrowing not yet live.
 
-STRESS TEST TOTAL 10 WALLET (20 Dec 2026, external)
-- 240/240 langkah lolos, 0 gagal, 10 wallet baru repay-stress-1..10,
-  5 wallet paralel, total 221.4 detik. 170 tx hash tercatat di laporan
-  stress-test-10wallet.md, sampel terverifikasi Horizon testnet 200.
-- Per wallet 24 langkah: faucet, deposit Edge dan Moderate, withdraw,
-  mint/redeem reUSD, xvRWA 3x dan 2x, transfer antar wallet, margin
-  open 20 XLM 2x HF semua persis 1.80, self-repay, allocator.
-- Tidak ada race, sequence error, atau revert konkurensi di vault NAV,
-  pool xvRWA, margin pooled selama 5 wallet paralel.
-- reUSD mint 100 di index 1.1 balance 99.9999999 tidak di atas deposit,
-  regresi mint ceil tidak muncul di lapangan.
-EN: 240/240 steps passed, 10 fresh wallets, 5 parallel, no race or
+FULL 10-WALLET STRESS TEST (20 Dec 2026, external)
+- 240/240 steps passing, 0 failures, 10 fresh wallets repay-stress-1..10,
+  5 wallets in parallel, 221.4 seconds total. 170 tx hashes recorded in the
+  stress-test-10wallet.md report, samples verified against Horizon testnet with 200.
+- 24 steps per wallet: faucet, Edge and Moderate deposits, withdraw,
+  reUSD mint/redeem, xvRWA 3x and 2x, transfers between wallets, margin
+  open 20 XLM at 2x with HF exactly 1.80 every time, self-repay, allocator.
+- No races, sequence errors, or concurrency reverts in vault NAV,
+  the xvRWA pool, or pooled margin across 5 parallel wallets.
+- reUSD mint 100 at index 1.1, balance 99.9999999, not above the deposit;
+  the mint-ceil regression did not appear in the field.
+Summary: 240/240 steps passed, 10 fresh wallets, 5 parallel, no race or
 sequence errors, HF exactly 1.80 on every margin open.
 
-PAYOFF SIMULATOR (20 Dec 2026, frontend feature, bukan tx on-chain)
-- Deposit page slider deposit/borrow, APR vault, borrow rate 0.82%, net
-  repay bulanan, estimasi payoff month, debt bars, toggle self-repay.
-  Contoh Edge 1000 borrow 50% payoff month 64. Tidak ada tx, kontrak dan
-  alamat tidak berubah.
-EN: live payoff simulator, frontend only, no on-chain transaction.
+PAYOFF SIMULATOR (20 Dec 2026, frontend feature, not an on-chain tx)
+- Deposit page with deposit/borrow sliders, vault APR, borrow rate 0.82%, net
+  monthly repay, estimated payoff month, debt bars, self-repay toggle.
+  Example: Edge 1000, borrow 50%, payoff month 64. No tx; contracts and
+  addresses unchanged.
+Summary: live payoff simulator, frontend only, no on-chain transaction.

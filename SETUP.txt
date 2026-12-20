@@ -19,7 +19,7 @@ DAY 1 VERIFY BEFORE BUILD - status 19 Dec 2026 (historical)
 3. Aquarius stable LP rewards and Spectra PT are MAINNET venues
    (PT sw-deJTRSY fixed 3.17%, liquidity $758K, maturity 15 Mar 2027).
    Testnet equivalents unverified: demo mocks PT/LP legs, disclosed.
-4. Toolchain on this VM per owner go ("gas yang mana aja"):
+4. Toolchain on this VM per owner go ("go with whichever"):
    Stellar CLI 30.0.1, Rust 1.100.1, target wasm32v1-none.
    Skeleton built 19 Dec 09:04 WIB: vault.wasm 822 B, margin.wasm 1,072 B.
 5. Accounting layer (vault NAV/shares/points, margin HF/self-repay/

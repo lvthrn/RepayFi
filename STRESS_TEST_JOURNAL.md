@@ -1,96 +1,105 @@
-# Jurnal Stress Test RepayFi
+# RepayFi Stress Test Journal
 
-Catatan perjalanan ngetest RepayFi di Stellar testnet, dari ronde pertama
-19 Des 2026 sampai stress total 10 wallet 20 Des 2026. Ditulis buat dibaca,
-bukan buat juri — versi bukti formalnya ada di TX_LEDGER.txt.
-Semua tx hash bisa dicek di
+A record of testing RepayFi on Stellar testnet, from the first round on
+19 Dec 2026 through the full 10-wallet stress run on 20 Dec 2026. Written to
+be read, not to impress judges — the formal evidence version lives in
+TX_LEDGER.txt. Every tx hash can be checked at
 `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
-Total ada lima ronde stress test penuh:
+There were five full stress-test rounds in total:
 
-| Ronde | Versi | Tanggal | Langkah | Hasil singkat |
+| Round | Version | Date | Steps | Short result |
 |---|---|---|---|---|
-| 1 | v7 | 19 Des 2026 | semua fitur publik | lolos, 4 temuan lapangan |
-| 2 | v21 | 20 Des 2026 | ~85 | lolos, xvRWA pertama kali ikut |
-| 3 | v26 | 20 Des 2026 | 93 | lolos, harga margin sudah riil |
-| 4 | v28 | 20 Des 2026 | 115 | lolos, regresi reUSD bersih, 1 temuan docs |
-| 5 | v31 | 20 Des 2026 | 240 (10 wallet) | 240/240, 0 gagal |
+| 1 | v7 | 19 Dec 2026 | all public features | passed, 4 field findings |
+| 2 | v21 | 20 Dec 2026 | ~85 | passed, xvRWA joined for the first time |
+| 3 | v26 | 20 Dec 2026 | 93 | passed, margin prices now real |
+| 4 | v28 | 20 Dec 2026 | 115 | passed, reUSD regression clean, 1 docs finding |
+| 5 | v31 | 20 Dec 2026 | 240 (10 wallet) | 240/240, 0 failed |
 
-Di antara ronde-ronde itu ada 24 laporan verifikasi fix (`verifikasi-*.md`)
-dan dua audit besar. Stress test bukan pengganti audit — audit nyari bug di
-kode, stress test ngebuktiin alur user beneran jalan di chain dan nemuin
-hal-hal yang cuma kelihatan di lapangan.
+Between those rounds there were 24 fix-verification reports
+(`verifikasi-*.md`) and two large audits. A stress test is not a substitute
+for an audit — an audit looks for bugs in the code, while a stress test
+proves the user flow actually runs on chain and surfaces the things that
+only show up in the field.
 
 ---
 
-## Cara ngetestnya (berlaku di semua ronde)
+## How the testing worked (the same in every round)
 
-Alatnya `stellar-cli` 30.0.1 resmi, dipasang di `tools/bin`. Wallet uji
-dibikin sendiri dan di-fund friendbot, **bukan wallet admin bro**, biar yang
-terbukti itu posisi user biasa:
+The tool was the official `stellar-cli` 30.0.1, installed in `tools/bin`.
+The test wallets were created fresh and funded through friendbot, **not the
+admin wallet**, so what got proven was the position of an ordinary user:
 
 - `yanami-stress` — `GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X`
 - `yanami-stress2` — `GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL`
 
-Akun kedua dipakai buat hal yang butuh pihak ketiga: `transfer_from`,
-`redeem_burn` orang lain, `burn_from`. Tiap ronde jalan lewat script
-(`stress.sh`, `stress-v21.sh`, `stress-v26.sh`, `stress-v28.sh`,
-`stress-10wallet.py`) dan log mentahnya disimpan, jadi tiap angka di jurnal
-ini bisa ditelusur balik ke raw log-nya.
+The second account handled anything that needs a third party:
+`transfer_from`, someone else's `redeem_burn`, `burn_from`. Each round ran
+through a script (`stress.sh`, `stress-v21.sh`, `stress-v26.sh`,
+`stress-v28.sh`, `stress-10wallet.py`) and the raw logs were kept, so every
+number in this journal can be traced back to its raw log.
 
-Pola tiap ronde sama: jalanin semua fitur publik satu-satu (faucet, vault,
-stablecoin, margin, allocator, xvRWA), lalu edge case yang **harus ditolak**
-(amount 0, over-balance, deadline lewat, min-out gagal, dan seterusnya).
-Edge yang ditolak itu dihitung lolos — yang dicari bukan cuma "bisa jalan",
-tapi "yang salah beneran ditolak".
+The pattern was the same each round: run every public feature one by one
+(faucet, vault, stablecoin, margin, allocator, xvRWA), then the edge cases
+that **must be rejected** (amount 0, over-balance, expired deadline, failed
+min-out, and so on). A rejected edge case counts as a pass — the point is
+not just "it works", but "the wrong thing really gets rejected".
 
-Yang tidak pernah di-stress-test di ronde mana pun, jujur aja: fungsi
-admin/oracle (`accrue_yield`, `set_price`, `liquidate`, `deploy_sleeve`,
-`withdraw_reserve`, `rotate_admin`, `repay_from_yield` sebagai admin,
-`apply_pnl`, `set_factor`, `set_paused`), `reset_epoch` (butuh harga nyentuh
-floor dulu), dan auto-trustline UI (butuh browser Freighter beneran).
+What was never stress-tested in any round, honestly: the admin/oracle
+functions (`accrue_yield`, `set_price`, `liquidate`, `deploy_sleeve`,
+`withdraw_reserve`, `rotate_admin`, `repay_from_yield` as admin,
+`apply_pnl`, `set_factor`, `set_paused`), `reset_epoch` (it needs the price
+to touch the floor first), and the auto-trustline UI (it needs a real
+browser wallet).
 
 ---
 
-## Ronde 1 — v7, 19 Des 2026: pertama kali nyentuh chain
+## Round 1 — v7, 19 Dec 2026: first contact with the chain
 
-Konteksnya: audit v1 nemu 10 Critical / ~11 High, bro iterasi fix v2–v7
-dalam semalam, tiap versi diverifikasi di kode. Habis v7 bro bilang
-"coba lo stress test, cobain semua fiturnya pake stellar testnet". Waktu itu
-stellar CLI, cargo, rustc belum ada di mesin — jadi ronde ini sekalian
-masang tooling-nya.
+The context: the v1 audit found 10 Critical / ~11 High issues, fixes were
+iterated through v2–v7 overnight, and each version was verified in code.
+After v7 came the ask: "try stress-testing it, run through all the features
+on Stellar testnet". At that point the Stellar CLI, cargo, and rustc were
+not even on the machine yet — so this round doubled as tooling setup.
 
-Yang ditest: faucet mint 1.000 mTBILL; vault lengkap (NAV 1,00, deposit,
-deposit_min, transfer, approve, transfer_from akun kedua, burn, withdraw_min,
-withdraw); wrRWA versi CDP lama (mint collateral 300 jadi debt 200, top_up,
-withdraw_excess, redeem, transfer, redeem_burn pihak ketiga); margin
-(open_or_topup, reborrow, withdraw_collateral, set_self_repay, claim_proceeds,
-repay_blend, margin_views); allocator semua view + set_mode. Edge semua
-ditolak benar.
+What was tested: faucet mint of 1.000 mTBILL; the full vault (NAV 1,00,
+deposit, deposit_min, transfer, approve, transfer_from from the second
+account, burn, withdraw_min, withdraw); the old CDP version of wrRWA (mint
+with 300 collateral into 200 debt, top_up, withdraw_excess, redeem,
+transfer, third-party redeem_burn); margin (open_or_topup, reborrow,
+withdraw_collateral, set_self_repay, claim_proceeds, the lending-repay call,
+margin_views); the allocator's views plus set_mode. Every edge case was
+rejected correctly.
 
-Hasilnya fitur jalan, tapi empat temuan lapangan yang penting:
+The features worked, but there were four field findings that mattered:
 
-1. **Leverage margin nominal.** Open 10 XLM 2x ditolak Blend Error #1205,
-   karena debt nominal 10 USDC jauh di atas nilai 10 XLM. Yang bisa jalan
-   praktis ~1,01x pada 100 XLM (debt 1 USDC, HF 75,75). UX leverage 2–4x
-   nggak bisa didemo dengan collateral XLM. Ini temuan paling gede ronde ini.
-2. **claim_proceeds/repay_blend butuh trustline BlendUSDC.** Tanpa itu
-   Error #13 tanpa pesan jelas. Frontend wajib nawarin tambah trustline dulu.
-3. **wrRWA close_position gagal sesudah sebagian token ditransfer keluar**
-   (balance < debt 190). Accounting-nya benar, tapi user yang sudah transfer
-   nggak bisa close sampai beli balik — layak didisclose di UI.
-4. **health_factor tanpa posisi** ngembaliin sentinel i128 raksasa
-   (85070591730234615865843651857942052863). Integrator harus menangani.
+1. **Margin leverage was nominal.** Opening 10 XLM at 2x was rejected by the
+   lending market with Error #1205, because a nominal debt of 10 USDC sits
+   far above the value of 10 XLM. What could actually run was roughly
+   ~1,01x on 100 XLM (debt 1 USDC, HF 75,75). A 2–4x leverage UX cannot be
+   demoed with XLM collateral that way. This was the biggest finding of the
+   round.
+2. **claim_proceeds and the lending-repay call need a trustline for the
+   lending-market USDC.** Without one, Error #13 comes back with no clear
+   message. The frontend has to offer adding the trustline first.
+3. **wrRWA close_position fails after some tokens have been transferred
+   out** (balance < debt 190). The accounting is right, but a user who has
+   already transferred cannot close until they buy back in — worth
+   disclosing in the UI.
+4. **health_factor with no position** returns a giant i128 sentinel
+   (85070591730234615865843651857942052863). Integrators have to handle it.
 
-Fix sesudahnya beruntun dan semuanya lahir dari temuan ini: leverage
-USD-valued (v8, debt 100 XLM 2x jadi tepat 12,139 BlendUSDC), HF USD (v9,
-HF 1,50 persis), guard withdraw yang ketahuan masih nominal (V9-C1, v10),
-guard claim/reborrow (v11), guard open 4x (v12), guard topup (v14).
-Trustline akhirnya jadi auto-attempt pas wallet connect (v25–v26).
+The fixes that followed came in a chain, and all of them were born from
+these findings: USD-valued leverage (v8, where 100 XLM at 2x produces a debt
+of exactly 12,139 lending-market USDC), USD health factor (v9, HF exactly
+1,50), a withdraw guard that turned out to still be nominal (V9-C1, v10),
+claim/reborrow guards (v11), a 4x open guard (v12), and a topup guard
+(v14). The trustline eventually became an auto-attempt on wallet connect
+(v25–v26).
 
-### Tx ronde 1 (v7)
+### Round 1 txs (v7)
 
-| Fitur | Tx hash |
+| Feature | Tx hash |
 |---|---|
 | faucet_mint 1000 mTBILL | `95206cf79c568f6fe6f84d93b43f7526ce3238b1fe327aa1ebc2dab1a3e35e11` |
 | vault deposit 100 | `4c8332c0cf4bba54695d9e9fdef5d124f4ec804dbab2d98bb7b24ebf8d73ef3c` |
@@ -110,49 +119,53 @@ Trustline akhirnya jadi auto-attempt pas wallet connect (v25–v26).
 | margin set_self_repay off | `ac73c50ac6dbb21df4f71a81688f5a4ec07cf8d2da6939409c6899ad6ad6a4ed` |
 | alloc set_mode Edge | `0471dee4f50b42752e25d4b01f557c8de40cc7bf9a80cbbe05cb828c8098aad4` |
 
-Sumber: `stress-test-testnet.md`, raw log `stress-raw.log`.
+Source: `stress-test-testnet.md`, raw log `stress-raw.log`.
 
 ---
 
-## Ronde 2 — v21, 20 Des 2026: xvRWA ikut, ~85 langkah
+## Round 2 — v21, 20 Dec 2026: xvRWA joins, ~85 steps
 
-Konteksnya: semalaman bro nambah xvRWA (leveraged token 2x/3x unliquidable)
-di v13, audit nemu bank run solvabilitas, admin NAV tanpa cooldown, funding
-fee menciptakan klaim, LevPrice 0 mati permanen, accrual griefing. Lalu
-delapan ronde fix redeploy (v14–v21): rasio deposit dibatasi funding,
-cooldown NAV, funding fee satu angka, residual split, epoch grace
-dua lapis, stamp_fund_zero. Ronde ini ngebuktiin semua itu jalan bareng fitur
-lama dalam satu alur.
+The context: overnight, xvRWA (an unliquidable 2x/3x leveraged token) was
+added in v13, and the audit found a solvency bank run, admin NAV changes
+with no cooldown, a funding fee that created claims, a permanently dead
+LevPrice 0, and accrual griefing. Then came eight rounds of fix-and-redeploy
+(v14–v21): deposit ratios capped by funding, a NAV cooldown, a single-number
+funding fee, a residual split, a two-layer epoch grace, stamp_fund_zero.
+This round proved all of that running alongside the older features in one
+flow.
 
-Yang ditest: semua ronde 1 plus xvRWA 3x (pool/nav/price views,
-stamp_fund_zero, deposit_funding 50, deposit_leveraged 50, redeem keduanya)
-dan 2x (deposit 20, redeem 20 payout penuh). Edge baru ikut: deposit
-leveraged lewat rasio ditolak, redeem min-out gagal, topup 4x kena HF guard,
-claim penuh berlebih ditolak.
+What was tested: everything from round 1 plus xvRWA 3x (pool/nav/price
+views, stamp_fund_zero, deposit_funding 50, deposit_leveraged 50, redeeming
+both sides) and 2x (deposit 20, redeem 20 at full payout). New edge cases
+came along too: an over-ratio leveraged deposit rejected, a redeem failing
+min-out, a 4x topup hitting the HF guard, an over-claim of the full amount
+rejected.
 
-Margin open 10 XLM 2x sukses, debt 10 BlendUSDC, HF 1,80 — tapi catatannya
-jujur: deployment margin ini harganya masih default $1/$1, admin belum
-set harga XLM riil. Demo 2x jalan, ekonominya belum riil.
+Margin open of 10 XLM at 2x succeeded, debt 10 lending-market USDC, HF
+1,80 — but the honest note: this margin deployment still had default $1/$1
+prices, the admin had not set a real XLM price yet. The 2x demo ran; the
+economics were not real yet.
 
-Temuan lapangan:
+Field findings:
 
-1. close_position gagal lagi sesudah transfer keluar (debt sisa 380) —
-   konsisten ronde 1, accounting benar, disclose UI.
-2. repay_blend 1 gagal Error #10, saldo BlendUSDC wallet kurang. Wajar,
-   tapi pesan error-nya nggak jelas.
-3. **xv3 rebalance standalone gagal budget**: instructions 1.025.247 >
-   1.025.203, selisih 44. Estimasi resource fee CLI mepet; fungsinya
-   sendiri jalan di dalam deposit/redeem. Temuan ini bakal muncul terus
-   di ronde berikutnya, persis sama.
-4. Harga margin default $1/$1 (di atas).
+1. close_position failed again after transferring out (remaining debt 380) —
+   consistent with round 1, accounting correct, disclose it in the UI.
+2. The lending-repay call for 1 failed with Error #10, the wallet's
+   lending-market USDC balance was short. Fair enough, but the error
+   message was not clear.
+3. **Standalone xv3 rebalance failed on budget**: instructions 1.025.247 >
+   1.025.203, a difference of 44. The CLI resource-fee estimate is tight;
+   the function itself runs fine inside deposit/redeem. This finding would
+   keep showing up in later rounds, exactly the same.
+4. The default $1/$1 margin prices (above).
 
-Fix sesudahnya: harga margin diset riil XLM $0,12139 / BlendUSDC $1,
-margin deploy ulang, repay cek saldo dengan pesan error jelas, auto-trustline
-UI — itu v22–v26.
+The fixes after that: real margin prices set (XLM $0,12139 / lending-market
+USDC $1), margin redeployed, repay checking the balance with a clear error
+message, and the auto-trustline UI — that was v22–v26.
 
-### Tx ronde 2 (v21)
+### Round 2 txs (v21)
 
-| Fitur | Tx hash |
+| Feature | Tx hash |
 |---|---|
 | faucet_mint 1000 mTBILL | `b642903c9db7b3ac6a3d928b79be8501d0d1a7e5fcbea883d728e2111a37dc28` |
 | vault deposit 100 | `33d4f259ecdeb1d45c264f7187d0d8e54b2d9f1ee64cb13c3e782433f1a6eed5` |
@@ -183,38 +196,42 @@ UI — itu v22–v26.
 | xv2 deposit_leveraged 20 | `4c0aaef0bdd239cec2c32781d2b5cda02163c3c4ee75a91d60256266f4380b7f` |
 | xv2 redeem_leveraged 20 | `9fab324c86db3744943f6931f7e0fab96e48edbc6777f2c456147ea8abeb0fe0` |
 
-Sumber: `stress-test-v21.md`, raw log `stress-v21-raw.log`.
+Source: `stress-test-v21.md`, raw log `stress-v21-raw.log`.
 
 ---
 
-## Ronde 3 — v26, 20 Des 2026: harga riil, 93 langkah
+## Round 3 — v26, 20 Dec 2026: real prices, 93 steps
 
-Konteksnya: bro minta stress ulang versi ini sebelum submit. Margin sudah
-deploy ulang (`CCBQNCXG...`) dengan harga XLM $0,12139 / BlendUSDC $1
-terpasang, auto-trustline UI dibenerin, error repay diperjelas.
+The context: a re-run of the stress test on this version was requested
+before submitting. Margin had been redeployed (`CCBQNCXG...`) with XLM at
+$0,12139 / lending-market USDC at $1 in place, the auto-trustline UI fixed,
+and the repay error made clearer.
 
-Yang ditest sama kayak ronde 2, dibandingkan langsung. Hasilnya semua yang
-lolos di v21 lolos lagi. Angka yang enak dilihat: vault NAV 1,0133640,
-deposit 100 jadi 98,681216 share, withdraw 100 share balik 101,7698165.
-Margin topup 100 XLM 2x debt nambah tepat 12,139 BlendUSDC, total collateral
-200, debt 23,278, HF 1,6840106; claim, reborrow, **repay_blend sukses**
-(temuan v21 nggak terulang), withdraw; akhir collateral 199, debt 23,278,
-HF 1,6599857. xvRWA 3x pool 580 = lev_claim 140 + fund_claim 440 persis —
-invariant total klaim = pool kelihatan di angka nyata. close_position kali
-ini sukses, payout 429,81, debt 0, karena saldonya cukup.
+The same things were tested as in round 2, compared directly. Everything
+that passed in v21 passed again. The numbers were satisfying to look at:
+vault NAV 1,0133640, a deposit of 100 became 98,681216 shares, withdrawing
+100 shares returned 101,7698165. A margin topup of 100 XLM at 2x added
+exactly 12,139 lending-market USDC of debt, total collateral 200, debt
+23,278, HF 1,6840106; claim, reborrow, **the lending-repay call succeeded**
+(the v21 finding did not repeat), withdraw; ending collateral 199, debt
+23,278, HF 1,6599857. The xvRWA 3x pool sat at 580 = lev_claim 140 +
+fund_claim 440 exactly — the total-claims-equals-pool invariant visible in
+real numbers. close_position succeeded this time, payout 429,81, debt 0,
+because the balance was sufficient.
 
-Catatan proses yang jujur: proses sempat terputus restart di langkah xv2
-redeem. Saldo dicek dulu, redeem diulang, payout penuh 20. Makanya 93
-langkah tercatat termasuk pengulangan itu. Tiga panggilan allocator di ekor
-script gagal argumen CLI — bukan kegagalan kontrak, view yang sama lolos
-sebelumnya dengan argumen benar.
+An honest process note: the run was interrupted by a restart at the xv2
+redeem step. The balance was checked first, the redeem was repeated, and
+the payout came through in full at 20. That is why 93 steps are recorded,
+including that repeat. Three allocator calls at the tail of the script
+failed on CLI arguments — not a contract failure; the same views had passed
+earlier with the correct arguments.
 
-Sisa satu temuan lama: rebalance standalone budget CLI mepet, selisih 44
-instruction, sama persis v21.
+One old finding remained: the standalone rebalance CLI budget is tight, a
+difference of 44 instructions, exactly as in v21.
 
-### Tx ronde 3 (v26)
+### Round 3 txs (v26)
 
-| Fitur | Tx hash |
+| Feature | Tx hash |
 |---|---|
 | faucet_mint 1000 mTBILL | `6ecad531f0ac313aa822ce0ff0f1643312d36d879deaf0d46ba780af9b6fa047` |
 | vault deposit 100 | `acf468ba1922ce841de7a2d524d70608d88dd41cc05d1f1e79cb8cf4d0be23d8` |
@@ -232,11 +249,11 @@ instruction, sama persis v21.
 | wr transfer 50 to ME2 | `4e686b7497e2de2d4114309e073d41cade7545919e90163af6597797e79aa427` |
 | wr redeem_burn by ME2 10 | `d4722a0baadb48378dc6237ed6afbc97533d238cb599e6a121e4834717405d06` |
 | wr close_position | `102b40b7c06cae4dab27d920e80d9189a9b95113ccd4a22379b1e1decb290bf3` |
-| margin open_or_topup 100 XLM 2x (topup posisi v25) | `0bfaeae8f70657b4878800c65019638a43d216ace2001587a844c0b7c661a31e` |
+| margin open_or_topup 100 XLM 2x (topup of the v25 position) | `0bfaeae8f70657b4878800c65019638a43d216ace2001587a844c0b7c661a31e` |
 | margin claim_proceeds 0.5 | `17a528f4a38e25dcf67f9cf7a7da03e99e4b460047059891d0c2b67fed1262df` |
 | margin set_self_repay off | `4e805a6f2996c2540349351967ade1a7850858b3e9906f6236388bf22e4b268a` |
 | margin reborrow 1 | `ef81b4052baaa4f621b7d3a7483451337d25ef13d4c3dc72a6091b223b31eb77` |
-| margin repay_blend 1 | `1ffe8688bc26443ea16aa557ed7a3e1a980c5cead7012ab512c562608d6d0831` |
+| margin lending repay 1 | `1ffe8688bc26443ea16aa557ed7a3e1a980c5cead7012ab512c562608d6d0831` |
 | margin withdraw_collateral 1 | `4e80a623b7c729ef4a225ac89ffbc91cc9710f62a61fcd2f21a718178d5e122a` |
 | alloc set_mode Edge | `f731e57d1dbd8528c2a32906ac37df1b73db8667b4c48562e79315aab8f05ec4` |
 | xv3 stamp_fund_zero | `a8630ce985e0dc77b7dbb8b5319fb89f7ec13b588611da00e00dbcc267b86415` |
@@ -245,59 +262,66 @@ instruction, sama persis v21.
 | xv3 redeem_leveraged 10 | `594c575ca38b96dced7c5e3e335ad132688100a16c60e4a84eca9a41494fdad5` |
 | xv3 redeem_funding 10 | `6945d21a8cbe98f6cfd60a415e13d04076d3995124a346acb9b3416efa033080` |
 | xv2 deposit_leveraged 20 | `b980af7f89121c256dc5d7a378ecee3a9c87969190ca7c08ef7da5f421bdb683` |
-| xv2 redeem_leveraged 20 (ulang) | `e182cf8736d96d1131df4252b3230b4c1e58a3309616128665a9b432f9965e7e` |
+| xv2 redeem_leveraged 20 (repeat) | `e182cf8736d96d1131df4252b3230b4c1e58a3309616128665a9b432f9965e7e` |
 
-Sumber: `stress-test-v26.md`, raw log `stress-v26-raw.log`.
+Source: `stress-test-v26.md`, raw log `stress-v26-raw.log`.
 
-Catatan kecil dari tabel di atas: hash `wr transfer 50` dan `wr redeem_burn`
-di ronde ini sama persis dengan ronde 1 di `TX_LEDGER.txt` — itu
-pencatatan di dokumen bukti, bukan tx baru. Raw log v26 yang jadi acuan.
+A small note on the table above: the `wr transfer 50` and `wr redeem_burn`
+hashes in this round are exactly the same as round 1 in `TX_LEDGER.txt` —
+that is how they were recorded in the evidence document, not new txs. The
+v26 raw log is the reference.
 
 ---
 
-## Ronde 4 — v28, 20 Des 2026: reUSD rebasing, 115 langkah
+## Round 4 — v28, 20 Dec 2026: rebasing reUSD, 115 steps
 
-Konteksnya: bro ganti wrRWA CDP lama jadi reUSD, pure 1:1 rebasing wrapper
-(name "Repay Rebasing USD", symbol reUSD, kontrak
-`CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V`). Audit v27 nemu
-mint ceil shares bisa cetak uang saat index ≥2; v28 floor shares. Bro minta
-stress test karena takut penambahan/perbaikan fitur ngelahirin bug — jadi
-fokus ronde ini regresi reUSD, plus semua fitur lama dibandingkan v26.
+The context: the old CDP wrRWA was replaced with reUSD, a pure 1:1 rebasing
+wrapper (name "Repay Rebasing USD", symbol reUSD, contract
+`CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V`). The v27 audit
+found that minting with ceil shares could print money once the index
+reached ≥2; v28 floors the shares. A stress test was requested out of worry
+that adding and fixing features had spawned new bugs — so this round
+focused on the reUSD regression, plus every older feature compared against
+v26.
 
-Regresi reUSD bersih semua:
+The reUSD regression was clean across the board:
 
-- Views persis: index 1,1, total_supply 99, paused false, fee 10 bps.
-- Mint dust 1 stroop di index 1,1 **ditolak** (floor shares = 0), mint 0
-  ditolak. Regresi V27-H1 nggak muncul di lapangan.
-- Mint 100 di index 1,1: balance 99,9999999, **tidak di atas deposit**
-  (kurang 1 stroop, floor shares). Mint 999 stroop: total balance
-  100,0000998 atas total deposit 100,0000999, tetap di bawah.
-- Transfer 10 penerima persis 10, approve/transfer_from, burn, burn_from.
-- Redeem 10 payout 9,99 (fee 0,1%), reserve_fees naik persis fee 0,01
-  (0,0209999 → 0,0309999).
-- extend_ttl lolos.
+- Views exact: index 1,1, total_supply 99, paused false, fee 10 bps.
+- A dust mint of 1 stroop at index 1,1 was **rejected** (floor shares = 0),
+  and a mint of 0 was rejected. The V27-H1 regression did not show up in
+  the field.
+- Minting 100 at index 1,1: balance 99,9999999, **not above the deposit**
+  (1 stroop short, floor shares). Minting 999 stroop: total balance
+  100,0000998 against a total deposit of 100,0000999, still below.
+- Transfer of 10, recipient received exactly 10; approve/transfer_from,
+  burn, burn_from.
+- Redeeming 10 paid out 9,99 (fee 0,1%), reserve_fees rose by exactly the
+  0,01 fee (0,0209999 → 0,0309999).
+- extend_ttl passed.
 
-Fitur lain seperti v26, semua lolos: vault NAV 1,0186673, margin flow,
-allocator, xvRWA 3x pool 660,000002 (lev_claim 179,9999739 + fund_claim 480)
-jadi 740,00007 sesudah deposit/redeem, 2x payout penuh, edge semua ditolak
-benar.
+The other features behaved as in v26 and all passed: vault NAV 1,0186673,
+the margin flow, the allocator, the xvRWA 3x pool at 660,000002
+(lev_claim 179,9999739 + fund_claim 480) moving to 740,00007 after
+deposit/redeem, 2x at full payout, and every edge case rejected correctly.
 
-Temuan pentingnya bukan di kontrak, tapi di docs: **alamat margin di
-README/TX_LEDGER v28 mundur ke deployment v12 (`CCRJK...`) yang tidak punya
-topup HF guard**. Simulasi topup 1.000 XLM 4x di sana lolos (return debt
-388,448), sedangkan di margin v26 (`CCBQ...`) ditolak. Kode v28 nggak
-regresi; pointer alamatnya yang mundur. Simulasi saja, nggak dieksekusi.
-Fix sesudahnya v29: pointer diganti semua tempat ke CCBQ, posisi demo
-disiapkan di sana, tick auto-earn debt turun 12,139 → 12,129 terbukti.
+The important finding was not in the contracts but in the docs: **the
+margin address in the v28 README/TX_LEDGER had rolled back to the v12
+deployment (`CCRJK...`), which has no topup HF guard**. Simulating a topup
+of 1.000 XLM at 4x there passed (returning debt 388,448), while on the v26
+margin (`CCBQ...`) it was rejected. The v28 code had not regressed; the
+address pointer had. Simulation only, never executed. The fix came in v29:
+the pointer was updated everywhere to CCBQ, a demo position was prepared
+there, and an auto-earn tick bringing the debt down 12,139 → 12,129 was
+proven.
 
-Dua panggilan non-admin reUSD (`set_paused`, `distribute_yield`) berhenti di
-CLI karena auth admin — auth ter-enforce, tapi bukan bukti revert kontrak,
-dan fungsi admin-nya sendiri tetap tidak diuji. Rebalance standalone budget
-mepet masih ada, sama persis.
+Two non-admin reUSD calls (`set_paused`, `distribute_yield`) stopped at the
+CLI on admin auth — auth is enforced, but that is not proof of a contract
+revert, and the admin functions themselves remain untested. The tight
+standalone-rebalance budget was still there, exactly the same.
 
-### Tx ronde 4 (v28)
+### Round 4 txs (v28)
 
-| Fitur | Tx hash |
+| Feature | Tx hash |
 |---|---|
 | faucet_mint 1000 | `73d0d525a4e01475de1dc66db0662aa8b6f4dce076cceefa977eec4c20d407ce` |
 | vault deposit 100 | `f07ae42b5881c5dd0709152ed1674aa5c8c203041473f128f867a40c1111a06e` |
@@ -308,7 +332,7 @@ mepet masih ada, sama persis.
 | vault burn 1 | `054d10f7e8de7d94a30a2b274c690461ff6f040a88d9feb781c5d267ee5df9de` |
 | withdraw_min ok | `bacf22022f1c073778478b9a68f70a412cee7fe80f4dfbde9ef288f9c57e56c6` |
 | vault withdraw 100 | `138ae0347d1b88100f220736393c50c21163283aeda08e061eafc21d2dd1c6f7` |
-| reUSD mint 100 di index 1.1 | `a5a07d7c47120b7a2339709015634db27e2ff54830b37526378704b78f885a30` |
+| reUSD mint 100 at index 1.1 | `a5a07d7c47120b7a2339709015634db27e2ff54830b37526378704b78f885a30` |
 | reUSD mint 999 stroop | `334fe5a30a1abb4f310fa0e0c2927d2649978ed6ddadd5e5ab4aec899303aa3a` |
 | reUSD transfer 10 | `30ab24c8d1768f34a400dd8f720ae0e07fd01b2d3ecfc5646ff432ee862d18da` |
 | reUSD approve 5 | `6a3479e798f934c047db698c289f777619ac9e65a751a8b7e67e73781ef4475e` |
@@ -322,7 +346,7 @@ mepet masih ada, sama persis.
 | margin set_self_repay off | `e9533999fb9023c8eafcfecb653683caad3e05aef094885fd464942704d9a2b7` |
 | margin set_self_repay on | `438a9e5b141d1cc0354d1a7651c4da93e6f869bfaa87a749730f35e5be057518` |
 | margin reborrow 1 | `ef81b4052baaa4f621b7d3a7483451337d25ef13d4c3dc72a6091b223b31eb77` |
-| margin repay_blend 1 | `340deaea7174734086d2f14e3990c00d569b2cc75bfc658c9e5dfb8ddc8192ff` |
+| margin lending repay 1 | `340deaea7174734086d2f14e3990c00d569b2cc75bfc658c9e5dfb8ddc8192ff` |
 | margin withdraw_collateral 1 | `ddccdcc58b78403b4854d8e2a81d78e846a3a3edd61c4e01a71a8e366a02ef5f` |
 | alloc set_mode Edge | `76919fa2e54ddddfa6459b02c0001aa37174a084be8b89fa0bd34fb129395a43` |
 | xv3 stamp_fund_zero | `7e4719fe59ed912b97d4228336ddb747607ca74613f8e2c995f5a6f3cf95090f` |
@@ -333,39 +357,42 @@ mepet masih ada, sama persis.
 | xv2 deposit_leveraged 20 | `08a16852d3ed2341a6683426a190bda8d353fc36681462ac78438e3ca589d6fb` |
 | xv2 redeem_leveraged 20 | `f51f52520e0fe089d6ddd8ca9977cddbc3a8f16ba033d54f031ad51330af08a1` |
 
-Sumber: `stress-test-v28.md`, raw log `stress-v28-raw.log`.
+Source: `stress-test-v28.md`, raw log `stress-v28-raw.log`.
 
 ---
 
-## Ronde 5 — v31, 20 Des 2026: stress total 10 wallet, 240/240
+## Round 5 — v31, 20 Dec 2026: full 10-wallet stress, 240/240
 
-Konteksnya: sebelum submit, bro minta full stress test total pakai 10 wallet.
-Ini beda dari ronde sebelumnya: bukan satu wallet jalanin semua fitur, tapi
-10 user baru jalanin alur user penuh, 5 wallet paralel, biar konkurensi di
-kontrak bersama beneran keuji — vault NAV, pool xvRWA, margin pooled.
+The context: before submitting, a full stress test with 10 wallets was
+requested. This one differed from the earlier rounds: instead of one wallet
+running every feature, 10 new users ran the full user flow, 5 wallets in
+parallel, so concurrency on the shared contracts was genuinely tested —
+vault NAV, the xvRWA pool, pooled margin.
 
-Setup: 10 identity baru `repay-stress-1..10`, friendbot-funded, bukan wallet
-admin. Catatan jujur prosesnya: run pertama gagal massal karena
-`stellar keys generate --fund` nggak bisa menjangkau friendbot, akun belum
-ada di ledger. Itu kegagalan tooling, bukan kontrak. Wallet di-fund langsung
-via friendbot HTTP, alur diulang bersih.
+Setup: 10 new identities, `repay-stress-1..10`, friendbot-funded, not the
+admin wallet. An honest process note: the first run failed en masse because
+`stellar keys generate --fund` could not reach friendbot, so the accounts
+did not exist on the ledger yet. That was a tooling failure, not a contract
+one. The wallets were funded directly over friendbot HTTP and the flow was
+repeated cleanly.
 
-Alur tiap wallet 24 langkah: faucet 1.000 mTBILL → deposit Edge 100 →
+Each wallet ran a 24-step flow: faucet 1.000 mTBILL → deposit Edge 100 →
 deposit Moderate 50 → withdraw 10 shares → mint reUSD 100 → redeem 10 →
-xv3 funding 20 + leveraged 10 → redeem keduanya 5 → xv2 deposit 10 →
-redeem 5 → transfer reUSD 1 + vRWA 1 ke wallet berikutnya → margin open
+xv3 funding 20 + leveraged 10 → redeem both at 5 → xv2 deposit 10 →
+redeem 5 → transfer reUSD 1 + vRWA 1 to the next wallet → margin open
 20 XLM 2x → position/HF → set_self_repay → allocator set_mode Edge.
 
-Hasil: **240/240 langkah lolos, 0 gagal, 221,4 detik.** HF margin semua
-wallet persis 1,80. Mint reUSD 100 di index 1,1 balance 99,9999999, tidak di
-atas deposit. Balance Edge shares seragam. Nggak ada tx gagal, sequence
-error, atau revert race selama paralel. Satu observasi timing yang wajar:
-balance reUSD wallet-6 terbaca 101,0 karena transfer 1 reUSD dari wallet-5
-mendarat sebelum balance check-nya — perilaku benar, bukan bug.
+Result: **240/240 steps passed, 0 failed, 221,4 seconds.** Every wallet's
+margin HF was exactly 1,80. Minting reUSD 100 at index 1,1 gave a balance
+of 99,9999999, not above the deposit. Edge share balances were uniform.
+There were no failed txs, sequence errors, or revert races during the
+parallel run. One reasonable timing observation: wallet-6's reUSD balance
+read 101,0 because the 1 reUSD transfer from wallet-5 landed before its
+balance check — correct behavior, not a bug.
 
-Wallet-nya:
+The wallets:
 
-| Wallet | Alamat | Hasil |
+| Wallet | Address | Result |
 |---|---|---|
 | repay-stress-1 | `GCRRYVN5AS74NBLSXB3AUI6FMJRFKSUCEA73GBMSX7IXA3XBS4LDEK4H` | 24/24 |
 | repay-stress-2 | `GCNGWJY7IB7R7RAC3PR7HF2O6EZZLH6QZ6DKGFXMI4BADK6XRICRRTMJ` | 24/24 |
@@ -378,11 +405,12 @@ Wallet-nya:
 | repay-stress-9 | `GAU7S75KMTLUJRLDUHKOMQSG5UAU65P64FLPXITXFGYA7MUXBCTHWO7A` | 24/24 |
 | repay-stress-10 | `GCY6T7U2DE4OR6V3LF5XIBK6JLC5Q6U5IMBJ3WVMFU4KYKTKNFMJCKR5` | 24/24 |
 
-Tx per langkah per wallet lengkap di `stress-test-10wallet.md` (306 baris,
-tiap tx link stellar.expert), raw log `stress-10wallet-raw.log`, data
-`stress-10wallet.json`, script `stress-10wallet.py`. Contoh wallet-1:
+The per-step, per-wallet txs are complete in `stress-test-10wallet.md`
+(306 lines, every tx linked to stellar.expert), raw log
+`stress-10wallet-raw.log`, data `stress-10wallet.json`, script
+`stress-10wallet.py`. Wallet-1 as an example:
 
-| Langkah | Tx hash |
+| Step | Tx hash |
 |---|---|
 | faucet_mint 1000 | `20bd0df0a5001a20746c8c6cc7bb738a4017055548baa5736a0e158e5d6486ea` |
 | vault Edge deposit 100 | `ab243d1279aa5d1b0eb6e266939dab9755a8b1e9290b6118a752f27bee384c54` |
@@ -404,36 +432,39 @@ tiap tx link stellar.expert), raw log `stress-10wallet-raw.log`, data
 
 ---
 
-## Pola yang kelihatan dari lima ronde
+## Patterns visible across the five rounds
 
-1. **Temuan stress test kebanyakan bukan bug kontrak, tapi gap demo/UX.**
-   Leverage nominal, trustline manual, harga default, pointer alamat docs —
-   semua itu nggak kelihatan dari baca kode, kelihatannya pas jalanin alur
-   user beneran. Itu gunanya ronde-ronde ini.
-2. **Yang beneran bug ketemu di audit, stress test yang ngebuktiin fix-nya.**
-   Guard HF, rasio xvRWA, floor mint reUSD — audit nemu, bro fix, stress
-   test jalanin skenario serangannya di chain dan ditolak.
-3. **Satu temuan nggak pernah beres: rebalance standalone budget CLI mepet**,
-   selisih 44 instruction, muncul identik di v21, v26, v28. Fungsinya jalan
-   di dalam deposit/redeem, jadi dampaknya cuma kalau dipanggil manual.
-4. **Docs lebih sering ketinggalan daripada kontrak.** Ronde 4 nemu pointer
-   margin mundur; sweep docs sesudahnya nemu angka test, nama token, dan
-   alamat pool basi di banyak tempat. Kontraknya bersih, teksnya yang perlu
-   putaran samakan.
-5. **Konkurensi aman di skala test ini.** 10 wallet, 5 paralel, 240 langkah,
-   nol race. Itu bukti paling kuat buat submit, dan juga batasnya: ini
-   testnet, mock RWA, admin single-sig, self-repay keeper-backed. Bukan
-   bukti mainnet, dan nggak diklaim begitu.
+1. **Most stress-test findings were not contract bugs, but demo/UX gaps.**
+   Nominal leverage, a manual trustline, default prices, a docs address
+   pointer — none of those show up from reading code; they show up when you
+   run the real user flow. That is what these rounds were for.
+2. **The real bugs were found by audits; the stress test proved the
+   fixes.** HF guards, the xvRWA ratio, floor-minting reUSD — the audit
+   found them, they were fixed, and the stress test ran the attack scenario
+   on chain and watched it get rejected.
+3. **One finding never got resolved: the tight standalone-rebalance CLI
+   budget**, a difference of 44 instructions, appearing identically in v21,
+   v26, and v28. The function runs inside deposit/redeem, so the impact is
+   only there if it is called manually.
+4. **Docs fell behind more often than contracts.** Round 4 found the margin
+   pointer rolled back; a docs sweep afterward found stale test numbers,
+   token names, and pool addresses in many places. The contracts were
+   clean; the text needed a sync pass.
+5. **Concurrency held at this test scale.** 10 wallets, 5 in parallel, 240
+   steps, zero races. That is the strongest evidence for submitting, and
+   also its limit: this is testnet, mock RWA, a single-sig admin, and a
+   keeper-backed self-repay. It is not mainnet proof, and it is not claimed
+   as such.
 
-## Sumber
+## Sources
 
-- `stress-test-testnet.md` + `stress-raw.log` + `stress.sh` (ronde 1, v7)
-- `stress-test-v21.md` + `stress-v21-raw.log` + `stress-v21.sh` (ronde 2)
-- `stress-test-v26.md` + `stress-v26-raw.log` + `stress-v26.sh` (ronde 3)
-- `stress-test-v28.md` + `stress-v28-raw.log` + `stress-v28.sh` (ronde 4)
+- `stress-test-testnet.md` + `stress-raw.log` + `stress.sh` (round 1, v7)
+- `stress-test-v21.md` + `stress-v21-raw.log` + `stress-v21.sh` (round 2)
+- `stress-test-v26.md` + `stress-v26-raw.log` + `stress-v26.sh` (round 3)
+- `stress-test-v28.md` + `stress-v28-raw.log` + `stress-v28.sh` (round 4)
 - `stress-test-10wallet.md` + `stress-10wallet-raw.log` +
-  `stress-10wallet.json` + `stress-10wallet.py` (ronde 5, v31)
-- `TX_LEDGER.txt` — tabel tx v7/v21/v26 dan ringkasan audit
-- `verifikasi-*.md` — 24 laporan verifikasi fix antar ronde
+  `stress-10wallet.json` + `stress-10wallet.py` (round 5, v31)
+- `TX_LEDGER.txt` — the v7/v21/v26 tx tables and the audit summary
+- `verifikasi-*.md` — 24 fix-verification reports between rounds
 - `audit-margin.md`, `audit-vault.md`, `audit-wrapped.md`,
-  `audit-xvrwa-v13.md`, `LAPORAN-LENGKAP.md` — audit awal
+  `audit-xvrwa-v13.md`, `LAPORAN-LENGKAP.md` — the early audits

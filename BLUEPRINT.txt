@@ -18,7 +18,7 @@ CORE (MVP, 10 days)
    LP stable Aquarius USDC/EURC rewards AQUA ICE boost 250%.
 4. Self-repayment Self-repay toggle: ON yield -> repay principal, OFF yield accumulates, borrow fee 1.12% runs.
 5. Points + leaderboard: balance-based points, no token promise in README.
-6. Gacha arisan roadmap only, not current, not in demo: 10% yield prize pool, no-loss principal.
+6. Gacha prize-pool roadmap only, not current, not in demo: 10% yield prize pool, no-loss principal.
 DELETED: YT, delta neutral, agent operator.
 
 NUMBERS (live search 19 Dec 2026, verify day 1)

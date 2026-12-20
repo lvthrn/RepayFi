@@ -1,54 +1,54 @@
-RepayFi — fitur ditambah / diperbaiki (buat laporan DoraHacks)
-Angka digit, bahasa Indonesia + ringkas Inggris per bagian.
-Tx dan alamat kontrak lengkap di TX_LEDGER.txt.
+RepayFi — features added / fixed (for the DoraHacks report)
+Digits for numbers, English throughout.
+Full transaction hashes and contract addresses are in TX_LEDGER.txt.
 
-DITAMBAH
-- 6 vault RWA: Edge 9.73%, Moderate 7.79%, rwaEUR 6.26%, Basket 8.11%,
-  Stable Delta 11.56%, Altcoin Maxi UI target 8.50% (range 7-11% variable). Deposit RWA/T-bill, borrow
-  liquid ke wallet (slider 0-50%, Altcoin Maxi cap 30% default 20%),
-  yield bayar interest lalu principal, toggle self-repay, payoff estimate.
-- Margin engine cross-contract Blend testnet: open/repay/reborrow/
-  withdraw, partial liquidation, HF guard 1.25, auto-earn keeper hourly.
-- xvRWA 2x/3x leveraged token nempel Edge: deposit/redeem NAV, funding
-  drag, rebalance, yield modes UI. Deploy testnet 2x dan 3x.
-- reUSD pure 1:1 rebasing wrapper: mint 1:1 peg $1, yield rebasing token
-  count tumbuh, redeem 1:1 minus 0.1%, tanpa lockup/minimum, pause mint
-  tidak blokir redeem, fee reserve kepisah, SEP-41 transfer/burn/allowance.
-  Menggantikan model CDP 150% lama, copy legacy dibersihkan di semua docs.
-- Oracle sendiri reUSD/USDC harga $1, Soroswap pool reUSD/XLM dan
-  reUSD/USDC live swap terbukti, Blend pool reUSD deploy reserves dan
-  emissions (on-ice, backstop belum funded), Aquarius registry-gated.
-- Frontend: Home/Vaults/Deposit/Points/reUSD/Docs, demo mode, simulate
-  slider HF live, Freighter connect, auto-trustline, points leaderboard.
-- TX_LEDGER.txt: 16 alamat kontrak, 8 tx terverifikasi Horizon testnet,
-  prove per fitur, disclosure jujur buat judges.
+ADDED
+- 6 RWA vaults: Edge 9.73%, Moderate 7.79%, rwaEUR 6.26%, Basket 8.11%,
+  Stable Delta 11.56%, Altcoin Maxi UI target 8.50% (range 7-11% variable). Deposit RWA/T-bills, borrow
+  liquid funds to your wallet (slider 0-50%, Altcoin Maxi cap 30%, default 20%),
+  yield pays interest then principal, self-repay toggle, payoff estimate.
+- Cross-contract margin engine on Blend testnet: open/repay/reborrow/
+  withdraw, partial liquidation, HF guard 1.25, hourly auto-earn keeper.
+- xvRWA 2x/3x leveraged token attached to Edge: deposit/redeem at NAV, funding
+  drag, rebalance, yield modes in the UI. Deployed on testnet at 2x and 3x.
+- reUSD pure 1:1 rebasing wrapper: mint 1:1 at a $1 peg, rebasing yield grows the token
+  count, redeem 1:1 minus 0.1%, no lockup/minimum, pausing mint
+  does not block redeem, fee reserve kept separate, SEP-41 transfer/burn/allowance.
+  Replaces the old 150% CDP model; legacy copy cleaned out of all docs.
+- Own reUSD/USDC oracle at $1, Soroswap reUSD/XLM and
+  reUSD/USDC pools with live swaps proven, Blend reUSD pool deployed with reserves and
+  emissions (on-ice, backstop not yet funded), Aquarius registry-gated.
+- Frontend: Home/Vaults/Deposit/Points/reUSD/Docs, demo mode, live HF
+  simulation slider, Freighter connect, auto-trustline, points leaderboard.
+- TX_LEDGER.txt: 16 contract addresses, 8 transactions verified against Horizon testnet,
+  proof by feature, honest disclosure for the judges.
 
-DIPERBAIKI
-- Audit xvRWA 8 ronde: bank-run cap, NAV cooldown 5%, funding single
-  transfer, epoch floor, margin topup HF guard, solvency cap, reset
-  grace 24h, residual funding claim, upside payable, overfund seed,
+FIXED
+- 8 xvRWA audit rounds: bank-run cap, 5% NAV cooldown, single-transfer funding,
+  epoch floor, margin topup HF guard, solvency cap, 24h reset
+  grace, residual funding claim, upside payable, overfund seed,
   proportional funding burn, fund_price zero top-up, ceil burn,
-  stamp_fund_zero non-reverting grace clock. Redeploy tiap ronde.
-  Stress test 115 langkah v28 on-chain lolos, tests 26/26.
-- Margin: harga XLM $0.12139 dan BlendUSDC $1 diset, repay error jelas,
-  auto-trustline pas connect, margin pointer dan copy disinkronkan ke kontrak aktif (tidak ada close_position di margin CCBQ).
-- Auto-earn keeper: gagal 2x repay error #10 karena saldo BlendUSDC
-  admin 0. Diperbaiki jalur sah testnet, admin supply 500 XLM collateral
-  Blend TestnetV2 borrow 20 BlendUSDC, tick sukses debt 119590000 ke
-  119490000. Keeper sekarang preflight saldo, abort sebelum accrue
-  kalau kurang, tidak ada yield masuk tanpa repay.
-- UI: APR sync semua halaman, layout deposit/position sejajar, chart
-  tidak stretch, panel simulasi compact, header di atas.
+  stamp_fund_zero non-reverting grace clock. Redeployed each round.
+  115-step v28 on-chain stress test passing, tests 26/26.
+- Margin: XLM price $0.12139 and BlendUSDC $1 set, clear repay errors,
+  auto-trustline on connect, margin pointer and copy synced to the active contract (no close_position on margin CCBQ).
+- Auto-earn keeper: failed twice with repay error #10 because the admin BlendUSDC
+  balance was 0. Fixed through the legitimate testnet path: admin supplied 500 XLM collateral
+  to Blend TestnetV2 and borrowed 20 BlendUSDC; successful tick took debt from 119590000 to
+  119490000. The keeper now preflights the balance and aborts before accruing
+  if it is short, so no yield lands without a repay.
+- UI: APRs synced across all pages, deposit/position layout aligned, chart
+  no longer stretches, compact simulation panel, header on top.
 
-BELUM / DISCLOSURE
-- Backing testnet mock mTBILL, bukan USDY live. Keeper/admin-backed
-  belum trustless. Sleeve mock/advisory. Belum audit eksternal.
-- Blend pool reUSD on-ice backstop sekitar 50k LP belum funded.
-  Aquarius registry-gated. Freighter belum end-to-end verified.
-- Repo private, belum submit DoraHacks, belum hosting permanen,
-  belum demo video. Deadline 29 Dec 2026 20:00 UTC.
+NOT YET / DISCLOSURE
+- Testnet backing is mock mTBILL, not live USDY. Keeper/admin-backed,
+  not yet trustless. Sleeves are mock/advisory. No external audit yet.
+- Blend reUSD pool on-ice, backstop of roughly 50k LP not yet funded.
+  Aquarius registry-gated. Freighter not yet end-to-end verified.
+- Repo private, not yet submitted to DoraHacks, no permanent hosting yet,
+  no demo video yet. Deadline 29 Dec 2026 20:00 UTC.
 
-ENGLISH SUMMARY
+SUMMARY
 Added: 6 RWA vaults with liquid borrow and self-repay toggle, Blend
 margin engine with HF guards, xvRWA 2x/3x leveraged token, pure 1:1
 rebasing reUSD wrapper replacing the old CDP model, own $1 oracle,
@@ -60,51 +60,51 @@ Disclosed: mock mTBILL backing, keeper-funded not trustless, no
 external audit yet, repo private, not submitted yet.
 
 UPDATE 20 Dec 2026 — audit fix
-- reUSD mint ceil shares cetak uang saat index >= 2 diperbaiki jadi
-  floor shares, dust mint revert bersih, test regresi index 2.0.
-  Redeploy CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V,
-  mint/yield/redeem terbukti, tx di TX_LEDGER.txt. Tests 26/26.
-- Disclosure sandwich distribute_yield reUSD ditambahkan: mint sebelum
-  distribute redeem sesudah mendilusi holder lama, risiko timing
-  keeper/admin testnet, mitigasi roadmap distribusi berkala/snapshot/
-  vesting index linear.
-- Docs sinkron: margin aktif CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K,
-  tests 26 total, alamat reUSD baru di semua docs dan frontend.
+- reUSD minting with ceil shares printed money when index >= 2; fixed to
+  floor shares, dust mints revert cleanly, regression test at index 2.0.
+  Redeployed CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V,
+  mint/yield/redeem proven, transactions in TX_LEDGER.txt. Tests 26/26.
+- reUSD distribute_yield sandwich disclosure added: minting before the
+  distribution and redeeming after dilutes existing holders, a keeper/admin
+  timing risk on testnet; mitigation roadmap is periodic distributions, snapshots, and
+  linear index vesting.
+- Docs synced: active margin CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K,
+  26 tests total, new reUSD address across all docs and the frontend.
 
-RENAME reUSD (20 Dec 2026)
-- wrRWA diganti reUSD, Repay Rebasing USD, symbol reUSD: re = repay +
-  rebasing, balance tumbuh dari T-bill yield. Kontrak redeploy bersih
+reUSD RENAME (20 Dec 2026)
+- wrRWA renamed to reUSD, Repay Rebasing USD, symbol reUSD: re = repay +
+  rebasing, balance grows from T-bill yield. Contract redeployed clean at
   CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V, mint/yield/
-  redeem terbukti, pool Soroswap reUSD/XLM dan reUSD/USDC baru swap
-  terbukti, oracle aset diganti reUSD harga $1. Tests 26/26.
+  redeem proven, new Soroswap reUSD/XLM and reUSD/USDC pools with swaps
+  proven, oracle asset switched to reUSD at $1. Tests 26/26.
 
-STRESS v28 + POINTER MARGIN (20 Dec 2026)
-- Stress test v28 115 langkah: regresi reUSD bersih, fitur lama lolos seperti v26.
-- Pointer margin diperbaiki CCRJK v12 superseded ke CCBQ v25 topup HF guard terbukti.
-- Posisi demo CCBQ + tick auto-earn sukses debt 121390000 ke 121290000.
+STRESS v28 + MARGIN POINTER (20 Dec 2026)
+- Stress test v28, 115 steps: reUSD regression clean, legacy features passing as in v26.
+- Margin pointer fixed from CCRJK v12 (superseded) to CCBQ v25, topup HF guard proven.
+- CCBQ demo position + successful auto-earn tick, debt 121390000 to 121290000.
 
-DOCS SYNC (20 Dec 2026, temuan Claude)
-- README model CDP lama lock 150 mint 100 HF 1.50 diganti reUSD 1:1 rebasing redeem minus 0.1%. Frontend close position dihapus, margin CCBQ tidak punya fungsi itu. Demo script SUBMISSION tambah xvRWA 2x/3x deposit/redeem. Alamat basi disamakan, pool lama superseded, Altcoin Maxi dan xvRWA masuk daftar deployment. Angka disamakan: tests 26/26 reUSD 7, bukti reUSD current mint 100 yield 10 redeem 11, Altcoin UI target 8.50% range 7-11% variable, HF guard kode 1.25 likuidasi di bawah 1.0, points 6 vaults. SETUP/BLUEPRINT/AUDIT ditandai historis/roadmap. Repo private dicatat akan public sebelum submit.
+DOCS SYNC (20 Dec 2026, Claude's findings)
+- README's old CDP model (lock 150, mint 100, HF 1.50) replaced with reUSD 1:1 rebasing, redeem minus 0.1%. Frontend close position removed; margin CCBQ has no such function. SUBMISSION demo script gained xvRWA 2x/3x deposit/redeem. Stale addresses aligned, old pools marked superseded, Altcoin Maxi and xvRWA added to the deployment list. Numbers aligned: tests 26/26 with reUSD 7, current reUSD proof mint 100, yield 10, redeem 11, Altcoin UI target 8.50% with range 7-11% variable, HF guard 1.25 in code with liquidation below 1.0, points across 6 vaults. SETUP/BLUEPRINT/AUDIT marked historical/roadmap. Private repo noted as going public before submission.
 
-- Blend pool reUSD current CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deploy 20 Dec 2026, reserves reUSD/BlendUSDC dan emissions 50/50 set, status 6 on-ice supply/borrow ditolak #1206 backstop belum funded.
-- Stress test total 10 wallet: 240/240 langkah lolos, 0 gagal, 5 paralel,
-  HF margin semua 1.80, tidak ada race/sequence error.
+- Current Blend reUSD pool CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deployed 20 Dec 2026, reUSD/BlendUSDC reserves and 50/50 emissions set, status 6 on-ice, supply/borrow rejected with #1206, backstop not yet funded.
+- Full 10-wallet stress test: 240/240 steps passing, 0 failures, 5 in parallel,
+  margin HF 1.80 every time, no race/sequence errors.
 
 PAYOFF SIMULATOR (20 Dec 2026)
-- Frontend Deposit page payoff simulator: slider deposit dan borrow percent,
-  cap Altcoin Maxi 30% default 20% lain 50%, APR vault, borrow rate Blend
-  USDC 0.82%, yield/bunga/net repay bulanan, estimasi lunas bulan ke berapa,
-  bar debt turun, toggle self-repay on/off. Contoh Edge deposit 1000 borrow
-  50% lunas bulan 64. Frontend doang, kontrak tidak disentuh.
-- Payoff simulator fix: preview utama sinkron slider simulator satu sumber
-  angka payoff, HF Position tidak ditimpa simulator (simulated HF terpisah
-  berlabel), step slider samakan 1, rwaEUR borrow rate EURC 0.53%,
-  static HTML month 25 samakan hitungan JS. Edge 1000 borrow 50% bulan 64.
-- Kosmetik payoff simulator: simDeposit step 1 (manual 1050 tidak desync
-  ke 1100), format negatif -$0.34, bar debt dedupe bulan dan OFF tumbuh
-  kelihatan, static aprPreview 9.73% Edge, dropdown yield mode sinkron
-  dua arah toggle self-repay. Angka demo tidak berubah, Edge 1000
-  borrow 50% tetap bulan 64.
+- Frontend Deposit page payoff simulator: deposit and borrow-percent sliders,
+  Altcoin Maxi cap 30% with default 20%, others 50%, vault APR, Blend
+  USDC borrow rate 0.82%, monthly yield/interest/net repay, estimated payoff month,
+  falling debt bars, self-repay on/off toggle. Example: Edge deposit 1000, borrow
+  50%, paid off in month 64. Frontend only; contracts untouched.
+- Payoff simulator fix: main preview synced to the simulator sliders from a single source
+  for payoff numbers, Position HF no longer overwritten by the simulator (simulated HF kept separate
+  and labeled), slider step aligned to 1, rwaEUR borrow rate EURC 0.53%,
+  static HTML month 25 aligned with the JS calculation. Edge 1000, borrow 50%, month 64.
+- Payoff simulator polish: simDeposit step 1 (manual 1050 no longer desyncs
+  to 1100), negative format -$0.34, debt bars deduped by month with OFF growth
+  visible, static aprPreview 9.73% Edge, yield-mode dropdown synced
+  both ways with the self-repay toggle. Demo numbers unchanged: Edge 1000,
+  borrow 50%, still month 64.
 
 - Stress test journal added: STRESS_TEST_JOURNAL.md, 5 rounds v7 to 240/240 10-wallet.
 - Docs scrubbed of explicit external protocol names, generic terms only.
