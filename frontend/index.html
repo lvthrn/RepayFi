@@ -202,7 +202,7 @@ body.dark .logo{color:#fff!important}body.dark .logo span{color:#7ee2a0!importan
 <div class="card"><div class="row"><b>Position</b><span class="pill" id="hfPill">HF demo, guard 1.25</span></div>
 <div class="grid" style="grid-template-columns:1fr 1fr"><div class="stat"><span>Collateral</span><b id="coll">$1,000</b></div>
 <div class="stat"><span>Debt</span><b id="debt">$200</b></div><div class="stat"><span>Net APR target</span><b class="green" id="netApr">9.73%</b></div>
-<div class="stat"><span>Points</span><b id="pts">1,000</b></div></div>
+<div class="stat"><span>Points</span><b id="pts">TBA</b></div></div>
 <label>Health factor</label><div class="gauge"><i id="gauge"></i></div>
 <div class="row"><span class="muted">Liquidation below 1.00, guard 1.25</span><b id="hf">-</b></div>
 <div style="border-top:1px solid #e3e8e0;margin-top:14px;padding-top:12px">
@@ -349,22 +349,12 @@ body.dark .logo{color:#fff!important}body.dark .logo span{color:#7ee2a0!importan
 <div class="card"><b>Rate</b><h2 id="mintRate">1 EURC = 1.0704 reUSD</h2><p class="muted">Reflector testnet EUR feed</p></div>
 <div class="card"><b>You receive</b><h2 id="mintRecv">107.04 reUSD</h2><p class="muted">NAV 1.00, before swap fee</p></div></div>
 <p class="muted" id="mintLog">Direct RWA: deposit vault mint vRWA, deposit RWA 1:1 mint reUSD rebasing. Swap assets route via Soroswap testnet then same flow, roadmap integration.</p></div>
-<p class="muted">Usecase live on testnet: mint, redeem, transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section><section id="page-points" class="card" style="display:none;margin-top:26px"><h2>Points</h2>
-<p class="lead">Points: TBA.</p>
-<div class="homeCards"><div class="card"><b>Your points</b><h2 id="pts3">1,000</h2><p class="muted">Rank 3 demo</p></div>
-<div class="card"><b>Deposit</b><h2>1 pt / 1 vRWA share</h2><p class="muted">all 6 vaults</p></div>
-<div class="card"><b>Self-repay ON</b><h2>+20%</h2><p class="muted">leaderboard boost roadmap, not in contract points yet</p></div>
-<div class="card"><b>reUSD LP</b><h2>+50%</h2><p class="muted">liquidity boost roadmap</p></div></div>
-<h3>Leaderboard</h3><table><tr><th>Rank</th><th>Wallet</th><th>Points</th><th>Tier</th></tr>
-<tr><td>1</td><td>GDEMO…RWA7</td><td>48,210</td><td>Orbit</td></tr>
-<tr><td>2</td><td>GVAULT…X2</td><td>39,870</td><td>Orbit</td></tr>
-<tr><td>3</td><td>You</td><td id="pts4">1,000</td><td>Starter</td></tr></table>
-<p class="muted">Tiers Starter, Builder, Orbit. Points leaderboard tracking only, excluded from APR, no token promise.</p></section></main><script>
+<p class="muted">Usecase live on testnet: mint, redeem, transfer. External listings roadmap, disclosed, not claimed live mainnet.</p></section><section id="page-points" class="card" style="display:none;margin-top:26px"><h2>Points</h2><p class="lead">TBA.</p></section></main><script>
 let coll=1000,debt=200,pts=1000,simDays=0,on=true,connected=false;const $=id=>document.getElementById(id),fmt=n=>(n<0?'-$':'$')+Math.round(Math.abs(n)).toLocaleString('en-US'),fmt2=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function toggleTheme(){let d=document.body.classList.toggle('dark');let b=$('themeToggle');b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
 function hf(){return debt<=0?99:coll*0.75/debt}
 function vaultApr(){let v=$('vaultSel')?$('vaultSel').value:'edge';return {edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v]}
-function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);$('pts').textContent=Math.round(pts).toLocaleString();if($('pts2'))$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
+function render(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);if($('pts'))$('pts').textContent='TBA';if($('pts2'))$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
 $('gauge').style.width=Math.min(100,h/2*100)+'%';if($('simBorrow'))simCalc();draw()}
 
