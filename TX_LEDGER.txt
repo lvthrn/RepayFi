@@ -138,3 +138,10 @@ STRESS TEST TOTAL 10 WALLET (20 Dec 2026, external)
   regresi mint ceil tidak muncul di lapangan.
 EN: 240/240 steps passed, 10 fresh wallets, 5 parallel, no race or
 sequence errors, HF exactly 1.80 on every margin open.
+
+PAYOFF SIMULATOR (20 Dec 2026, frontend feature, bukan tx on-chain)
+- Deposit page slider deposit/borrow, APR vault, borrow rate 0.82%, net
+  repay bulanan, estimasi payoff month, debt bars, toggle self-repay.
+  Contoh Edge 1000 borrow 50% payoff month 64. Tidak ada tx, kontrak dan
+  alamat tidak berubah.
+EN: live payoff simulator, frontend only, no on-chain transaction.

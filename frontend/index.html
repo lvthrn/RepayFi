@@ -125,7 +125,7 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <option value="eur">rwaEUR</option>
 <option value="basket">Basket</option><option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option></select>
 <label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option disabled>USDC testnet (auto-swap roadmap, not live)</option><option disabled>EURC testnet (roadmap, not live)</option></select>
-<label>Amount</label><input id="amt" type="number" value="1000" min="0">
+<label>Amount</label><input id="amt" type="number" value="1000" min="0" oninput="preview()">
 <label>Borrow liquid to wallet <b id="levLabel">20%</b></label><input id="lev" type="range" min="0" max="50" step="5" value="20" oninput="preview()">
 <div class="row"><span class="muted">You receive</span><b id="receive">1,000 vRWA</b></div>
 <div class="row"><span class="muted">Liquid borrow to wallet</span><b id="debtPreview">$200</b></div><div class="row"><span class="muted">Estimated payoff</span><b id="payoffPreview">from vault yield</b></div>
@@ -155,24 +155,27 @@ body.dark canvas{background:#171e17!important;border-color:#39463a!important}bod
 <label>Health factor</label><div class="gauge"><i id="gauge"></i></div>
 <div class="row"><span class="muted">Liquidation below 1.00, guard 1.25</span><b id="hf">-</b></div>
 <div style="border-top:1px solid #e3e8e0;margin-top:14px;padding-top:12px">
-<div class="row"><b>Simulate manually</b><select id="simVaultSel" onchange="simVaultChange()" style="width:auto;padding:7px 12px;border-radius:999px;font-weight:700">
+<div class="row"><b>Payoff simulator</b><select id="simVaultSel" onchange="simVaultChange()" style="width:auto;padding:7px 12px;border-radius:999px;font-weight:700">
 <option value="edge">rwaUSD Edge</option><option value="moderate">rwaUSD Moderate</option><option value="eur">rwaEUR</option>
 <option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option><option value="basket">Basket</option></select></div>
-<label style="margin-top:10px">Borrow liquid <b id="simBorrowLabel">20%</b> · <span id="simBorrowAmt">$200 liquid</span></label>
-<input id="simBorrow" type="range" min="0" max="50" step="5" value="20" oninput="simCalc(true)" style="margin:4px 0 8px">
-<label>Days <b id="simDaysLabel">30 days</b></label>
-<input id="simDaysInput" type="range" min="1" max="365" step="1" value="30" oninput="simCalc()" style="margin:4px 0 10px">
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
-<div><span class="muted" style="font-size:11px">/ day</span><br><b id="simDaily">$0.27</b></div>
-<div><span class="muted" style="font-size:11px">/ week</span><br><b id="simWeekly">$1.87</b></div>
-<div><span class="muted" style="font-size:11px">/ month</span><br><b id="simMonthly">$8.00</b></div>
-<div><span class="muted" style="font-size:11px">/ year</span><br><b id="simYearly">$97</b></div></div>
+<p class="muted" style="font-size:12px;line-height:1.5;margin:8px 0">Move the sliders and watch the debt payoff month update live. Estimate only, APR is variable, not a promise.</p>
+<label style="margin-top:10px">Deposit <b id="simDepositLabel">$1,000</b></label>
+<input id="simDeposit" type="range" min="100" max="10000" step="100" value="1000" oninput="simDepositChange()" style="margin:4px 0 8px">
+<label>Borrow liquid <b id="simBorrowLabel">20%</b> · <span id="simBorrowAmt">$200 liquid</span></label>
+<input id="simBorrow" type="range" min="0" max="50" step="1" value="20" oninput="simCalc(true)" style="margin:4px 0 8px">
+<div class="row" style="margin:8px 0"><div><b>Self-repayment</b><div class="muted" id="simToggleText" style="font-size:12px">ON, yield pays interest then principal</div></div>
+<button class="toggle" id="simToggle" aria-label="Toggle self repayment simulator" onclick="flip()"></button></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px">
-<div><span class="muted" style="font-size:11px">Debt after</span><br><b id="simDebtAfter">$192</b></div>
-<div><span class="muted" style="font-size:11px">Payoff</span><br><b id="simPayoff">751 days</b></div>
-<div><span class="muted" style="font-size:11px">Collateral after</span><br><b id="simCollAfter">$1,000</b></div></div>
+<div><span class="muted" style="font-size:11px">Yield / month</span><br><b id="simMonthlyYield">$8.11</b></div>
+<div><span class="muted" style="font-size:11px">Borrow interest / month</span><br><b id="simMonthlyInterest">$0.14</b></div>
+<div><span class="muted" style="font-size:11px">Net repay / month</span><br><b id="simNetRepay" class="green">$7.97</b></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px">
+<div><span class="muted" style="font-size:11px">Debt after 12 months</span><br><b id="simDebtAfter">$104</b></div>
+<div><span class="muted" style="font-size:11px">Estimated payoff</span><br><b id="simPayoff">month 26</b></div>
+<div><span class="muted" style="font-size:11px">Vault APR / borrow rate</span><br><b id="simRates">9.73% / 0.82%</b></div></div>
+<div id="simBars" style="display:flex;align-items:flex-end;gap:3px;height:96px;margin:16px 0 6px;padding:0 2px"></div>
+<div class="row" style="font-size:12px"><span class="muted" id="simBarStart">Month 0 · $200</span><span class="muted" id="simBarEnd">Payoff · $0</span></div>
 <p class="muted" style="font-size:12px;line-height:1.5;margin:10px 0" id="simNote">Estimate, not a guarantee.</p>
-<button class="btn" style="width:100%" onclick="tick()">Simulate</button>
 </div></div>
 <div class="card"><h2>Watch it disappear</h2><p class="muted">No payments. No reminders. Your vault yield quietly eats the loan every month — come back and owe less than yesterday.</p><canvas id="chart" width="700" height="300" style="display:block;width:100%;max-width:700px;height:auto;margin:0 auto"></canvas>
 <p class="muted">Flip self-repayment OFF and the line stops falling. That is the whole product, in 1 line.</p>
@@ -298,7 +301,7 @@ async function mintWr(){
   }catch(e){$('mintLog').textContent='Mint failed: '+(e.message||e)+'. Need mTBILL balance, faucet first.'}
 }
 function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();showPage('deposit');$('amt').focus();}
-function selectVault(){const v=$('vaultSel').value;if($('rebalRow'))$('rebalRow').style.display=v==='altcoin'?'flex':'none';const caps={edge:50,moderate:50,eur:50,basket:50,stable:50,altcoin:30};$('lev').max=caps[v];if(+$('lev').value>caps[v])$('lev').value=caps[v];preview();
+function selectVault(){const v=$('vaultSel').value;if($('rebalRow'))$('rebalRow').style.display=v==='altcoin'?'flex':'none';const caps={edge:50,moderate:50,eur:50,basket:50,stable:50,altcoin:30};$('lev').max=caps[v];if(v==='altcoin'&&+$('lev').value>30)$('lev').value=20;if(+$('lev').value>caps[v])$('lev').value=caps[v];if($('simBorrow'))$('simBorrow').max=caps[v];preview();
 $('log').textContent='Vault selected: '+$('vaultSel').selectedOptions[0].textContent+'. Deposit mTBILL on testnet, vault allocator does the work.';}
 
 const VAULT_ADDR={"edge": "CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR", "moderate": "CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y", "eur": "CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A", "basket": "CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R", "stable": "CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB", "altcoin": "CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD"};
@@ -314,17 +317,27 @@ const tb=document.getElementById('bdBody');if(!tb)return;
 tb.innerHTML=b.rows.map(r=>'<tr><td><b>'+r[0]+'</b><br><span class="muted">'+r[1]+'</span></td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')
 +'<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>'+b.total+'</b></td><td>Before points</td></tr>';}
 function simVaultChange(){$('vaultSel').value=$('simVaultSel').value;selectVault()}
-function simCalc(sync){let bp=+$('simBorrow').value;if(sync&&$('lev')){$('lev').value=Math.min(bp,+$('lev').max);preview()}let days=+$('simDaysInput').value;let apr=vaultApr();let borrow=coll*bp/100;let daily=coll*apr/100/365;let yPeriod=daily*days;let debtAfter=on?Math.max(0,borrow-yPeriod):borrow;let collAfter=coll+(on?Math.max(0,yPeriod-borrow):yPeriod);
-$('simBorrowLabel').textContent=bp+'%';$('simBorrowAmt').textContent=fmt(borrow)+' liquid';$('simDaysLabel').textContent=days+' days';
-$('simDaily').textContent=fmt2(daily);$('simWeekly').textContent=fmt2(daily*7);$('simMonthly').textContent=fmt2(daily*30);$('simYearly').textContent=fmt(daily*365);
-$('simDebtAfter').textContent=fmt(debtAfter);$('simPayoff').textContent=borrow<=0?'no borrow':(daily>0?Math.ceil(borrow/daily)+' days':'-');
-let simH=borrow<=0?99:coll*0.75/borrow;
+const BORROW_RATE=0.82;
+function payoffMonths(deposit,bp,apr){let debt0=deposit*bp/100;if(debt0<=0)return 0;let y=deposit*apr/100/12;let r=BORROW_RATE/100/12;if(y<=debt0*r)return Infinity;let d=debt0;for(let m=1;m<=1200;m++){d=d*(1+r)-y;if(d<=0)return m}return Infinity}
+function simDepositChange(){$('amt').value=$('simDeposit').value;coll=+$('simDeposit').value;preview()}
+function simCalc(sync){let bp=+$('simBorrow').value;let deposit=+$('simDeposit').value||0;if(sync&&$('lev')){$('lev').value=Math.min(bp,+$('lev').max);$('levLabel').textContent=$('lev').value+'%'}let apr=vaultApr();let borrow=deposit*bp/100;let monthlyYield=deposit*apr/100/12;let monthlyInterest=borrow*BORROW_RATE/100/12;let net=monthlyYield-monthlyInterest;let months=payoffMonths(deposit,bp,apr);
+let debtAfter=borrow;let r=BORROW_RATE/100/12;for(let m=0;m<12;m++){debtAfter=on?Math.max(0,debtAfter*(1+r)-monthlyYield):debtAfter*(1+r)}
+$('simDepositLabel').textContent=fmt(deposit);$('simBorrowLabel').textContent=bp+'%';$('simBorrowAmt').textContent=fmt(borrow)+' liquid';
+$('simMonthlyYield').textContent=fmt2(monthlyYield);$('simMonthlyInterest').textContent=fmt2(monthlyInterest);$('simNetRepay').textContent=on?fmt2(net):fmt2(-monthlyInterest);$('simNetRepay').className=on&&net>0?'green':'red';
+$('simDebtAfter').textContent=fmt(debtAfter);$('simRates').textContent=apr.toFixed(2)+'% / '+BORROW_RATE.toFixed(2)+'%';
+$('simPayoff').textContent=borrow<=0?'no borrow':(!on?'not while OFF':(months===Infinity?'does not pay off':'month '+months));
+let simH=borrow<=0?99:deposit*0.75/borrow;
 $('hf').textContent=borrow<=0?'∞':simH.toFixed(2);$('hfPill').textContent=borrow<=0?'No Debt':'HF '+simH.toFixed(2)+(simH>=1.25?' Healthy':simH>=1?' Warning':' Liquidatable');
-$('gauge').style.width=Math.min(100,simH/2*100)+'%';$('simCollAfter').textContent=fmt(collAfter);
+$('gauge').style.width=Math.min(100,simH/2*100)+'%';
 if($('vaultSel')&&$('simVaultSel'))$('simVaultSel').value=$('vaultSel').value;
-$('simNote').textContent=apr.toFixed(2)+'% APR · yield '+fmt2(yPeriod)+' in '+days+' days · '+(on?'debt '+fmt(borrow)+' → '+fmt(debtAfter):'debt stays '+fmt(borrow))+'. Estimate, not a guarantee.'}
+if($('simToggle')){$('simToggle').classList.toggle('off',!on);$('simToggleText').textContent=on?'ON, yield pays interest then principal':'OFF, debt stays and interest accrues'}
+let horizon=borrow<=0?12:(!on||months===Infinity?12:Math.min(months,120));let bars='';let samples=24;
+for(let i=0;i<samples;i++){let m=Math.round(horizon*i/(samples-1));let d=borrow;for(let k=0;k<m;k++){d=on?Math.max(0,d*(1+r)-monthlyYield):d*(1+r)}let h=borrow>0?Math.max(2,Math.min(96,d/borrow*96)):2;let color=on?'linear-gradient(180deg,#2ee6a8,#5b7a5e)':'linear-gradient(180deg,#ff7b93,#b84a5e)';bars+='<div title="Month '+m+': '+fmt(d)+'" style="flex:1;height:'+h+'px;border-radius:999px 999px 4px 4px;background:'+color+';opacity:'+(0.35+0.65*(i/(samples-1)))+'"></div>'}
+$('simBars').innerHTML=bars;$('simBarStart').textContent='Month 0 · '+fmt(borrow);$('simBarEnd').textContent=borrow<=0?'No debt':(!on?'Month 12 · '+fmt(debtAfter)+' with interest':(months===Infinity?'Debt does not pay off at these assumptions':'Month '+months+' · $0'));
+let altNote=$('vaultSel').value==='altcoin'?' Altcoin Maxi APR target 8.50%, range 7-11% variable, borrow cap 30%.':'';
+$('simNote').textContent=apr.toFixed(2)+'% vault APR, '+BORROW_RATE.toFixed(2)+'% Blend USDC borrow rate. '+(borrow<=0?'No borrow selected.':on?(months===Infinity?'Net repay is not positive, debt does not pay off at these assumptions.':'Yield '+fmt2(monthlyYield)+'/month minus interest '+fmt2(monthlyInterest)+'/month repays about '+fmt2(net)+'/month at first, estimated payoff month '+months+'.'):'Self-repayment OFF: yield accumulates, debt stays and interest accrues to '+fmt(debtAfter)+' after 12 months.')+altNote+' Estimate only, APR variable, not a promise.'}
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
-let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let y=a*base/100;$('payoffPreview').textContent=borrow>0&&y>0?('about '+(borrow/y).toFixed(1)+' years from yield'):'no borrow';if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;simCalc()}}
+let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let months=payoffMonths(a,l,base);$('payoffPreview').textContent=borrow<=0?'no borrow':(!on?'not while self-repay OFF':(months===Infinity?'does not pay off':'month '+months));if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;if($('simDeposit'))$('simDeposit').value=Math.min(10000,Math.max(100,a));simCalc()}}
 let walletAddress=null;
 async function connect(){
   if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
@@ -381,7 +394,7 @@ function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value)/100;pts=c
 let rebal=false;function flipRebal(){rebal=!rebal;$('rebalToggle').classList.toggle('off',!rebal);$('rebalText').textContent=rebal?'ON: altcoin gains auto-sell into USDY, profit locked, HF rises.':'Optional: OFF, gains ride. HF protection always auto-ON below threshold.'}
 function yieldModeChange(){let m=$('yieldMode').value;let notes={repay:'Yield pays interest first, then principal. HF rises.',compound:'Yield compounds into collateral, debt fee runs.',xv:'Yield converts to xvRWA 2x/3x double dip, collateral stays safe.',wr:'Yield paid as reUSD liquid stablecoin each epoch.'};$('yieldModeNote').textContent=notes[m];if(m!=='repay'&&on)flip();if(m==='repay'&&!on)flip()}
 function flip(){on=!on;setTimeout(()=>{if($('simBorrow'))simCalc()},0);$('toggle').classList.toggle('off',!on);$('toggleText').textContent=on?'Yield pays principal automatically':'Yield accumulates, borrow fee runs';draw()}
-function tick(){let days=$('simDaysInput')?+$('simDaysInput').value:30;let bp=$('simBorrow')?+$('simBorrow').value:20;debt=coll*bp/100;simDays+=days;let apr=vaultApr();let y=coll*apr/100*days/365;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+': '+fmt2(paid)+' repaid debt'+(y>paid?', excess '+fmt2(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts=coll;render()}
+function tick(){let days=30;let bp=$('simBorrow')?+$('simBorrow').value:20;debt=coll*bp/100;simDays+=days;let apr=vaultApr();let y=coll*apr/100*days/365;if(on&&debt>0){let paid=Math.min(debt,y);debt-=paid;coll+=y-paid;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+': '+fmt2(paid)+' repaid debt'+(y>paid?', excess '+fmt2(y-paid)+' added to collateral':'')+'. Debt now '+fmt(debt)+', collateral '+fmt(coll)+'.'}else{coll+=y;$('log').textContent='Day '+simDays+': simulated '+days+' days, borrow '+bp+'%, yield at '+apr.toFixed(2)+'% APR '+fmt2(y)+' added to collateral. Collateral now '+fmt(coll)+(debt>0?', debt stays '+fmt(debt):', no debt')+'.'}pts=coll;render()}
 function repayManual(){let amt=+$('adjAmt').value||0;if(amt<=0||debt<=0){$('log').textContent='Nothing to repay: debt is '+fmt(debt)+'.';return}let paid=Math.min(debt,amt);debt-=paid;$('log').textContent='Repaid '+fmt(paid)+' manually. Debt now '+fmt(debt)+', health factor '+(debt<=0?'no debt':hf().toFixed(2))+'.';render()}
 function reborrow(){let amt=+$('adjAmt').value||0;let cap=+$('lev').max||50;let maxDebt=coll*cap/100;if(amt<=0){$('log').textContent='Enter a re-borrow amount first.';return}if(debt>=maxDebt){$('log').textContent='Already at liquid borrow cap '+cap+'%, max debt '+fmt(maxDebt)+'. Repay or add collateral first.';return}let add=Math.min(amt,maxDebt-debt);debt+=add;$('log').textContent='Re-borrowed '+fmt(add)+' against freed margin, liquid to wallet. Debt now '+fmt(debt)+' of max '+fmt(maxDebt)+', health factor '+hf().toFixed(2)+'. Self-repayment will eat it again.';render()}
 function unwind(){$('log').textContent='Unwound. Debt repaid from position, equity '+fmt(coll)+' returned, shares burned.';debt=0;render()}

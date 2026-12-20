@@ -89,3 +89,10 @@ DOCS SYNC (20 Dec 2026, temuan Claude)
 - Blend pool reUSD current CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deploy 20 Dec 2026, reserves reUSD/BlendUSDC dan emissions 50/50 set, status 6 on-ice supply/borrow ditolak #1206 backstop belum funded.
 - Stress test total 10 wallet: 240/240 langkah lolos, 0 gagal, 5 paralel,
   HF margin semua 1.80, tidak ada race/sequence error.
+
+PAYOFF SIMULATOR (20 Dec 2026)
+- Frontend Deposit page payoff simulator: slider deposit dan borrow percent,
+  cap Altcoin Maxi 30% default 20% lain 50%, APR vault, borrow rate Blend
+  USDC 0.82%, yield/bunga/net repay bulanan, estimasi lunas bulan ke berapa,
+  bar debt turun, toggle self-repay on/off. Contoh Edge deposit 1000 borrow
+  50% lunas bulan 64. Frontend doang, kontrak tidak disentuh.
