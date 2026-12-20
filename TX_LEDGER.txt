@@ -1,0 +1,59 @@
+RepayFi — Ledger Bukti Tx dan Hasil Build (Stellar Testnet)
+Dicatat 20 Dec 2026 atas order David, buat laporan DoraHacks Stellar Hacks Full Orbit.
+Deadline submit: 29 Dec 2026 20:00 UTC.
+Tagline: Deposit T-bills. Debt pays itself.
+EN: Evidence ledger of deployed contracts, transaction hashes, and proven results on Stellar testnet. Mocked parts are disclosed at the end.
+
+1. Kontrak terdeploy testnet
+- Vault Edge 9,73%: CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR
+- Vault Moderate 7,79%: CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
+- Vault rwaEUR 6,26%: CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
+- Vault Basket 8,11%: CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
+- Vault Stable Delta 11,56%: CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB
+- Vault Altcoin Maxi 8,50%: CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD
+- wrRWA pure 1:1 rebasing wrapper: CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK
+- mTBILL mock collateral: CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4
+- Margin engine aktif: CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
+- xvRWA 2x: CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK
+- xvRWA 3x: CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR
+- Allocator: CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
+- Oracle wrRWA/USDC $1: CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG
+- Soroswap pool wrRWA/XLM: CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L
+- Soroswap pool wrRWA/USDC: CDCQEYJPMALDI7QKSU4FNWFJCRYUC32BJ3ZLNBMGVZ5OMTOU35SVHBDZ
+- Blend pool wrRWA pure: CBEQCUSZ3RV6URDHH6VGTNUI7ONEBHBB4PMYCDUNLJ6H3RJZADJF6MN5
+EN: 6 RWA vaults, pure wrRWA wrapper, margin engine, xvRWA 2x/3x, allocator, own oracle, 2 Soroswap pools, 1 Blend pool, all on Stellar testnet.
+
+2. Tx hash tercatat, terverifikasi Horizon testnet 20 Dec 2026
+- Deploy Altcoin Maxi vault: 9f67866ea3c294e52e18d3fa4a7c5e0c25c47c7d44f40b13a19b10f8ff443524 [verified 200]
+- BlendUSDC trustline admin: ad9ac81dcb9270931c4872ced240c74040e02f9270c562283c83a0ecba23c327 [verified 200]
+- Blend supply collateral 100 XLM + borrow 1 BlendUSDC, 1 tx: b662c67f6257ef410cd51071fdb9616f7bb592c26a6effc7d516f8e2b1148c24 [verified 200]
+- Auto-earn tick gagal sebagian 15:06 WIB, accrue 0,01 mTBILL masuk: 9ecb33d88773a57e85c779bfa172910d458ae342a93061d1d5469c3509480565 [verified 200]
+- Auto-earn tick gagal sebagian 16:06 WIB, accrue 0,01 mTBILL masuk: d3e35352a78e86cf29531419c239dd323f27d73da73ef44c2a5b2847a636ee36 [verified 200]
+- Keeper funding, admin supply 500 XLM collateral + borrow 20 BlendUSDC: 980679b89be2200ea31a5592559bd24c62d2d9d4c90e7169aa5fdb2293b30cc5 [verified 200]
+- Tick sukses accrue_yield: 6dc65665858608003a4d164f06b34750d7af70cf60dfd92b090a7587e580be7e [verified 200]
+- Tick sukses repay_from_yield, debt 119590000 ke 119490000: f8a782d51359334b82f42ce8d6f6515e5fdecd3a0eb14d9c8d44b5e9f9457730 [verified 200]
+- Catatan jujur: banyak tx deploy/field-test lain tidak hash-nya dicatat di docs saat kejadian, yang tercatat di sini hanya yang hash-nya ada di repo/memory/packet. Alamat kontrak di atas bisa dicek langsung di explorer testnet.
+EN: 8 transaction hashes recorded and verified against Horizon testnet. Other field-test transactions were not hash-logged at the time; contract addresses above are checkable on the testnet explorer.
+
+3. Prove dan hasil per fitur
+- Tests: 25/25 lolos, termasuk 6 test wrRWA pure.
+- Vault: deposit/withdraw NAV terbukti, 6 vault dengan target APR dan cap borrow liquid per vault, Altcoin Maxi cap 30% default 20%, vault lain cap 50%.
+- Margin Blend: open/repay/reborrow/withdraw, partial liquidation, HF guard 1,25, cross-contract submit ke Blend TestnetV2 terbukti.
+- xvRWA: audit 8 ronde, stress test sekitar 85 langkah on-chain, deposit/redeem NAV, funding drag, rebalance, bank-run cap, epoch grace. Funding awal 200, deposit 100 3x NAV naik 10% harga 1,30 redeem 130 terbukti.
+- wrRWA pure: mint 901, distribute yield 34,3, balance tumbuh 935,2999888 index 1,0380688, redeem 35,3 dibayar 35,2647 minus fee 0,1%. Peg $1, rebasing, tanpa lockup, pause mint tidak blokir redeem.
+- Pools: Soroswap wrRWA/XLM seed 100 + 824 swap 8,24 ke 0,987158 wrRWA terbukti. Soroswap wrRWA/USDC seed 0,8/0,8 swap 0,01 USDC ke 0,0098472 wrRWA terbukti.
+- Oracle: oracle sendiri harga wrRWA dan BlendUSDC $1 terverifikasi, oracle bersama tidak disentuh.
+- Blend pool wrRWA: deploy + reserves + emissions terbukti, status on-ice karena backstop sekitar 50.000 LP belum funded, borrow belum live.
+- Aquarius: init pool ditolak registry gate, dicatat sebagai roadmap.
+- Auto-earn keeper: tick hourly, accrue 0,01 mTBILL lalu repay debt, tick sukses debt turun 119590000 ke 119490000, keeper preflight saldo BlendUSDC admin.
+EN: 25/25 tests, 8 audit rounds on xvRWA, about 85 on-chain stress steps, wrRWA mint/yield/redeem proven with numbers above, Soroswap swaps proven, Blend pool deployed but on-ice pending backstop funding.
+
+4. Disclosure jujur
+- Backing testnet mock mTBILL, bukan USDY live. Mainnet kandidat USDY, belum diklaim live.
+- Keeper/admin-backed, belum trustless. Self-repay liquidity di testnet didanai admin borrow BlendUSDC pakai collateral XLM sendiri.
+- Sleeve yield mock/advisory, APR target bukan jaminan, tidak ada label risk free.
+- Belum audit eksternal, audit internal 8 ronde xvRWA plus field stress.
+- Freighter path belum end-to-end verified di browser.
+- Repo masih private, belum submit DoraHacks, belum hosting permanen, belum demo video.
+- Points leaderboard saja, bukan janji token, points di luar APR.
+EN: Testnet mock backing, keeper-funded self-repay, advisory sleeves, no external audit yet, Freighter path not end-to-end verified, repo private and not yet submitted.
