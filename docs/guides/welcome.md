@@ -2,7 +2,7 @@
 
 > Deposit T-bills. Debt pays itself.
 
-## Introduction
+## What is RepayFi?
 
 RepayFi is the self-repaying layer for Stellar RWA. Stellar holds about $4.25B in tokenized T-bills and money funds, almost all idle. Deposit RWA, borrow liquid stablecoin, and let vault yield erode the debt until it reaches zero. Wrap RWA into rebasing reUSD, or leverage yield with xvRWA, no liquidation price.
 
