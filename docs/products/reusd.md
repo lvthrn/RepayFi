@@ -1,0 +1,20 @@
+# reUSD
+
+> Rebasing dollar backed 1:1 by RWA.
+
+## How it works
+
+- Deposit RWA 1:1, mint reUSD pegged $1
+- Yield as rebasing balance growth; price stays $1
+- Redeem instantly to RWA minus 0.1% fee, no lockup, no minimum
+
+## Design
+
+- Pure wrapper: no CDP, no synthetic or LP contamination inside
+- Composability outside: Soroswap pools live testnet, Blend pool on-ice, Aquarius and Spectra roadmap
+- APY about 3.9-4.1% variable, pure RWA sources
+
+## Risks
+
+- distribute_yield sandwich disclosed; snapshot/vesting mitigation roadmap
+- Testnet backing mock mTBILL, keeper-driven yield

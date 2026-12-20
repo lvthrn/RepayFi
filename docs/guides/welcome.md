@@ -1,0 +1,18 @@
+# Welcome to RepayFi
+
+> Deposit T-bills. Debt pays itself.
+
+## What you can do
+
+- Deposit RWA into 6 vaults
+- Borrow liquid stablecoin, yield erodes the debt
+- Wrap RWA into rebasing reUSD
+- Leverage yield with xvRWA, no liquidation price
+
+## The problem chain
+
+- Stellar holds about $4.25B tokenized RWA: eurSAFO ~$1.96B, BENJI ~$1.03B, USDY ~$542M
+- DeFi on Stellar is about $141-190M; the assets arrived, the DeFi layer did not
+- Of about 467M USDY only about 5.9M is in contracts; cash means selling
+- Restricted assets, rising-price yield, cannot sit in stable pools
+- Leveraged yield on volatile collateral liquidates; T-bill yield does not gap

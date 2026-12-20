@@ -1,0 +1,17 @@
+# Roadmap
+
+> Not live, disclosed, in order.
+
+## Steps
+
+- 1. reUSD composability: Blend borrowing, Aquarius listing, LP pools, Spectra PT/YT
+- 2. RWA 4pool reUSD/USDY/BENJI/eurSAFO, honest ~3.6% base plus fees
+- 3. Trustless keeper
+- 4. Liquidation hardening
+- 5. Mainnet multi-issuer backing, last, subject to issuer approval
+
+## Not on the roadmap
+
+- Tokenized-stock yield vaults
+- Bring-your-own-vault
+- APY that needs emissions or hidden leverage
