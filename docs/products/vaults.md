@@ -22,3 +22,10 @@
 
 - Edge deposit $1000 borrow 50%: yield $8.11/mo, interest $0.34/mo, net $7.77/mo, payoff month 64
 - Estimate only; APR variable
+
+## Structure
+- 6 Soroban vaults, sleeve allocation, borrow cap, vRWA receipt, HF guard 1.25/1.0
+- Strategy locks at deposit
+
+## Where yield comes from
+- Named sleeves per vault, variable APR, points excluded, testnet disclosed

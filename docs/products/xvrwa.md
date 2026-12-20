@@ -13,3 +13,9 @@
 
 - 2x and 3x, optional, attached to Edge only, never the main lane
 - Unliquidable is not risk-free; mock NAV oracle disclosed
+
+## Structure
+- 2x/3x NAV token on Edge yield, funding rate, redeem at NAV
+
+## Where yield comes from
+- Edge sleeve yield multiplied, minus funding drag

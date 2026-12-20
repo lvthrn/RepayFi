@@ -18,3 +18,9 @@
 
 - distribute_yield sandwich disclosed; snapshot/vesting mitigation roadmap
 - Testnet backing mock mTBILL, keeper-driven yield
+
+## Structure
+- Shares x index accounting, pure 1:1, redeem minus 0.1%
+
+## Where yield comes from
+- Backing RWA fund yield about 3.9-4.1% variable; mock testnet
