@@ -110,3 +110,4 @@ PAYOFF SIMULATOR (20 Dec 2026)
 - Docs scrubbed of explicit external protocol names, generic terms only.
 - Mobile responsive fix: full-width cards under 768px, contract addresses break instead of overflowing, no horizontal scroll.
 - Mobile vault tables become stacked cards under 768px, theme toggle is sun/moon icon only.
+- Dark mode logo whitened: REPAY white, FI bright green, logo icon inverted for contrast.
