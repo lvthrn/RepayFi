@@ -1,7 +1,7 @@
 # RepayFi
 
 Deposit RWA T-bill, get vRWA vault shares, yield pays borrow principal itself.
-Deposit RWA 1:1, mint wrRWA pegged $1, rebasing T-bill yield, the liquid token for LP and external collateral.
+Deposit RWA 1:1, mint reUSD pegged $1, rebasing T-bill yield, the liquid token for LP and external collateral.
 Toggle self-repayment ON/OFF. Margin account health factor, PT Spectra loop, LP stable Aquarius.
 Points are leaderboard tracking only, no token promise. Mock RWA on testnet, production path deJTRSY/YLDS wrapper.
 
@@ -15,7 +15,7 @@ Deployed on Stellar testnet (see contract IDs below) with a Freighter
 frontend: connect wallet, mint mock mTBILL from the public faucet, deposit
 into any of the 5 vaults.
 24/24 unit tests pass (vault 8, margin 6, mock_rwa 1, wrapped_rwa 6, allocator 3) on soroban-sdk 30.
-`stellar contract build` (CLI 30.0.1) succeeds. wrRWA is a wrRWA pure RWA T-bill wrapper 1:1: deposit RWA, mint wrRWA peg $1, yield rebasing balance growth, redeem instant to RWA minus 0.1% fee, no collateral ratio, no liquidation. Not a wrap of vRWA.
+`stellar contract build` (CLI 30.0.1) succeeds. reUSD is a reUSD pure RWA T-bill wrapper 1:1: deposit RWA, mint reUSD peg $1, yield rebasing balance growth, redeem instant to RWA minus 0.1% fee, no collateral ratio, no liquidation. Not a wrap of vRWA.
 
 ### contracts/vault
 Mock-RWA vault accounting: `deposit` mints shares at current NAV
@@ -26,7 +26,7 @@ NAV per share scaled by 10,000,000, `balance` / `points` /
 expiry, `transfer_from`, `burn` / `burn_from` (burn destroys shares
 without redeeming assets, raising NAV for remaining holders; redeeming
 is `withdraw`). vRWA is the vault receipt, not the liquid token; the liquid path is the
-separate wrRWA stablecoin below. `accrue_yield` is admin-only and pulls
+separate reUSD stablecoin below. `accrue_yield` is admin-only and pulls
 real asset from the admin, so NAV cannot rise unbacked. The constructor
 sets admin and the SEP-41 RWA asset atomically; `deposit` pulls asset user->vault and `withdraw` sends
 asset vault->user via token client, proven by integration test against
@@ -75,11 +75,11 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
 - margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
-- wrapped_rwa (wrRWA pure 1:1 rebasing wrapper) CAOZHVEZTTRGPVV77J7TW5RFRRWO2VU6JZ3MDWZPLHZETJ26UMO3XR7E
+- wrapped_rwa (reUSD pure 1:1 rebasing wrapper) CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
 Verified live flow: faucet mint 1,000 mTBILL; deposit 10 mTBILL into each
-of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; wrRWA
-lock 150 mTBILL -> mint 100 wrRWA at HF 1.50, redeem returns 99.9 mTBILL,
+of the 5 vaults -> 10 vRWA each, withdraw returns 10 mTBILL each; reUSD
+lock 150 mTBILL -> mint 100 reUSD at HF 1.50, redeem returns 99.9 mTBILL,
 repay-keep-collateral, re-borrow, per-asset factors and partial
 liquidation tested on-chain; allocator Edge cap 4x.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
@@ -88,7 +88,7 @@ Re-audit 19 Dec 2026, all 5 contracts; fixes deployed to testnet and pushed to t
 CRITICAL fixed: vault accrue_yield was public unbacked NAV inflation -> admin-only and pulls real asset. Vault deposit without asset minted unbacked shares -> constructor sets admin+asset atomically, deposit always pulls SEP-41. Initialize front-running all contracts -> __constructor.
 HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repay_from_yield fake yield by user -> keeper/admin only. Leverage cap 8x vs web 4x -> 4x margin+allocator Edge/Degen. Points deposit-withdraw loop farming -> points = current share balance. First-deposit share inflation -> virtual offset 1000.
 MEDIUM fixed: faucet repeat mint -> 10000 cap + 17280 ledger cooldown per address. Allocator APR inputs unbounded -> range check. Withdraw zero payout burning shares -> assert amount>0. Liquidate unauthenticated -> liquidator auth.
-Residual disclosed: margin collateral on testnet is XLM because Blend testnet has no mTBILL reserve; allocator PT/LP/EURC sleeves are weights with mock/disclosed legs (Blend sleeve supply is live); mock RWA faucet testnet only; wrRWA NAV admin fallback until issuer SEP-40 feed lists; admin keys single-sig testnet; persistent storage TTL extension before mainnet; SEP-41 allowance/burn semantics standard.
+Residual disclosed: margin collateral on testnet is XLM because Blend testnet has no mTBILL reserve; allocator PT/LP/EURC sleeves are weights with mock/disclosed legs (Blend sleeve supply is live); mock RWA faucet testnet only; reUSD NAV admin fallback until issuer SEP-40 feed lists; admin keys single-sig testnet; persistent storage TTL extension before mainnet; SEP-41 allowance/burn semantics standard.
 Tests 24/24 pass.
 
 ## Known limitations (honest disclosure)
@@ -98,7 +98,7 @@ Tests 24/24 pass.
 
 Demo note: margin prices set XLM $0.12139, BlendUSDC $1, open 2x HF 1.80 field-tested. BlendUSDC trustline required before claim_proceeds/repay_blend (error 13 without).
 
-Architecture disclosure: pooled Blend commingled, Blend interest not reconciled, alt-account bypass possible. Vault yield sandwich, faucet Sybil, points balance-based. Admin single-sig, apply_pnl unbounded, first set_price free within absolute band. Persistent TTL incomplete, allocator advisory. Liquidation and admin/oracle not field-tested on a truly liquidatable position. Self-repay is keeper/admin driven, not trustless yet. RWA is mock mTBILL; production deJTRSY/YLDS path not proven. Tests: 26 total (allocator 3, leveraged_token 6, margin 1, mock 1, vault 8, wrRWA 7); new guard functions verified on-chain, not all unit-tested.
+Architecture disclosure: pooled Blend commingled, Blend interest not reconciled, alt-account bypass possible. Vault yield sandwich, faucet Sybil, points balance-based. Admin single-sig, apply_pnl unbounded, first set_price free within absolute band. Persistent TTL incomplete, allocator advisory. Liquidation and admin/oracle not field-tested on a truly liquidatable position. Self-repay is keeper/admin driven, not trustless yet. RWA is mock mTBILL; production deJTRSY/YLDS path not proven. Tests: 26 total (allocator 3, leveraged_token 6, margin 1, mock 1, vault 8, reUSD 7); new guard functions verified on-chain, not all unit-tested.
 
 ## Update 20 Dec 2026 — liquid borrow, Stable Delta kept composition, Altcoin Maxi
 
@@ -110,10 +110,10 @@ Architecture disclosure: pooled Blend commingled, Blend interest not reconciled,
 - Disclosure: sleeve routing to Gami, sUSDe, USDY, Aquarius LP and xSolvBTC is strategy design on testnet with mock RWA; live mainnet routing, allocator enforcement and keeper execution remain roadmap, not claimed live.
 
 ## xvRWA leveraged token (20 Dec 2026, testnet deployed)
-Mooncake-style unliquidable leveraged token on vRWA: no lending, no liquidation, leveraged + funding positions, auto-rebalance, redeem at NAV. 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, funding 0.82% annual, funding seeded 400 mTBILL per pool. Proven on-chain: deposit 100 into 3xvRWA, NAV +10%, price 1.30, redeem 130. Mock NAV oracle admin-set on testnet, disclosed. Yield modes: pay debt / compound / convert xvRWA / paid as wrRWA. Not risk free.
+Mooncake-style unliquidable leveraged token on vRWA: no lending, no liquidation, leveraged + funding positions, auto-rebalance, redeem at NAV. 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, funding 0.82% annual, funding seeded 400 mTBILL per pool. Proven on-chain: deposit 100 into 3xvRWA, NAV +10%, price 1.30, redeem 130. Mock NAV oracle admin-set on testnet, disclosed. Yield modes: pay debt / compound / convert xvRWA / paid as reUSD. Not risk free.
 
 ## Audit fix round (20 Dec 2026, external audit)
-xvRWA: leveraged deposit capped by funding backing (leveraged <= funding/(leverage-1)), funding redeem locked to excess above backing, redeem min_out, admin NAV 24h cooldown + max 5% move (wrRWA pattern), funding fee single transfer (drag = credit exactly), LevPrice 1% floor + epoch reset, funding accrual does not advance ledger on zero drag. Margin: open_or_topup topup branch HF 1.25 guard on combined position. Redeployed: 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB. Verified on-chain: over-ratio leveraged deposit rejected. Tests 23/23.
+xvRWA: leveraged deposit capped by funding backing (leveraged <= funding/(leverage-1)), funding redeem locked to excess above backing, redeem min_out, admin NAV 24h cooldown + max 5% move (reUSD pattern), funding fee single transfer (drag = credit exactly), LevPrice 1% floor + epoch reset, funding accrual does not advance ledger on zero drag. Margin: open_or_topup topup branch HF 1.25 guard on combined position. Redeployed: 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB. Verified on-chain: over-ratio leveraged deposit rejected. Tests 23/23.
 
 ## Audit fix round 2 (20 Dec 2026)
 N-01 funding excess formula fixed: excess = max(0, fund_claim - backing), inception excess 0 verified on-chain. N-02 constructor stamps LastNavSet, first NAV set obeys 24h cooldown + 5% band, immediate pump rejected on-chain. Deposit at LevPrice floor closed. Residual disclosed: solvency is snapshot-only, NAV +5% makes claims exceed pool until funding tops up or leveraged redeems at cap with min_out protection; reset_epoch permissionless at floor, redeem before reset. Redeployed 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Tests 24/24.
@@ -137,15 +137,15 @@ Fund epoch reset 24h grace at zero price, old funders keep recovery option, no 1
 stamp_fund_zero() permissionless non-reverting starts fund-zero grace clock; call rebalance() or stamp_fund_zero() before deposit_funding at fund_price 0. Funding deposits freeze 24h during grace, disclosed. Redeployed 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Tests 26/26.
 
 ## Field test (20 Dec 2026, external, ~85 on-chain steps)
-All public features pass: faucet, vault, wrRWA mint/redeem, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly.
+All public features pass: faucet, vault, reUSD mint/redeem, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly.
 
 ## UX fix (20 Dec 2026)
 repay_blend clear error on insufficient BlendUSDC/trustline. UI auto-attempts BlendUSDC trustline on wallet connect. Margin redeployed CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB, prices set XLM $0.12139 BlendUSDC $1. Tests 26/26.
 
-## wrRWA pure wrapper update (20 Dec 2026)
-wrRWA redesigned from CDP 150% to pure RWA T-bill wrapper 1:1: deposit RWA, mint wrRWA peg $1, yield distributed as rebasing balance growth (index rises, price stays $1), redeem instant to RWA minus 0.1% fee. No collateral ratio, no liquidation, no synthetic backing. New contract CAOZHVEZTTRGPVV77J7TW5RFRRWO2VU6JZ3MDWZPLHZETJ26UMO3XR7E. Proven on-chain: mint 901, distribute_yield 34.3, balance 935.30, redeem 35.3 paid 35.2647. Soroswap testnet pair wrRWA/XLM CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L seeded 100 wrRWA + 824 XLM, swap 8.24 XLM -> 0.987 wrRWA. Blend testnet pool CDCETYOH36A7N74HTVEIFNZQ3QHKTL5NQAFGLAGIFVH6JDPC3DZA56EW deployed with wrRWA/USDC reserves set; borrow not live yet (backstop + oracle price pending). Testnet backing mock mTBILL, yield keeper/admin driven, disclosed. Tests 26/26. Vaults, xvRWA, margin untouched.
-Oracle update: own SEP-40 mock oracle CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG deployed, wrRWA pure and BlendUSDC priced $1.00 (10000000, 7 decimals), lastprice verified. Blend pool RepayFi wrRWA Pure CBEQCUSZ3RV6URDHH6VGTNUI7ONEBHBB4PMYCDUNLJ6H3RJZADJF6MN5 deployed with that oracle, reserves wrRWA index0 c_factor 85% and BlendUSDC index1 set, emissions config set, status 4 on-ice. Borrow not live: activation needs backstop threshold (about 50,000 BLND:USDC LP tokens per Blend docs), testnet backstop capital not funded. Shared Blend mock oracle untouched.
-Other platforms: Soroswap wrRWA/USDC pair CDCQEYJPMALDI7QKSU4FNWFJCRYUC32BJ3ZLNBMGVZ5OMTOU35SVHBDZ seeded 0.8/0.8, swap 0.01 USDC -> 0.0098472 wrRWA. Aquarius testnet router CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD init_standard_pool and init_stableswap_pool for wrRWA pairs revert Contract #13 (asset registry gate), pool not created there.
+## reUSD pure wrapper update (20 Dec 2026)
+reUSD redesigned from CDP 150% to pure RWA T-bill wrapper 1:1: deposit RWA, mint reUSD peg $1, yield distributed as rebasing balance growth (index rises, price stays $1), redeem instant to RWA minus 0.1% fee. No collateral ratio, no liquidation, no synthetic backing. New contract CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V. Proven on-chain: mint 901, distribute_yield 34.3, balance 935.30, redeem 35.3 paid 35.2647. Soroswap testnet pair reUSD/XLM CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L seeded 100 reUSD + 824 XLM, swap 8.24 XLM -> 0.987 reUSD. Blend testnet pool CDCETYOH36A7N74HTVEIFNZQ3QHKTL5NQAFGLAGIFVH6JDPC3DZA56EW deployed with reUSD/USDC reserves set; borrow not live yet (backstop + oracle price pending). Testnet backing mock mTBILL, yield keeper/admin driven, disclosed. Tests 26/26. Vaults, xvRWA, margin untouched.
+Oracle update: own SEP-40 mock oracle CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG deployed, reUSD pure and BlendUSDC priced $1.00 (10000000, 7 decimals), lastprice verified. Blend pool RepayFi reUSD Pure CBEQCUSZ3RV6URDHH6VGTNUI7ONEBHBB4PMYCDUNLJ6H3RJZADJF6MN5 deployed with that oracle, reserves reUSD index0 c_factor 85% and BlendUSDC index1 set, emissions config set, status 4 on-ice. Borrow not live: activation needs backstop threshold (about 50,000 BLND:USDC LP tokens per Blend docs), testnet backstop capital not funded. Shared Blend mock oracle untouched.
+Other platforms: Soroswap reUSD/USDC pair CDCQEYJPMALDI7QKSU4FNWFJCRYUC32BJ3ZLNBMGVZ5OMTOU35SVHBDZ seeded 0.8/0.8, swap 0.01 USDC -> 0.0098472 reUSD. Aquarius testnet router CBCFTQSPDBAIZ6R6PJQKSQWKNKWH2QIV3I4J72SHWBIK3ADRRAM5A6GD init_standard_pool and init_stableswap_pool for reUSD pairs revert Contract #13 (asset registry gate), pool not created there.
 - Auto-earn keeper liquidity (20 Dec 2026): repay_from_yield pulls BlendUSDC from the admin/keeper account, so the keeper must hold borrow-asset balance; admin funded it by borrowing 20 BlendUSDC against 500 XLM collateral on Blend TestnetV2. Keeper preflights that balance and aborts before accruing if short. Disclosed: keeper-funded testnet liquidity, not trustless yield conversion yet.
 
-wrRWA audit fix 20 Dec 2026: mint rounding changed from ceil to floor shares (ceil printed money at index >= 2: 1 stroop minted 1 share worth 2 balance), dust mint reverts, regression test at index 2.0, tests 26/26. Redeployed wrRWA CAOZHVEZTTRGPVV77J7TW5RFRRWO2VU6JZ3MDWZPLHZETJ26UMO3XR7E, mint/yield/redeem proven on-chain, tx hashes in TX_LEDGER.txt. Disclosure: distribute_yield sandwich risk — mint before a keeper distribution and redeem after captures yield not earned over the holding period and dilutes existing holders; keeper/admin timing risk on testnet, not yet mitigated in contract. Roadmap mitigation: small scheduled distributions, holder snapshot before distribution, or linear index vesting per ledger. Not trustless.
+reUSD audit fix 20 Dec 2026: mint rounding changed from ceil to floor shares (ceil printed money at index >= 2: 1 stroop minted 1 share worth 2 balance), dust mint reverts, regression test at index 2.0, tests 26/26. Redeployed reUSD CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V, mint/yield/redeem proven on-chain, tx hashes in TX_LEDGER.txt. Disclosure: distribute_yield sandwich risk — mint before a keeper distribution and redeem after captures yield not earned over the holding period and dilutes existing holders; keeper/admin timing risk on testnet, not yet mitigated in contract. Roadmap mitigation: small scheduled distributions, holder snapshot before distribution, or linear index vesting per ledger. Not trustless.

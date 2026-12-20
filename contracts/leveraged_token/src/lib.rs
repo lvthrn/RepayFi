@@ -72,7 +72,7 @@ impl LeveragedToken {
     }
 
     /// Admin mock-oracle NAV update: 24h cooldown, max 5% move,
-    /// same pattern as wrRWA. First set after deploy is free.
+    /// same pattern as reUSD. First set after deploy is free.
     pub fn set_nav_price(env: Env, price_e7: i128) {
         Self::admin(env.clone()).require_auth();
         assert!(price_e7 > 0, "price must be positive");

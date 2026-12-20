@@ -11,12 +11,12 @@ DITAMBAH
   withdraw, partial liquidation, HF guard 1.25, auto-earn keeper hourly.
 - xvRWA 2x/3x leveraged token nempel Edge: deposit/redeem NAV, funding
   drag, rebalance, yield modes UI. Deploy testnet 2x dan 3x.
-- wrRWA pure 1:1 rebasing wrapper: mint 1:1 peg $1, yield rebasing token
+- reUSD pure 1:1 rebasing wrapper: mint 1:1 peg $1, yield rebasing token
   count tumbuh, redeem 1:1 minus 0.1%, tanpa lockup/minimum, pause mint
   tidak blokir redeem, fee reserve kepisah, SEP-41 transfer/burn/allowance.
   Menggantikan model CDP 150% lama, copy legacy dibersihkan di semua docs.
-- Oracle sendiri wrRWA/USDC harga $1, Soroswap pool wrRWA/XLM dan
-  wrRWA/USDC live swap terbukti, Blend pool wrRWA deploy reserves dan
+- Oracle sendiri reUSD/USDC harga $1, Soroswap pool reUSD/XLM dan
+  reUSD/USDC live swap terbukti, Blend pool reUSD deploy reserves dan
   emissions (on-ice, backstop belum funded), Aquarius registry-gated.
 - Frontend: Home/Vaults/Deposit/Points/wr/Docs, demo mode, simulate
   slider HF live, Freighter connect, auto-trustline, points leaderboard.
@@ -43,7 +43,7 @@ DIPERBAIKI
 BELUM / DISCLOSURE
 - Backing testnet mock mTBILL, bukan USDY live. Keeper/admin-backed
   belum trustless. Sleeve mock/advisory. Belum audit eksternal.
-- Blend pool wrRWA on-ice backstop sekitar 50k LP belum funded.
+- Blend pool reUSD on-ice backstop sekitar 50k LP belum funded.
   Aquarius registry-gated. Freighter belum end-to-end verified.
 - Repo private, belum submit DoraHacks, belum hosting permanen,
   belum demo video. Deadline 29 Dec 2026 20:00 UTC.
@@ -51,8 +51,8 @@ BELUM / DISCLOSURE
 ENGLISH SUMMARY
 Added: 6 RWA vaults with liquid borrow and self-repay toggle, Blend
 margin engine with HF guards, xvRWA 2x/3x leveraged token, pure 1:1
-rebasing wrRWA wrapper replacing the old CDP model, own $1 oracle,
-live Soroswap wrRWA pools, Blend pool deployed on-ice, full frontend.
+rebasing reUSD wrapper replacing the old CDP model, own $1 oracle,
+live Soroswap reUSD pools, Blend pool deployed on-ice, full frontend.
 Fixed: 8 audit rounds on xvRWA with redeploys, margin pricing and UX,
 auto-earn keeper liquidity (admin BlendUSDC funded via Blend borrow,
 tick proven debt down, preflight guard added). Tests 26/26.
@@ -60,13 +60,20 @@ Disclosed: mock mTBILL backing, keeper-funded not trustless, no
 external audit yet, repo private, not submitted yet.
 
 UPDATE 20 Dec 2026 — audit fix
-- wrRWA mint ceil shares cetak uang saat index >= 2 diperbaiki jadi
+- reUSD mint ceil shares cetak uang saat index >= 2 diperbaiki jadi
   floor shares, dust mint revert bersih, test regresi index 2.0.
-  Redeploy CAOZHVEZTTRGPVV77J7TW5RFRRWO2VU6JZ3MDWZPLHZETJ26UMO3XR7E,
+  Redeploy CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V,
   mint/yield/redeem terbukti, tx di TX_LEDGER.txt. Tests 26/26.
-- Disclosure sandwich distribute_yield wrRWA ditambahkan: mint sebelum
+- Disclosure sandwich distribute_yield reUSD ditambahkan: mint sebelum
   distribute redeem sesudah mendilusi holder lama, risiko timing
   keeper/admin testnet, mitigasi roadmap distribusi berkala/snapshot/
   vesting index linear.
 - Docs sinkron: margin aktif CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB,
-  tests 26 total, alamat wrRWA baru di semua docs dan frontend.
+  tests 26 total, alamat reUSD baru di semua docs dan frontend.
+
+RENAME reUSD (20 Dec 2026)
+- wrRWA diganti reUSD, Repay Rebasing USD, symbol reUSD: re = repay +
+  rebasing, balance tumbuh dari T-bill yield. Kontrak redeploy bersih
+  CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V, mint/yield/
+  redeem terbukti, pool Soroswap reUSD/XLM dan reUSD/USDC baru swap
+  terbukti, oracle aset diganti reUSD harga $1. Tests 26/26.

@@ -1,8 +1,8 @@
-// wrRWA: pure RWA T-bill wrapper stablecoin. Deposit RWA 1:1, mint wrRWA
+// reUSD: pure RWA T-bill wrapper stablecoin. Deposit RWA 1:1, mint reUSD
 // pegged $1. Yield from backing RWA distributed as rebasing balance growth:
 // internal shares fixed, index rises when keeper distributes real RWA yield,
 // holder balances grow while price stays $1. No CDP, no collateral ratio, no
-// liquidation, no synthetic backing. Redeem burns wrRWA, returns RWA 1:1
+// liquidation, no synthetic backing. Redeem burns reUSD, returns RWA 1:1
 // minus 0.1% fee to reserve. Testnet backing mock mTBILL; mainnet candidate
 // live Stellar T-bill RWA (USDY). Yield keeper/admin driven testnet, disclosed.
 #![no_std]
@@ -62,7 +62,7 @@ impl WrappedRwa {
         let shares = Self::to_shares(&env, amount);
         assert!(shares > 0, "amount too small");
         let bal_shares = Self::shares_of(&env, &user);
-        assert!(bal_shares >= shares, "insufficient wrRWA balance");
+        assert!(bal_shares >= shares, "insufficient reUSD balance");
         Self::set_shares(&env, &user, bal_shares - shares);
         env.storage().instance().set(&DataKey::TotalShares, &(Self::total_shares(&env) - shares));
         let fee = amount * REDEEM_FEE_BPS / 10_000;
@@ -98,8 +98,8 @@ impl WrappedRwa {
         amount
     }
     pub fn decimals(_env: Env) -> u32 { 7 }
-    pub fn name(env: Env) -> String { String::from_str(&env, "RWA-Backed Dollar") }
-    pub fn symbol(env: Env) -> String { String::from_str(&env, "wrRWA") }
+    pub fn name(env: Env) -> String { String::from_str(&env, "Repay Rebasing USD") }
+    pub fn symbol(env: Env) -> String { String::from_str(&env, "reUSD") }
     pub fn total_supply(env: Env) -> i128 { Self::to_balance(&env, Self::total_shares(&env)) }
     pub fn balance(env: Env, user: Address) -> i128 { Self::to_balance(&env, Self::shares_of(&env, &user)) }
     pub fn allowance(env: Env, from: Address, spender: Address) -> i128 {
@@ -125,7 +125,7 @@ impl WrappedRwa {
         if from == to || amount == 0 { return }
         let shares = Self::to_shares(env, amount);
         let fb = Self::shares_of(env, from);
-        assert!(fb >= shares && shares > 0, "insufficient wrRWA balance");
+        assert!(fb >= shares && shares > 0, "insufficient reUSD balance");
         Self::set_shares(env, from, fb - shares);
         Self::set_shares(env, to, Self::shares_of(env, to) + shares);
         env.events().publish((symbol_short!("transfer"), from.clone(), to.clone()), amount);
@@ -135,7 +135,7 @@ impl WrappedRwa {
         if amount == 0 { return }
         let shares = Self::to_shares(env, amount);
         let bal = Self::shares_of(env, from);
-        assert!(bal >= shares && shares > 0, "insufficient wrRWA balance");
+        assert!(bal >= shares && shares > 0, "insufficient reUSD balance");
         Self::set_shares(env, from, bal - shares);
         env.storage().instance().set(&DataKey::TotalShares, &(Self::total_shares(env) - shares));
         env.events().publish((symbol_short!("burn"), from.clone()), amount);
@@ -203,7 +203,7 @@ mod test {
         assert_eq!(w.redeem(&bob, &550), 550 - 550 * 10 / 10_000);
     }
     #[test]
-    #[should_panic(expected = "insufficient wrRWA balance")]
+    #[should_panic(expected = "insufficient reUSD balance")]
     fn redeem_over_balance_rejected() {
         let (env, alice, _bob, _admin, id) = setup();
         let w = WrappedRwaClient::new(&env, &id);
