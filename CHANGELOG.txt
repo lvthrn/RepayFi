@@ -121,3 +121,4 @@ PAYOFF SIMULATOR (20 Dec 2026)
 - Fixed simulator chart not rendering: removed out-of-scope variable reference in updateSimControls that threw before bars rendered; reUSD index 2.0 scenario now applied inside simCalc.
 - Simulator audit fix: exit preview payout, no-borrow NAV/collateral notes, HF NAV shock, small-deposit stale note, manual deposit sync range, borrow cap clamp, scenario APR sync, exit bars, position tick debt reset, chart interest line.
 - Grouped simulator scenarios into Main and Advanced.
+- Roadmap section (stocks vault, reUSD composability, trustless keeper) added to README, SUBMISSION, frontend 21 Dec 2026; not live, disclosed.
