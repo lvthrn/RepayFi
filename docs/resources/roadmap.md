@@ -15,3 +15,6 @@
 - Tokenized-stock yield vaults
 - Bring-your-own-vault
 - APY that needs emissions or hidden leverage
+
+## Composability roadmap
+- Blend borrowing, Aquarius listing, LP pools, Spectra PT/YT, 4pool

@@ -22,4 +22,3 @@
 - [Vault risks](docs/products/vaultrisk.md)
 - [Oracle and health factor](docs/resources/oracle.md)
 - [Keeper](docs/resources/keeper.md)
-- [reUSD composability](docs/products/composability.md)

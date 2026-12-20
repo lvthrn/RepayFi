@@ -28,3 +28,6 @@
 ## An alternative, not a replacement
 - Holding RWA directly, lending, and crypto borrowing each serve their use cases
 - reUSD offers an alternative format: rebasing $1 RWA yield that moves through pools and lending
+
+## Composability live and created
+- Soroswap pools live testnet; Blend on-ice; Aquarius registry gate
