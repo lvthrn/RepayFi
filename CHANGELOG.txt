@@ -1,0 +1,60 @@
+RepayFi — fitur ditambah / diperbaiki (buat laporan DoraHacks)
+Angka digit, bahasa Indonesia + ringkas Inggris per bagian.
+Tx dan alamat kontrak lengkap di TX_LEDGER.txt.
+
+DITAMBAH
+- 6 vault RWA: Edge 9.73%, Moderate 7.79%, rwaEUR 6.26%, Basket 8.11%,
+  Stable Delta 11.56%, Altcoin Maxi 8.50%. Deposit RWA/T-bill, borrow
+  liquid ke wallet (slider 0-50%, Altcoin Maxi cap 30% default 20%),
+  yield bayar interest lalu principal, toggle self-repay, payoff estimate.
+- Margin engine cross-contract Blend testnet: open/repay/reborrow/
+  withdraw, partial liquidation, HF guard 1.25, auto-earn keeper hourly.
+- xvRWA 2x/3x leveraged token nempel Edge: deposit/redeem NAV, funding
+  drag, rebalance, yield modes UI. Deploy testnet 2x dan 3x.
+- wrRWA pure 1:1 rebasing wrapper: mint 1:1 peg $1, yield rebasing token
+  count tumbuh, redeem 1:1 minus 0.1%, tanpa lockup/minimum, pause mint
+  tidak blokir redeem, fee reserve kepisah, SEP-41 transfer/burn/allowance.
+  Menggantikan model CDP 150% lama, copy legacy dibersihkan di semua docs.
+- Oracle sendiri wrRWA/USDC harga $1, Soroswap pool wrRWA/XLM dan
+  wrRWA/USDC live swap terbukti, Blend pool wrRWA deploy reserves dan
+  emissions (on-ice, backstop belum funded), Aquarius registry-gated.
+- Frontend: Home/Vaults/Deposit/Points/wr/Docs, demo mode, simulate
+  slider HF live, Freighter connect, auto-trustline, points leaderboard.
+- TX_LEDGER.txt: 16 alamat kontrak, 8 tx terverifikasi Horizon testnet,
+  prove per fitur, disclosure jujur buat judges.
+
+DIPERBAIKI
+- Audit xvRWA 8 ronde: bank-run cap, NAV cooldown 5%, funding single
+  transfer, epoch floor, margin topup HF guard, solvency cap, reset
+  grace 24h, residual funding claim, upside payable, overfund seed,
+  proportional funding burn, fund_price zero top-up, ceil burn,
+  stamp_fund_zero non-reverting grace clock. Redeploy tiap ronde.
+  Stress test sekitar 85 langkah on-chain lolos, tests 25/25.
+- Margin: harga XLM $0.12139 dan BlendUSDC $1 diset, repay error jelas,
+  auto-trustline pas connect, close_position disclosure.
+- Auto-earn keeper: gagal 2x repay error #10 karena saldo BlendUSDC
+  admin 0. Diperbaiki jalur sah testnet, admin supply 500 XLM collateral
+  Blend TestnetV2 borrow 20 BlendUSDC, tick sukses debt 119590000 ke
+  119490000. Keeper sekarang preflight saldo, abort sebelum accrue
+  kalau kurang, tidak ada yield masuk tanpa repay.
+- UI: APR sync semua halaman, layout deposit/position sejajar, chart
+  tidak stretch, panel simulasi compact, header di atas.
+
+BELUM / DISCLOSURE
+- Backing testnet mock mTBILL, bukan USDY live. Keeper/admin-backed
+  belum trustless. Sleeve mock/advisory. Belum audit eksternal.
+- Blend pool wrRWA on-ice backstop sekitar 50k LP belum funded.
+  Aquarius registry-gated. Freighter belum end-to-end verified.
+- Repo private, belum submit DoraHacks, belum hosting permanen,
+  belum demo video. Deadline 29 Dec 2026 20:00 UTC.
+
+ENGLISH SUMMARY
+Added: 6 RWA vaults with liquid borrow and self-repay toggle, Blend
+margin engine with HF guards, xvRWA 2x/3x leveraged token, pure 1:1
+rebasing wrRWA wrapper replacing the old CDP model, own $1 oracle,
+live Soroswap wrRWA pools, Blend pool deployed on-ice, full frontend.
+Fixed: 8 audit rounds on xvRWA with redeploys, margin pricing and UX,
+auto-earn keeper liquidity (admin BlendUSDC funded via Blend borrow,
+tick proven debt down, preflight guard added). Tests 25/25.
+Disclosed: mock mTBILL backing, keeper-funded not trustless, no
+external audit yet, repo private, not submitted yet.
