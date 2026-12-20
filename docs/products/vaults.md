@@ -28,4 +28,4 @@
 - Strategy locks at deposit
 
 ## Where yield comes from
-- Named sleeves per vault, variable APR, points excluded, testnet disclosed
+- Named sleeves per vault, variable APR, points TBA, testnet disclosed

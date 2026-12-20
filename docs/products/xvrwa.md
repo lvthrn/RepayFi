@@ -23,7 +23,7 @@
 ## Where yield comes from
 - Net = leverage x APR - (leverage - 1) x funding
 - 2x example: 2x9.73 - 0.82 = about 18.64%; 3x: 3x9.73 - 2x0.82 = about 27.55%
-- Estimates, variable, points excluded
+- Estimates, variable, points TBA
 
 ## Why unliquidable
 - T-bill NAV does not gap; leverage inside token; rebalancing cuts exposure instead of liquidating

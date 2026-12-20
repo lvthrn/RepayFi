@@ -1,9 +1,5 @@
 # Points
 
-> Leaderboard tracking only.
+> TBA.
 
-## Rules
-
-- Points across all 6 vaults
-- Excluded from APR
-- No token promise
+- Not live, not used in APR, no token promise

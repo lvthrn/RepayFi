@@ -14,10 +14,10 @@
 - **Health factor** top-up guard 1.25, liquidation below 1.0
 - **Sleeve** one allocation leg inside a vault
 - **Keeper** triggers accrue-and-repay; admin today, disclosed
-- **Points** leaderboard only, excluded from APR, no token promise
+- **Points** TBA
 
 ## FAQ
 
-- Is APR risk-free? No. Variable, sources named per sleeve, points excluded.
+- Is APR risk-free? No. Variable, sources named per sleeve, points TBA.
 - Is reUSD a CDP? No. Pure 1:1 wrapper, no collateral ratio, no liquidation.
 - Can xvRWA liquidate? No liquidation price; risk is funding drag and NAV.

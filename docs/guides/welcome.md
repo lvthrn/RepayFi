@@ -31,4 +31,4 @@ RepayFi is the self-repaying layer for Stellar RWA. Deposit yield-bearing RWA in
 - Liquid borrow: spendable stablecoin, collateral keeps earning
 - reUSD: rebasing $1 wrapper for pools, collateral, fixed-rate markets
 - xvRWA: 2x/3x leveraged yield, no liquidation price
-- Points: leaderboard only
+- Points: TBA

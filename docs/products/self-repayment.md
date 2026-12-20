@@ -18,7 +18,7 @@
 5. Exit early any time
 
 ## Where repayment comes from
-- Sleeve yield minus borrow rate spread; points excluded
+- Sleeve yield minus borrow rate spread; points TBA
 
 ## Scenarios and risks
 - APR halves, borrow 5%, NAV -10/-20%, OFF mode; spread inversion, keeper admin, mock disclosed
