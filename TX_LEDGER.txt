@@ -11,7 +11,7 @@ EN: Evidence ledger of deployed contracts, transaction hashes, and proven result
 - Vault Basket 8,11%: CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
 - Vault Stable Delta 11,56%: CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB
 - Vault Altcoin Maxi 8,50%: CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD
-- wrRWA pure 1:1 rebasing wrapper: CATBS3QBILXXB3IA2CKV5GD6HZZJN3JKVISGV7GIDFV42CLEEYGNAZKK
+- wrRWA pure 1:1 rebasing wrapper: CAOZHVEZTTRGPVV77J7TW5RFRRWO2VU6JZ3MDWZPLHZETJ26UMO3XR7E
 - mTBILL mock collateral: CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4
 - Margin engine aktif: CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
 - xvRWA 2x: CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK
@@ -36,7 +36,7 @@ EN: 6 RWA vaults, pure wrRWA wrapper, margin engine, xvRWA 2x/3x, allocator, own
 EN: 8 transaction hashes recorded and verified against Horizon testnet. Other field-test transactions were not hash-logged at the time; contract addresses above are checkable on the testnet explorer.
 
 3. Prove dan hasil per fitur
-- Tests: 25/25 lolos, termasuk 6 test wrRWA pure.
+- Tests: 26/26 lolos, termasuk 6 test wrRWA pure.
 - Vault: deposit/withdraw NAV terbukti, 6 vault dengan target APR dan cap borrow liquid per vault, Altcoin Maxi cap 30% default 20%, vault lain cap 50%.
 - Margin Blend: open/repay/reborrow/withdraw, partial liquidation, HF guard 1,25, cross-contract submit ke Blend TestnetV2 terbukti.
 - xvRWA: audit 8 ronde, stress test sekitar 85 langkah on-chain, deposit/redeem NAV, funding drag, rebalance, bank-run cap, epoch grace. Funding awal 200, deposit 100 3x NAV naik 10% harga 1,30 redeem 130 terbukti.
@@ -46,7 +46,7 @@ EN: 8 transaction hashes recorded and verified against Horizon testnet. Other fi
 - Blend pool wrRWA: deploy + reserves + emissions terbukti, status on-ice karena backstop sekitar 50.000 LP belum funded, borrow belum live.
 - Aquarius: init pool ditolak registry gate, dicatat sebagai roadmap.
 - Auto-earn keeper: tick hourly, accrue 0,01 mTBILL lalu repay debt, tick sukses debt turun 119590000 ke 119490000, keeper preflight saldo BlendUSDC admin.
-EN: 25/25 tests, 8 audit rounds on xvRWA, about 85 on-chain stress steps, wrRWA mint/yield/redeem proven with numbers above, Soroswap swaps proven, Blend pool deployed but on-ice pending backstop funding.
+EN: 26/26 tests, 8 audit rounds on xvRWA, about 85 on-chain stress steps, wrRWA mint/yield/redeem proven with numbers above, Soroswap swaps proven, Blend pool deployed but on-ice pending backstop funding.
 
 4. Disclosure jujur
 - Backing testnet mock mTBILL, bukan USDY live. Mainnet kandidat USDY, belum diklaim live.
@@ -57,3 +57,25 @@ EN: 25/25 tests, 8 audit rounds on xvRWA, about 85 on-chain stress steps, wrRWA 
 - Repo masih private, belum submit DoraHacks, belum hosting permanen, belum demo video.
 - Points leaderboard saja, bukan janji token, points di luar APR.
 EN: Testnet mock backing, keeper-funded self-repay, advisory sleeves, no external audit yet, Freighter path not end-to-end verified, repo private and not yet submitted.
+
+UPDATE 20 Dec 2026 — audit fix wrRWA mint floor
+- Temuan: mint ceil shares cetak uang saat index >= 2 (1 stroop -> 1 share
+  -> balance 2). Fix: mint floor shares, dust revert "amount too small",
+  redeem/transfer/burn tetap ceil. Test regresi index 2.0, tests 26/26.
+- wrRWA redeploy: CAOZHVEZTTRGPVV77J7TW5RFRRWO2VU6JZ3MDWZPLHZETJ26UMO3XR7E
+  deploy tx 004662c1f25d097c3312930259698eef49ba1d7e201f0c17586a1563d7e5933b
+  mint 1000000000 tx 300fe885de98a610834b4e6001f0ac6e0fb8427148e9d3d6f60d350476045da9 balance 1000000000
+  distribute_yield 100000000 tx 94820cae2beb7073d77d666011b25ec747787baf650126ed0d614c94b10e24ba balance 1100000000 index 11000000
+  redeem 110000000 tx d8c3af94d30729e0646dc1b50702bd1c04f5a23a7583ef5e32a72b9c86883ec3 payout 109890000 balance 990000000
+- Disclosure sandwich distribute_yield wrRWA: yield didistribusi keeper/
+  admin dalam 1 tx, jadi aktor yang tahu timing bisa mint sebelum
+  distribute dan redeem sesudah, menangkap yield yang bukan hak periode
+  pegangnya dan mendilusi holder lama. Ini risiko timing keeper/admin
+  di testnet, belum dimitigasi di kontrak. Roadmap mitigasi: distribusi
+  kecil berkala terjadwal, snapshot holder sebelum distribusi, atau
+  vesting index linear per ledger. Jangan klaim trustless.
+EN: wrRWA mint rounding fixed to floor shares (ceil printed money at
+index >= 2), regression test added, 26/26 tests, redeployed and proven
+mint/yield/redeem above. distribute_yield sandwich timing risk disclosed:
+mint before distribution, redeem after, dilutes existing holders;
+keeper/admin timing risk on testnet, mitigation on roadmap.

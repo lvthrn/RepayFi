@@ -39,15 +39,18 @@ impl WrappedRwa {
     }
     fn to_balance(env: &Env, shares: i128) -> i128 { shares * Self::index(env.clone()) / SCALE }
     fn to_shares(env: &Env, amount: i128) -> i128 { let i = Self::index(env.clone()); (amount * SCALE + i - 1) / i }
+    // Mint MUST floor: ceil shares at index >= 2 lets 1 stroop mint 1 share
+    // worth >= 2 balance, printing money as cumulative yield lifts index.
+    fn to_shares_floor(env: &Env, amount: i128) -> i128 { amount * SCALE / Self::index(env.clone()) }
     fn total_shares(env: &Env) -> i128 { env.storage().instance().get(&DataKey::TotalShares).unwrap_or(0) }
     pub fn mint(env: Env, user: Address, amount: i128) -> i128 {
         user.require_auth();
         assert!(!Self::paused(env.clone()), "mint paused");
         assert!(amount > 0, "amount must be positive");
+        let shares = Self::to_shares_floor(&env, amount);
+        assert!(shares > 0, "amount too small");
         let collateral = Self::collateral(env.clone());
         token::Client::new(&env, &collateral).transfer(&user, &env.current_contract_address(), &amount);
-        let shares = Self::to_shares(&env, amount);
-        assert!(shares > 0, "amount too small");
         Self::set_shares(&env, &user, Self::shares_of(&env, &user) + shares);
         env.storage().instance().set(&DataKey::TotalShares, &(Self::total_shares(&env) + shares));
         env.events().publish((symbol_short!("mint"), user), amount);
@@ -218,8 +221,30 @@ mod test {
         w.mint(&alice, &1_000_000);
         w.distribute_yield(&100_000);
         assert_eq!(w.mint(&bob, &1_000_000), 1_000_000);
-        assert!(w.balance(&bob) >= 1_000_000 && w.balance(&bob) <= 1_000_001);
+        // Floor mint: balance credited never exceeds amount deposited.
+        assert!(w.balance(&bob) <= 1_000_000 && w.balance(&bob) >= 999_999);
         assert_eq!(w.balance(&alice), 1_100_000);
+    }
+    #[test]
+    fn mint_floor_no_print_at_index_two() {
+        // Regression: ceil mint at index >= 2 printed money (1 stroop -> 1
+        // share -> balance 2). Floor mint must reject dust and never credit
+        // balance above amount deposited.
+        let (env, alice, bob, admin, id) = setup();
+        let w = WrappedRwaClient::new(&env, &id);
+        let r = mock_rwa::MockRwaClient::new(&env, &w.collateral());
+        r.mint(&alice, &1_000); r.mint(&bob, &1_000); r.mint(&admin, &1_000);
+        w.mint(&alice, &1_000);
+        w.distribute_yield(&1_000); // index 1.0 -> 2.0
+        assert_eq!(w.index(), 2 * SCALE);
+        assert_eq!(w.balance(&alice), 2_000);
+        // Dust mint below 1 share must revert, not print.
+        assert!(w.try_mint(&bob, &1).is_err());
+        assert_eq!(w.balance(&bob), 0);
+        // Normal mint credits at most the amount deposited.
+        w.mint(&bob, &999);
+        assert!(w.balance(&bob) <= 999);
+        assert_eq!(w.balance(&bob), 998);
     }
     #[test]
     fn pause_blocks_mint_not_redeem() {
