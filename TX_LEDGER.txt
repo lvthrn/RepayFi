@@ -20,6 +20,7 @@ EN: Evidence ledger of deployed contracts, transaction hashes, and proven result
 - Oracle reUSD/USDC $1: CC4NZBZTNRZFQCKOB5SSMSJJWIPEVLPNA6CBL4Q6RF2WIT24OS5YVPZG
 - Soroswap pool reUSD/XLM: CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO
 - Soroswap pool reUSD/USDC: CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6
+- Blend pool reUSD current (on-ice): CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX
 - Blend pool token lama (superseded, historis, on-ice): CBEQCUSZ3RV6URDHH6VGTNUI7ONEBHBB4PMYCDUNLJ6H3RJZADJF6MN5
 EN: 6 RWA vaults, pure reUSD wrapper, margin engine, xvRWA 2x/3x, allocator, own oracle, 2 Soroswap pools, 1 Blend pool, all on Stellar testnet.
 
@@ -43,7 +44,7 @@ EN: 8 transaction hashes recorded and verified against Horizon testnet. Other fi
 - reUSD pure current: mint 100, distribute yield 10, balance tumbuh 110 index 1,1, redeem 11 dibayar 10,989 minus fee 0,1%. Peg $1, rebasing, tanpa lockup, pause mint tidak blokir redeem. Bukti historis kontrak lama superseded: mint 901, yield 34,3, balance 935,2999888, redeem 35,3 dibayar 35,2647.
 - Pools current: Soroswap reUSD/XLM CD32HYJEJ3EJLSU4S4K6LIPIJ5E5TQ4POHUSKI4Q3POPOKJXCDNEGXSO seed 10 + 82,4 swap 0,1 reUSD ke 0,8134182 XLM terbukti. Soroswap reUSD/USDC CCU5GN7S2L3IPOGQSW73BWS4423T5QGXXPUJYJITPIHLNUIW4ZACPZS6 seed 0,8/0,8 swap 0,01 USDC ke 0,0098472 reUSD terbukti. Pool lama CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L dan CDCQEYJPMALDI7QKSU4FNWFJCRYUC32BJ3ZLNBMGVZ5OMTOU35SVHBDZ superseded historis.
 - Oracle: oracle sendiri harga reUSD dan BlendUSDC $1 terverifikasi, oracle bersama tidak disentuh.
-- Blend pool token lama superseded: deploy + reserves + emissions terbukti historis, status on-ice backstop sekitar 50.000 LP belum funded, borrow belum live. Pool Blend reUSD current belum diklaim live.
+- Blend pool token lama superseded: deploy + reserves + emissions terbukti historis, status on-ice backstop sekitar 50.000 LP belum funded, borrow belum live. Pool Blend reUSD current CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX deploy+reserves+emissions terbukti, status 6 on-ice, supply/borrow ditolak #1206, borrow belum live.
 - Aquarius: init pool ditolak registry gate, dicatat sebagai roadmap.
 - Auto-earn keeper: tick hourly, accrue 0,01 mTBILL lalu repay debt, tick sukses debt turun 119590000 ke 119490000, keeper preflight saldo BlendUSDC admin.
 EN: 26/26 tests, 8 audit rounds on xvRWA, 115 on-chain stress steps v28, reUSD mint/yield/redeem proven with numbers above, Soroswap swaps proven, Blend pool deployed but on-ice pending backstop funding.
@@ -121,3 +122,5 @@ STRESS TEST v28 + POINTER MARGIN (20 Dec 2026)
   debt 121390000 -> 121290000.
 - Temuan lama: xv3 rebalance standalone budget exceeded_limit, fungsi
   jalan di dalam deposit/redeem.
+
+- Blend pool reUSD current 20 Dec 2026: deploy tx 5800304702cb17613a9accc3d2b0175c6c9a8ca9b70c91d752134705395494f3 pool CCDTLWTNBK7R4JJIWHYAMNKNOD3MV2QTWIVRNOVMOWHNXH7ISTGEUAZX, queue reUSD tx 0a153ba4c0b7d73b2e951db039033c1410a7c26fea7d7a9d335e7e001434924a, queue BlendUSDC tx 5b92c7586777e4590ca52c35fbb4a506e0df62a46de57d06c95a67655a225b8d, set_reserve reUSD tx 5798640e7afb2448d3ae6dd751a9f6ee4efa88f0a85c7bf2de85bef1dfc9c84c, set_reserve BlendUSDC tx dbae50c8b4e5d5e12ba38116e7e08be6fa0efa87dd46e609d0d628f70aeaf517, emissions 50/50 tx dce26e2781d6f3a41b1b21520124ee4432e965d2f68cecd993bd7b5a6ad2b617. Status 6 on-ice, update_status ditolak #1204, supply reUSD dan borrow BlendUSDC simulasi ditolak #1206, backstop sekitar 50.000 LP belum funded, borrow belum live.
