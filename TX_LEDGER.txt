@@ -13,7 +13,7 @@ EN: Evidence ledger of deployed contracts, transaction hashes, and proven result
 - Vault Altcoin Maxi 8,50%: CDXMHETRERYSAKDXP5A4MW3GJRTUFNQ7XETK32D7JJGQL6JZLSJVVPWD
 - reUSD pure 1:1 rebasing wrapper: CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
 - mTBILL mock collateral: CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4
-- Margin engine aktif: CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
+- Margin engine aktif: CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K
 - xvRWA 2x: CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK
 - xvRWA 3x: CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR
 - Allocator: CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
@@ -102,3 +102,22 @@ RENAME reUSD (20 Dec 2026 16:29 WIB, keputusan David)
   set_price_stable tx a2b21db3af404ea9c4fce1d1af3b031ef50ce5e79ea06775b7b2970fc0bdda36
 - Pool lama pasangan nama sebelumnya tetap bukti historis, bukan pool aktif.
 - Tests 26/26 sesudah rename.
+
+STRESS TEST v28 + POINTER MARGIN (20 Dec 2026)
+- Stress test v28 115 langkah Stellar testnet: regresi reUSD bersih,
+  mint dust 1 stroop ditolak floor shares, mint 100 balance 99.9999999
+  tidak di atas deposit, transfer/approve/burn/redeem lolos, fitur lama
+  vault/margin/allocator/xvRWA 2x/3x lolos seperti v26.
+- Temuan: pointer margin docs mundur ke CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
+  deployment v12 tanpa topup HF guard, simulasi open_or_topup 1000 XLM 4x lolos.
+  Margin benar CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K deployment v25,
+  simulasi yang sama ditolak HF guard. Kontrak aman, pointer docs diperbaiki
+  di README/DOCS/SUBMISSION/AGENTS/TX_LEDGER/CHANGELOG/frontend/auto_earn/packet.
+  CCRJK dicatat superseded.
+- Posisi demo CCBQ disiapkan: open_or_topup 100 XLM 2x self_repay on,
+  collateral 1000000000 debt 121390000, harga XLM $0.12139 BlendUSDC $1.
+- Tick auto-earn ke CCBQ sukses: accrue_yield tx ecf01a3ab84568cccad61c0474bd80730c837db2f96d6a51bdf36d6f68fd8692,
+  repay_from_yield tx e5285f5a2cbcbb42622aea91f159116adb706e27f3b49e13ffb6be35cea7b313,
+  debt 121390000 -> 121290000.
+- Temuan lama: xv3 rebalance standalone budget exceeded_limit, fungsi
+  jalan di dalam deposit/redeem.

@@ -68,7 +68,7 @@ UPDATE 20 Dec 2026 — audit fix
   distribute redeem sesudah mendilusi holder lama, risiko timing
   keeper/admin testnet, mitigasi roadmap distribusi berkala/snapshot/
   vesting index linear.
-- Docs sinkron: margin aktif CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB,
+- Docs sinkron: margin aktif CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K,
   tests 26 total, alamat reUSD baru di semua docs dan frontend.
 
 RENAME reUSD (20 Dec 2026)
@@ -77,3 +77,8 @@ RENAME reUSD (20 Dec 2026)
   CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V, mint/yield/
   redeem terbukti, pool Soroswap reUSD/XLM dan reUSD/USDC baru swap
   terbukti, oracle aset diganti reUSD harga $1. Tests 26/26.
+
+STRESS v28 + POINTER MARGIN (20 Dec 2026)
+- Stress test v28 115 langkah: regresi reUSD bersih, fitur lama lolos seperti v26.
+- Pointer margin diperbaiki CCRJK v12 superseded ke CCBQ v25 topup HF guard terbukti.
+- Posisi demo CCBQ + tick auto-earn sukses debt 121390000 ke 121290000.

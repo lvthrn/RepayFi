@@ -73,7 +73,7 @@ Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYK
 - rwaUSD Moderate vault CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
 - rwaEUR vault CDOK35UFWHKM5OW6QXCSMA7UZLVX2TPAT5KXGGQUJ2J4UYCUT2PSD73A
 - Basket vault CDTF5IKF3Z6FW4YQX76RJYEZFDGKAJH6DUE5QZ6QDSXSQGBIJONZPB5R
-- margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB
+- margin CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K
 - mock_rwa faucet CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 (public faucet_mint, cap 10,000 mTBILL/call)
 - wrapped_rwa (reUSD pure 1:1 rebasing wrapper) CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V
 - allocator CDMTTGWFF4QX4VVLZMXXTXH5BAYTGB2RRAIR3OLRTWOIV3M5WFPCLJDD
@@ -113,7 +113,7 @@ Architecture disclosure: pooled Blend commingled, Blend interest not reconciled,
 Mooncake-style unliquidable leveraged token on vRWA: no lending, no liquidation, leveraged + funding positions, auto-rebalance, redeem at NAV. 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, funding 0.82% annual, funding seeded 400 mTBILL per pool. Proven on-chain: deposit 100 into 3xvRWA, NAV +10%, price 1.30, redeem 130. Mock NAV oracle admin-set on testnet, disclosed. Yield modes: pay debt / compound / convert xvRWA / paid as reUSD. Not risk free.
 
 ## Audit fix round (20 Dec 2026, external audit)
-xvRWA: leveraged deposit capped by funding backing (leveraged <= funding/(leverage-1)), funding redeem locked to excess above backing, redeem min_out, admin NAV 24h cooldown + max 5% move (reUSD pattern), funding fee single transfer (drag = credit exactly), LevPrice 1% floor + epoch reset, funding accrual does not advance ledger on zero drag. Margin: open_or_topup topup branch HF 1.25 guard on combined position. Redeployed: 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, margin CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB. Verified on-chain: over-ratio leveraged deposit rejected. Tests 23/23.
+xvRWA: leveraged deposit capped by funding backing (leveraged <= funding/(leverage-1)), funding redeem locked to excess above backing, redeem min_out, admin NAV 24h cooldown + max 5% move (reUSD pattern), funding fee single transfer (drag = credit exactly), LevPrice 1% floor + epoch reset, funding accrual does not advance ledger on zero drag. Margin: open_or_topup topup branch HF 1.25 guard on combined position. Redeployed: 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR, margin CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K. Verified on-chain: over-ratio leveraged deposit rejected. Tests 23/23.
 
 ## Audit fix round 2 (20 Dec 2026)
 N-01 funding excess formula fixed: excess = max(0, fund_claim - backing), inception excess 0 verified on-chain. N-02 constructor stamps LastNavSet, first NAV set obeys 24h cooldown + 5% band, immediate pump rejected on-chain. Deposit at LevPrice floor closed. Residual disclosed: solvency is snapshot-only, NAV +5% makes claims exceed pool until funding tops up or leveraged redeems at cap with min_out protection; reset_epoch permissionless at floor, redeem before reset. Redeployed 2xvRWA CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK, 3xvRWA CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR. Tests 24/24.
@@ -140,7 +140,7 @@ stamp_fund_zero() permissionless non-reverting starts fund-zero grace clock; cal
 All public features pass: faucet, vault, reUSD mint/redeem, margin open 2x HF 1.80 claim reborrow withdraw, allocator, xvRWA 2x/3x deposit redeem stamp. Edge cases rejected correctly.
 
 ## UX fix (20 Dec 2026)
-repay_blend clear error on insufficient BlendUSDC/trustline. UI auto-attempts BlendUSDC trustline on wallet connect. Margin redeployed CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB, prices set XLM $0.12139 BlendUSDC $1. Tests 26/26.
+repay_blend clear error on insufficient BlendUSDC/trustline. UI auto-attempts BlendUSDC trustline on wallet connect. Margin redeployed CCBQNCXGUDJITYLATZX52J2FY33WESSTWUMWKO7D4GOF7U3PIBFPR62K, prices set XLM $0.12139 BlendUSDC $1. Tests 26/26.
 
 ## reUSD pure wrapper update (20 Dec 2026)
 reUSD redesigned from CDP 150% to pure RWA T-bill wrapper 1:1: deposit RWA, mint reUSD peg $1, yield distributed as rebasing balance growth (index rises, price stays $1), redeem instant to RWA minus 0.1% fee. No collateral ratio, no liquidation, no synthetic backing. New contract CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V. Proven on-chain: mint 901, distribute_yield 34.3, balance 935.30, redeem 35.3 paid 35.2647. Soroswap testnet pair reUSD/XLM CDUEXDMLK6IGAS5SR6IDAKZJ4LQEUAP43TPRJ65SQLXBIGATJWL42H4L seeded 100 reUSD + 824 XLM, swap 8.24 XLM -> 0.987 reUSD. Blend testnet pool CDCETYOH36A7N74HTVEIFNZQ3QHKTL5NQAFGLAGIFVH6JDPC3DZA56EW deployed with reUSD/USDC reserves set; borrow not live yet (backstop + oracle price pending). Testnet backing mock mTBILL, yield keeper/admin driven, disclosed. Tests 26/26. Vaults, xvRWA, margin untouched.
