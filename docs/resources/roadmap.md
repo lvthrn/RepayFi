@@ -12,7 +12,7 @@
   ~3.6% base yield plus fees; a permissionless variant first if
   restricted-asset controls block it.
 
-## 2. Any-token entry: vault deposits and reUSD mint
+## 2. Any-token and cross-chain entry: vault deposits and reUSD mint
 
 Today both doors take RWA only: vaults accept the RWA deposit asset
 (mock mTBILL on testnet) and reUSD mints 1:1 from RWA. If you hold USDC,
@@ -34,12 +34,36 @@ removes that detour, without changing what backs anything:
 - After the swap, positions are identical to today: collateral is RWA,
   borrow caps and health factor work the same, and the entry token adds
   no ongoing collateral risk once it is converted.
+- Cross-chain entry (roadmap, not tested yet): deposit into a vault or mint reUSD starting from
+  another chain, without manually bridging and swapping first. Pay an
+  asset on a supported source chain (stablecoins first, for example USDC
+  or EURC on an EVM chain or Solana); an aggregator or bridge route —
+  Jumper / LI.FI, LayerZero-enabled routes, or another audited bridge
+  where a Stellar route actually exists — delivers a Stellar asset
+  (USDC, EURC or XLM), and the local router then swaps into RWA and
+  deposits or wraps in the same flow. Exit runs in reverse: redeem or
+  unwind, swap out, bridge back. The bridge is only transport: vault
+  collateral stays RWA, reUSD backing stays pure RWA, and no position is
+  credited until the bridged funds have finalized on Stellar and the
+  RWA conversion has filled at or above the minimum-received floor.
 - Prerequisites: deep RWA and reUSD pools to swap through (the 4pool
   above), router aggregation across Soroswap and Aquarius, price-impact
   caps that refuse thin routes instead of filling at a bad price,
   all-or-nothing execution so a failed leg never leaves a half-deposit,
   and issuer allowlist or KYC checks where the underlying RWA is
   restricted — a swap route does not bypass issuer controls.
+- Cross-chain prerequisites and risks, stated plainly: bridges add
+  contract, relayer, solver and wrapped-asset risk that a same-chain
+  swap does not have, plus source-chain finality and reorg risk,
+  delayed or stuck transfers, quote expiry while a bridge is in flight,
+  and destination trustline and gas handling on Stellar. So routes are
+  allowlisted one by one (native assets preferred over wrapped where
+  possible), with per-chain, per-bridge and per-asset caps, finality
+  confirmation before crediting, a timeout and refund path for transfers
+  that never arrive, and route, fees, bridge provider and expected time
+  shown before signing. A failed bridge leg must never touch existing
+  vault collateral or reUSD backing; at worst the entry does not happen
+  and the user is refunded or left holding the bridged Stellar asset.
 
 ## 3. Own borrow pool and LP
 
