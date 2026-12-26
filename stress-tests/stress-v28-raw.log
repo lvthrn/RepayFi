@@ -1,0 +1,641 @@
+ME2=GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X
+=== [1] faucet_mint 1000
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 73d0d525a4e01475de1dc66db0662aa8b6f4dce076cceefa977eec4c20d407ce
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/73d0d525a4e01475de1dc66db0662aa8b6f4dce076cceefa977eec4c20d407ce
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"faucet"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"10000000000"}
+
+exit=0
+=== [2] faucet balance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"36107067961"
+exit=0
+=== [3] faucet over cap edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [4] vault nav
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"10186673"
+exit=0
+=== [5] vault total_assets
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1261240037"
+exit=0
+=== [6] vault total_shares
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1238127434"
+exit=0
+=== [7] vault deposit 100
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f07ae42b5881c5dd0709152ed1674aa5c8c203041473f128f867a40c1111a06e
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f07ae42b5881c5dd0709152ed1674aa5c8c203041473f128f867a40c1111a06e
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR"}] = {"i128":"1000000000"}
+"981674713"
+exit=0
+=== [8] vault balance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1501892953"
+exit=0
+=== [9] vault points
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1501892953"
+exit=0
+=== [10] vault deposit 0 edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [11] vault deposit over edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [12] deposit_min ok
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e1bdaa0211720fc2a61338269a5108483a73831e273e288e308d70702604292a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e1bdaa0211720fc2a61338269a5108483a73831e273e288e308d70702604292a
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR"}] = {"i128":"500000000"}
+"490837356"
+exit=0
+=== [13] deposit_min deadline edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [14] deposit_min minout edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [15] vault transfer 10
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3f30a9acabf5150b397e2a87caf3aacecfb1d319ca8f401be52a888875f281a8
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3f30a9acabf5150b397e2a87caf3aacecfb1d319ca8f401be52a888875f281a8
+📅 CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"100000000"}
+
+exit=0
+=== [16] vault approve
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 0a40c4d3c4ddf7a65256f1ba9bc0c8627bdb2e4eeb120f4fa3a2eaf376ab4872
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/0a40c4d3c4ddf7a65256f1ba9bc0c8627bdb2e4eeb120f4fa3a2eaf376ab4872
+📅 CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR - Success - Event: [{"symbol":"approve"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"50000000"}
+
+exit=0
+=== [17] vault allowance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"50000000"
+exit=0
+=== [18] vault transfer_from
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 67bb951a989e496522132b98759e2aa198d9b75ce4919716b364632617b00209
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/67bb951a989e496522132b98759e2aa198d9b75ce4919716b364632617b00209
+📅 CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"50000000"}
+
+exit=0
+=== [19] vault burn 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 054d10f7e8de7d94a30a2b274c690461ff6f040a88d9feb781c5d267ee5df9de
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/054d10f7e8de7d94a30a2b274c690461ff6f040a88d9feb781c5d267ee5df9de
+📅 CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR - Success - Event: [{"symbol":"burn"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"10000000"}
+
+exit=0
+=== [20] withdraw_min ok
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: bacf22022f1c073778478b9a68f70a412cee7fe80f4dfbde9ef288f9c57e56c6
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/bacf22022f1c073778478b9a68f70a412cee7fe80f4dfbde9ef288f9c57e56c6
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"102243931"}
+"102243931"
+exit=0
+=== [21] withdraw_min minout edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [22] vault withdraw over edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [23] vault withdraw 100
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 138ae0347d1b88100f220736393c50c21163283aeda08e061eafc21d2dd1c6f7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/138ae0347d1b88100f220736393c50c21163283aeda08e061eafc21d2dd1c6f7
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"1022439319"}
+"1022439319"
+exit=0
+=== [24] vault balance after
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"732730309"
+exit=0
+=== [25] reUSD name
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"Repay Rebasing USD"
+exit=0
+=== [26] reUSD symbol
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"reUSD"
+exit=0
+=== [27] reUSD decimals
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+7
+exit=0
+=== [28] reUSD index
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"11000000"
+exit=0
+=== [29] reUSD total_supply
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"990000000"
+exit=0
+=== [30] reUSD paused
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+false
+exit=0
+=== [31] reUSD reserve_fees
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"209999"
+exit=0
+=== [32] reUSD redeem_fee_bps
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"10"
+exit=0
+=== [33] reUSD collateral
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4"
+exit=0
+=== [34] reUSD admin
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV"
+exit=0
+=== [35] reUSD balance pre
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"0"
+exit=0
+=== [36] reUSD mint dust 1 stroop edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [37] reUSD mint 0 edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [38] reUSD mint 100 di index 1.1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: a5a07d7c47120b7a2339709015634db27e2ff54830b37526378704b78f885a30
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/a5a07d7c47120b7a2339709015634db27e2ff54830b37526378704b78f885a30
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V"}] = {"i128":"1000000000"}
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"mint"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"1000000000"}
+"1000000000"
+exit=0
+=== [39] reUSD balance sesudah mint 100 (harus <=100)
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"999999999"
+exit=0
+=== [40] reUSD total_supply sesudah mint
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1989999999"
+exit=0
+=== [41] reUSD mint 999 stroop
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 334fe5a30a1abb4f310fa0e0c2927d2649978ed6ddadd5e5ab4aec899303aa3a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/334fe5a30a1abb4f310fa0e0c2927d2649978ed6ddadd5e5ab4aec899303aa3a
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V"}] = {"i128":"999"}
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"mint"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"999"}
+"999"
+exit=0
+=== [42] reUSD balance sesudah mint 999
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1000000998"
+exit=0
+=== [43] reUSD transfer 10
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 30ab24c8d1768f34a400dd8f720ae0e07fd01b2d3ecfc5646ff432ee862d18da
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/30ab24c8d1768f34a400dd8f720ae0e07fd01b2d3ecfc5646ff432ee862d18da
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"100000000"}
+
+exit=0
+=== [44] reUSD balance ME2
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"100000000"
+exit=0
+=== [45] reUSD approve 5
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 6a3479e798f934c047db698c289f777619ac9e65a751a8b7e67e73781ef4475e
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/6a3479e798f934c047db698c289f777619ac9e65a751a8b7e67e73781ef4475e
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"approve"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"50000000"}
+
+exit=0
+=== [46] reUSD allowance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"50000000"
+exit=0
+=== [47] reUSD transfer_from 5
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: dab4a81e2eed1918306e0317ea08c62a1e0c13968a28a5c6ac00695f9dc2e7bb
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/dab4a81e2eed1918306e0317ea08c62a1e0c13968a28a5c6ac00695f9dc2e7bb
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"50000000"}
+
+exit=0
+=== [48] reUSD allowance sesudah
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"0"
+exit=0
+=== [49] reUSD burn 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 2989222986ec77af9e69bd2243b5abf97c7b9610e708c9d8260d38de3539565f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2989222986ec77af9e69bd2243b5abf97c7b9610e708c9d8260d38de3539565f
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"burn"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"10000000"}
+
+exit=0
+=== [50] reUSD approve burn_from 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c09512590d0bdaa51ad28b340311051b08ee76878f9a125a203fdf84d52b9902
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c09512590d0bdaa51ad28b340311051b08ee76878f9a125a203fdf84d52b9902
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"approve"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"GCBQN6V6NNTJU6TUOFHZKS7ROYQXYRU4KNUQ4JH5X6PORAYMQ4Z7LM3X"}] = {"i128":"10000000"}
+
+exit=0
+=== [51] reUSD burn_from 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: a7cff47bb44227b59bd28b41d11701540f15fb52be7a2b292730590882e09d00
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/a7cff47bb44227b59bd28b41d11701540f15fb52be7a2b292730590882e09d00
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"burn"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"10000000"}
+
+exit=0
+=== [52] reUSD redeem 10
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 71b3371439bbd3835198975fa526e9d203d4759988c12dab8a1315bff7d886bb
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/71b3371439bbd3835198975fa526e9d203d4759988c12dab8a1315bff7d886bb
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"99900000"}
+📅 CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V - Success - Event: [{"symbol":"redeem"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"99900000"}
+"99900000"
+exit=0
+=== [53] reUSD balance sesudah redeem
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"730000995"
+exit=0
+=== [54] reUSD reserve_fees sesudah redeem
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"309999"
+exit=0
+=== [55] reUSD redeem 0 edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [56] reUSD redeem over edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [57] reUSD transfer over edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [58] reUSD set_paused non-admin edge
+ℹ️  Simulating transaction…
+❌ error: Missing signing key for account GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV
+exit=1
+=== [59] reUSD paused sesudah edge
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+false
+exit=0
+=== [60] reUSD distribute_yield non-admin edge
+ℹ️  Simulating transaction…
+❌ error: Missing signing key for account GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV
+exit=1
+=== [61] reUSD index sesudah edge
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"11000000"
+exit=0
+=== [62] reUSD extend_ttl
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+
+exit=0
+=== [63] margin collateral_asset
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+exit=0
+=== [64] margin borrow_asset
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+exit=0
+=== [65] margin price_of collateral
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1213900"
+exit=0
+=== [66] margin health_factor pre
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"15000000"
+exit=0
+=== [67] margin position pre
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+{"collateral":"1000000000","debt":"121390000","value":"1121390000"}
+exit=0
+=== [68] margin proceeds pre
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"121390000"
+exit=0
+=== [69] margin open_or_topup 100 XLM 2x
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e4272f4202898c932ab2e3fea2070b75123c74f87607828d668ecbfda3810097
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e4272f4202898c932ab2e3fea2070b75123c74f87607828d668ecbfda3810097
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"native"}] = {"i128":"1000000000"}
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"supply_collateral"},{"address":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"1000000000"},{"i128":"292240827"}]}
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"borrow"},{"address":"CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"121390000"},{"i128":"110135595"}]}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"string":"native"}] = {"i128":"1000000000"}
+📅 CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU - Success - Event: [{"symbol":"transfer"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56"}] = {"i128":"121390000"}
+"242780000"
+exit=0
+=== [70] margin position
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+{"collateral":"2000000000","debt":"242780000","value":"2242780000"}
+exit=0
+=== [71] margin health_factor
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"15000000"
+exit=0
+=== [72] margin proceeds
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"242780000"
+exit=0
+=== [73] margin claim_proceeds 0.5
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 9994afa4fe3f435f07fe7d476360bd1dbb18013160fd6c0c2dc635d0953d953b
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/9994afa4fe3f435f07fe7d476360bd1dbb18013160fd6c0c2dc635d0953d953b
+📅 CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU - Success - Event: [{"symbol":"transfer"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"string":"USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56"}] = {"i128":"5000000"}
+"5000000"
+exit=0
+=== [74] margin set_self_repay off
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: e9533999fb9023c8eafcfecb653683caad3e05aef094885fd464942704d9a2b7
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/e9533999fb9023c8eafcfecb653683caad3e05aef094885fd464942704d9a2b7
+
+exit=0
+=== [75] margin self_repay view
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+false
+exit=0
+=== [76] margin set_self_repay on
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 438a9e5b141d1cc0354d1a7651c4da93e6f869bfaa87a749730f35e5be057518
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/438a9e5b141d1cc0354d1a7651c4da93e6f869bfaa87a749730f35e5be057518
+
+exit=0
+=== [77] margin reborrow 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: ef81b4052baaa4f621b7d3a7483451337d25ef13d4c3dc72a6091b223b31eb77
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/ef81b4052baaa4f621b7d3a7483451337d25ef13d4c3dc72a6091b223b31eb77
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"borrow"},{"address":"CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"10000000"},{"i128":"9072871"}]}
+📅 CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU - Success - Event: [{"symbol":"transfer"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56"}] = {"i128":"10000000"}
+"252780000"
+exit=0
+=== [78] margin repay_blend 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 340deaea7174734086d2f14e3990c00d569b2cc75bfc658c9e5dfb8ddc8192ff
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/340deaea7174734086d2f14e3990c00d569b2cc75bfc658c9e5dfb8ddc8192ff
+📅 CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56"}] = {"i128":"10000000"}
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"repay"},{"address":"CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"10000000"},{"i128":"9072869"}]}
+📅 CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU - Success - Event: [{"symbol":"transfer"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"string":"USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56"}] = {"i128":"10000000"}
+"10000000"
+exit=0
+=== [79] margin withdraw_collateral 1
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: ddccdcc58b78403b4854d8e2a81d78e846a3a3edd61c4e01a71a8e366a02ef5f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/ddccdcc58b78403b4854d8e2a81d78e846a3a3edd61c4e01a71a8e366a02ef5f
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"withdraw_collateral"},{"address":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"10000000"},{"i128":"2922399"}]}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"native"}] = {"i128":"10000000"}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"string":"native"}] = {"i128":"10000000"}
+"10000000"
+exit=0
+=== [80] margin margin_views
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+["181174575","363259575","242780000","-61605425","481918300"]
+exit=0
+=== [81] margin open 0 edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [82] margin claim over edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [83] margin topup 4x SIMULASI edge CCRJK
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"native"}] = {"i128":"10000000000"}
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"supply_collateral"},{"address":"CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"10000000000"},{"i128":"2922398839"}]}
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"borrow"},{"address":"CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"}] = {"vec":[{"i128":"3641700000"},{"i128":"3304066914"}]}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"string":"native"}] = {"i128":"10000000000"}
+📅 CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU - Success - Event: [{"symbol":"transfer"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"address":"CCRJKJDRMTMJX45ZD4SCCSYRU67T2PCBNORZJGDTPRIGSIBFARVJQEXB"},{"string":"USDC:GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56"}] = {"i128":"3641700000"}
+"3884480000"
+exit=0
+=== [84] margin26 CCBQ health_factor
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"16599857"
+exit=0
+=== [85] margin26 CCBQ position
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+{"collateral":"1990000000","debt":"232780000","value":"2177780000"}
+exit=0
+=== [86] margin26 topup 4x SIMULASI edge CCBQ
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [87] alloc mode
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"Edge"
+exit=0
+=== [88] alloc weights Safe
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+{"blend_supply_bps":1000,"buffer_bps":500,"core_rwa_bps":3500,"eurc_carry_bps":1000,"max_leverage_bps":30000,"pt_loop_bps":2500,"stable_lp_bps":1500}
+exit=0
+=== [89] alloc weights Edge
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+{"blend_supply_bps":500,"buffer_bps":500,"core_rwa_bps":2000,"eurc_carry_bps":1000,"max_leverage_bps":40000,"pt_loop_bps":4000,"stable_lp_bps":2000}
+exit=0
+=== [90] alloc blended_apr
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"384"
+exit=0
+=== [91] alloc needs_rebalance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+true
+exit=0
+=== [92] alloc guard_unwind
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+true
+exit=0
+=== [93] alloc set_mode Edge
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 76919fa2e54ddddfa6459b02c0001aa37174a084be8b89fa0bd34fb129395a43
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/76919fa2e54ddddfa6459b02c0001aa37174a084be8b89fa0bd34fb129395a43
+
+exit=0
+=== [94] alloc mode after
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"Edge"
+exit=0
+=== [95] xv3 pool
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"6600000020"
+exit=0
+=== [96] xv3 nav_price
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"10000000"
+exit=0
+=== [97] xv3 lev_price
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"9999998"
+exit=0
+=== [98] xv3 fund_price
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"10000000"
+exit=0
+=== [99] xv3 lev_claim
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"1799999739"
+exit=0
+=== [100] xv3 fund_claim
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"4800000000"
+exit=0
+=== [101] xv3 stamp_fund_zero
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 7e4719fe59ed912b97d4228336ddb747607ca74613f8e2c995f5a6f3cf95090f
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/7e4719fe59ed912b97d4228336ddb747607ca74613f8e2c995f5a6f3cf95090f
+0
+exit=0
+=== [102] xv3 rebalance
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: d0b4555f89edea1c0470c361010d17cf9e708baaf9f8e65c5f6be59064c6796e
+🌎 Sending transaction…
+❌ Error event: [{"symbol":"error"},{"error":{"budget":"exceeded_limit"}}] = {"vec":[{"string":"operation instructions exceeds amount specified"},{"u64":"1025247"},{"u64":"1025203"}]}
+❌ error: transaction submission failed: Some(
+    TransactionResult {
+        fee_charged: 3363,
+        result: TxFailed(
+            VecM(
+                [
+                    OpInner(
+                        InvokeHostFunction(
+                            ResourceLimitExceeded,
+                        ),
+                    ),
+                ],
+            ),
+        ),
+        ext: V0,
+    },
+)
+exit=1
+=== [103] xv3 deposit_funding 50
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 64a994efee5346f2fc30da448958375d6e034a3b8f89ee81238c43d345f79c08
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/64a994efee5346f2fc30da448958375d6e034a3b8f89ee81238c43d345f79c08
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR"}] = {"i128":"500000000"}
+"499998000"
+exit=0
+=== [104] xv3 fund_balance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"899998000"
+exit=0
+=== [105] xv3 deposit_leveraged 50
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 38eee36cafd97b603451ae53b9d88ac2cfbb2c1a3559b12a56f775fe0c61a91e
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/38eee36cafd97b603451ae53b9d88ac2cfbb2c1a3559b12a56f775fe0c61a91e
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR"}] = {"i128":"500000000"}
+"500005400"
+exit=0
+=== [106] xv3 lev_balance
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"900005500"
+exit=0
+=== [107] xv3 deposit over ratio edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [108] xv3 deposit 0 edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [109] xv3 redeem minout edge
+❌ error: transaction simulation failed: HostError: Error(WasmVm, InvalidAction)
+exit=1
+=== [110] xv3 redeem_leveraged 10
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 2f4ab50899dfcaf0f8a1b17a8794c408bddc8fa5e8f4103c480e85b07d5b26e4
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2f4ab50899dfcaf0f8a1b17a8794c408bddc8fa5e8f4103c480e85b07d5b26e4
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"99998920"}
+"99998920"
+exit=0
+=== [111] xv3 redeem_funding 10
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c93840271f0ee44eecb96076c91e37fc822739967bb7253f78cfebc255596218
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c93840271f0ee44eecb96076c91e37fc822739967bb7253f78cfebc255596218
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"CBD5OMMVGTWULVVATJNJZJVVVNNBRC535KGJHQURAH2BC722HX3NMPJR"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"100000400"}
+"100000400"
+exit=0
+=== [112] xv3 pool after
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"7400000700"
+exit=0
+=== [113] xv2 pool
+ℹ️  Simulation identified as read-only. Send by rerunning with `--send=yes`.
+"4000000000"
+exit=0
+=== [114] xv2 deposit_leveraged 20
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 08a16852d3ed2341a6683426a190bda8d353fc36681462ac78438e3ca589d6fb
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/08a16852d3ed2341a6683426a190bda8d353fc36681462ac78438e3ca589d6fb
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"},{"address":"CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK"}] = {"i128":"200000000"}
+"200000000"
+exit=0
+=== [115] xv2 redeem_leveraged 20
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: f51f52520e0fe089d6ddd8ca9977cddbc3a8f16ba033d54f031ad51330af08a1
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f51f52520e0fe089d6ddd8ca9977cddbc3a8f16ba033d54f031ad51330af08a1
+📅 CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4 - Success - Event: [{"symbol":"transfer"},{"address":"CAYG6E4GHGS6GAAJ7XS7FC4AGPKWCQR76O3EMZB2RST2MNCKON4QFIPK"},{"address":"GDPJNVUOTTOUU2BMVP53LBHJATWW3URSMII5N5MSMNZ6NYHII5WMUWEL"}] = {"i128":"200000000"}
+"200000000"
+exit=0
+TOTAL_STEPS=115
+DONE
