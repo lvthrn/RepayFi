@@ -3,16 +3,16 @@
 > Deposit T-bills, borrow liquid, and let yield pay the debt itself.
 
 ## What is RepayFi?
-RepayFi is the self-repaying layer for Stellar RWA. Deposit yield-bearing RWA into a vault, borrow liquid stablecoin to your wallet, and let vault yield erode the debt until it reaches zero. Wrap RWA into rebasing reUSD, or leverage yield with xvRWA, no liquidation price.
+RepayFi lets you borrow against Stellar RWA without selling it. Deposit yield-bearing RWA into a vault, borrow liquid stablecoin to your wallet, and let vault yield erode the debt until it reaches zero. Wrap RWA into rebasing reUSD, or leverage yield with xvRWA, no liquidation price.
 
-## Why RepayFi?
+## The problem
 - Stellar holds about $4.25B tokenized RWA: eurSAFO ~$1.96B, BENJI ~$1.03B, USDY ~$542M
 - DeFi on Stellar is about $141-190M; assets arrived, DeFi layer did not
 - Of about 467M USDY only about 5.9M is in contracts; cash means selling
 - Restricted, rising-price yield cannot sit in stable pools or lending
 - Leveraged yield on volatile collateral liquidates; T-bill yield does not gap
 
-## How RepayFi solves the problem
+## What it does
 - Idle RWA productive: deposit once, sleeves work it, borrow liquid without selling
 - Cash without exit: liquid borrow in wallet, collateral keeps earning
 - Debt pays itself: yield to interest then principal, HF rises
