@@ -2,16 +2,53 @@
 
 > Not live, disclosed, in order.
 
-## Steps
+## 1. Composability and liquidity
 
-- 1. reUSD composability: Blend borrowing, Aquarius listing, LP pools, Spectra PT/YT
-- 2. RWA 4pool reUSD/USDY/BENJI/eurSAFO, honest ~3.6% base plus fees
-- 3. Trustless keeper
-- 4. Liquidation hardening
-- 5. Mainnet multi-issuer backing, last, subject to issuer approval
-- Direct USDC borrow on mainnet (testnet borrows BlendUSDC, Blend's testnet dollar token, not Circle USDC)
+- Blend borrowing against reUSD, Aquarius listing, reUSD LP pools.
+- Spectra PT/YT: a permissionless fixed-rate market for reUSD yield.
+  Spectra is live on Stellar mainnet and anyone can create a PT/YT market
+  for a yield-bearing asset, so this needs no one's permission.
+- RWA 4pool (reUSD/USDY/BENJI/eurSAFO) for cheap RWA exit, honest about
+  ~3.6% base yield plus fees; a permissionless variant first if
+  restricted-asset controls block it.
 
-## Isolated borrow markets: alt, yield-bearing, stocks
+## 2. Own borrow pool and LP
+
+Today the loan comes from Blend's pool. Next, RepayFi runs its own borrow
+pool so vault borrowers are not limited by one external pool's liquidity
+or listing decisions.
+
+- LPs supply USDC or EURC to the RepayFi borrow pool and earn the borrow
+  interest plus fees. LP shares are withdrawable subject to pool
+  utilization, like any lending pool.
+- Vault positions draw liquid stablecoin from this pool against working
+  RWA collateral; the vault yield still erodes the debt, same as today.
+- Before it opens: a utilization-based rate curve, per-vault borrow caps,
+  a reserve factor, and a bad-debt backstop sized to the caps.
+- The pool is segregated from vault collateral. If the pool ever takes a
+  loss, it stays with the pool and its LPs; it cannot drain the T-bill
+  vaults, and vault depositors do not backstop LP losses.
+- Blend stays as a parallel venue. The own pool is an addition for
+  capacity and rate control, not a claim that external pools are replaced,
+  and it is not live yet.
+
+## 3. Trustless keeper
+
+Today an admin keeper runs the self-repay ticks (accrue yield, convert,
+repay) and holds the borrow-asset balance it repays from. That is
+disclosed and it is the main trust assumption left. The goal is anyone
+can run the ticks and get paid for it:
+
+- Permissionless keeper execution: any account can trigger a tick and
+  earns a small bounty taken from the yield it converts, so self-repay
+  does not depend on RepayFi being online or funded.
+- Yield distribution by holder snapshot, or linear index vesting per
+  ledger, closing the distribute_yield sandwich window (mint before a
+  distribution, redeem after, capture yield not earned).
+- Oracle-band enforcement inside keeper execution: a stale or
+  out-of-band price aborts the tick instead of executing at a bad price.
+
+## 4. Isolated borrow markets: alt, yield-bearing, stocks
 
 Possible and connected to the vault, but each asset gets its own isolated
 market, segregated from the core stablecoin self-repay vaults. A bad market
@@ -48,5 +85,12 @@ breaker), partial-liquidation keepers that are proven under stress, caps
 sized to real exit liquidity, and a backstop for bad debt. Until those
 exist for an asset, it stays on this page and out of the app.
 
-## Composability roadmap
-- Blend borrowing, Aquarius listing, LP pools, Spectra PT/YT, 4pool
+## 5. Safety and mainnet
+
+- Liquidation hardening: partial liquidation and auto-deleverage on stale
+  oracle.
+- Direct USDC borrow on mainnet. Testnet borrows BlendUSDC, Blend's
+  testnet dollar token, not Circle USDC.
+- Mainnet multi-issuer backing, last: reUSD backing from mock mTBILL to
+  live Stellar RWA, subject to issuer approval. The final step, not a
+  near-term promise.
