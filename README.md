@@ -72,6 +72,17 @@ yield can repay it, health factor swings with the borrowed asset, and
 the payoff date stops meaning anything. Alt-asset borrow is a possible
 roadmap option for users who want that exposure, with its own caps and
 risk disclosure; it is not live and not part of the self-repay promise.
+The same isolated-market design extends to yield-bearing tokens and
+tokenized stocks: yield-bearing RWA as collateral borrowing stablecoin
+(closest to today, self-repayment can still apply), borrowing a
+yield-bearing token whose index makes the debt grow, alt borrow
+(XLM/BTC/SOL) outside the self-repay promise, and tokenized stocks or
+ETFs as collateral or borrow asset last, because market hours, price
+gaps, corporate actions, issuer controls and KYC limits make them the
+hardest to liquidate safely. Each market is segregated from the core
+vaults, with its own caps, health-factor buffer, oracle and liquidation
+path. Full design and prerequisites: `docs/resources/roadmap.md`. Roadmap,
+not live.
 
 ## Honest limitations
 
