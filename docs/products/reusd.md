@@ -25,6 +25,23 @@
 ## Where yield comes from
 - Backing RWA fund yield about 3.9-4.1% variable; mock testnet
 
+## reUSD route and yield source (mindmap)
+
+```text
+Deposit RWA 1:1 -> mint reUSD at $1 (wrapper holds only backing RWA)
+        |
+        v  backing earns
+T-bill / money-fund yield about 3.9-4.1% variable (only source; no LP/synthetic leg inside)
+        |
+        v  keeper distributes
+Index rises, balance grows, price stays $1 -> pools / collateral / fixed-rate markets
+        |
+        v  exit
+Redeem to RWA any time, minus 0.1% fee
+```
+
+Honest status: testnet backing is mock mTBILL, distribution keeper/admin-driven, distribute_yield sandwich disclosed; mainnet backing (USDY first, then BENJI/eurSAFO with issuer approval) is the last roadmap step.
+
 ## An alternative, not a replacement
 - Holding RWA directly, lending, and crypto borrowing each serve their use cases
 - reUSD offers an alternative format: rebasing $1 RWA yield that moves through pools and lending
