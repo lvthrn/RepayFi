@@ -3,19 +3,19 @@
 Deposit RWA T-bill, get vRWA vault shares, yield pays borrow principal itself.
 Deposit RWA 1:1, mint reUSD pegged $1, rebasing T-bill yield, the liquid token for LP and external collateral.
 Toggle self-repayment ON/OFF. Margin account health factor, PT Spectra loop, LP stable Aquarius.
-Points are leaderboard tracking only, no token promise. Mock RWA on testnet, production path deJTRSY/YLDS wrapper.
+Points: TBA, excluded from APR, no token promise. Mock RWA on testnet, production path deJTRSY/YLDS wrapper.
 
 Built for Stellar Hacks: Full Orbit (deadline 29 Dec 2026 20:00 UTC).
 See `BLUEPRINT.txt` for product, numbers, risks and the 10-day plan,
 and `SETUP.txt` for day-1 verification status.
 
-## Status (20 Dec 2026)
+## Status (27 Dec 2026, submission-ready polish)
 
 Deployed on Stellar testnet (see contract IDs below) with a Freighter
 frontend: connect wallet, mint mock mTBILL from the public faucet, deposit
 into any of the 6 vaults.
 26/26 unit tests pass (vault 8, margin 1, mock_rwa 1, wrapped_rwa/reUSD 7, allocator 3, leveraged_token/xvRWA 6) on soroban-sdk 30.
-`stellar contract build` (CLI 30.0.1) succeeds. reUSD is a reUSD pure RWA T-bill wrapper 1:1: deposit RWA, mint reUSD peg $1, yield rebasing balance growth, redeem instant to RWA minus 0.1% fee, no collateral ratio, no liquidation. Not a wrap of vRWA.
+`stellar contract build` (CLI 30.0.1) succeeds. reUSD is a pure RWA T-bill wrapper 1:1: deposit RWA, mint reUSD peg $1, yield rebasing balance growth, redeem instant to RWA minus 0.1% fee, no collateral ratio, no liquidation. Not a wrap of vRWA.
 
 ### contracts/vault
 Mock-RWA vault accounting: `deposit` mints shares at current NAV
@@ -63,11 +63,11 @@ collateral value; the 95% RWA factor is set for when an RWA reserve exists.
   Sleeve execution is partial: `deploy_sleeve` supplies BlendUSDC to Blend
   (9,254,868 bTokens recorded); PT/LP/EURC sleeves remain allocator
   weights with mock/disclosed testnet legs, and keeper yield is admin-backed.
-- Points are leaderboard tracking only. No token, no airdrop promise.
+- Points: TBA, excluded from APR. No token, no airdrop promise.
 - APR figures in the blueprint are targets from live rates on
   19 Dec 2026, not guarantees; borrow rates can rise above yield.
 
-## Testnet deployment (current, 20 Dec 2026)
+## Testnet deployment (current)
 Throwaway Friendbot identity GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV
 - rwaUSD Edge vault CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR
 - rwaUSD Moderate vault CDPDIQ6TRTHSSTUQQMFFLBCPWM5QOUGBTXWGYUNIDCCAXAHVFYL2U24Y
@@ -92,7 +92,7 @@ repay-keep-collateral, re-borrow, per-asset factors and partial
 liquidation tested on-chain; allocator Edge cap 4x. Margin HF guard is
 1.25 in code (open/topup/reborrow/withdraw/claim), liquidation below 1.0.
 Judges: Freighter on Testnet, fund via Friendbot, mint from faucet, deposit.
-Stable Delta vault CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB target 9-12% cap 2x, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
+Stable Delta vault CCG5FKNIHOKGGPFXKCQIM3XTN25PXDMXDECQRQZULJBF6YPSE5UIHYWB target 11.56% at 2x internal leverage, sleeves core RWA Gami earnUSDC PYUSD/USDC LP Blend buffer, curator risk disclosed.
 Re-audit 19 Dec 2026, all 5 contracts then deployed (historical; 6 contract types now including leveraged_token/xvRWA); fixes deployed to testnet and pushed to the private repo the same day.
 CRITICAL fixed: vault accrue_yield was public unbacked NAV inflation -> admin-only and pulls real asset. Vault deposit without asset minted unbacked shares -> constructor sets admin+asset atomically, deposit always pulls SEP-41. Initialize front-running all contracts -> __constructor.
 HIGH fixed: margin apply_pnl public mark manipulation -> admin/oracle only. repay_from_yield fake yield by user -> keeper/admin only. Leverage cap 8x vs web 4x -> 4x margin+allocator Edge/Degen. Points deposit-withdraw loop farming -> points = current share balance. First-deposit share inflation -> virtual offset 1000.
@@ -162,3 +162,18 @@ reUSD audit fix 20 Dec 2026: mint rounding changed from ceil to floor shares (ce
 
 ## Roadmap (not live, disclosed)
 Stellar holds about $4.25B in tokenized real-world assets, third among all networks, and most of it sits idle: Spiko eurSAFO about $1.96B, Franklin Templeton BENJI about $1.03B, Ondo USDY about $542M. Holders earn the base fund yield and can do little else; cash means selling, there is no liquid exit pool and no borrow against the position. RepayFi is the layer that makes idle Stellar RWA productive without selling it: deposit, borrow liquid, let yield erode the debt. reUSD wraps RWA 1:1 into a rebasing, $1-pegged, permissionless dollar whose balance grows while its price stays fixed, the format pools and lending markets can use; price-appreciating RWA cannot sit in a stable pool without impermanent loss, rebasing reUSD can. Next steps, in order: (1) reUSD composability activation — Blend borrowing against reUSD, Aquarius listing, reUSD LP pools, and permissionless yield markets: Spectra is live on Stellar mainnet since September 2026 and anyone can create a PT/YT market for a yield-bearing asset, so fixed-rate T-bill yield on reUSD needs no one's permission. (2) RWA 4pool liquidity — a Curve-style pool of reUSD, USDY, BENJI and eurSAFO for cheap RWA exit, LPs earning every side's fund yield plus fees, honest base yield about 3.6% plus fees; a permissionless variant (reUSD, USDC, PYUSD, EURC) first if restricted-asset controls block it. (3) Trustless keeper — replace admin-driven self-repay with incentivized, permissionless keeper execution. (4) Liquidation hardening — partial liquidation and auto-deleverage on stale oracle. (5) Mainnet multi-issuer backing, last — reUSD backing from mock mTBILL to live Stellar RWA, USDY first, then BENJI and eurSAFO, subject to issuer approval; the final step, not a near-term promise. Not on the roadmap: tokenized-stock yield vaults, bring-your-own-vault, or any APY that needs emissions or hidden leverage. None of this is live on mainnet; testnet mock RWA remains disclosed above.
+
+## Submission-ready update (27 Dec 2026)
+
+- Yield targets synced everywhere: Edge 9.73%, Moderate 7.79%, rwaEUR 6.26%,
+  Basket 8.11%, Stable Delta 11.56%, Altcoin Maxi 8.50% target (7-11% variable).
+  APR is variable, sourced per sleeve above, points TBA and excluded from APR.
+- reUSD remains a pure 1:1 RWA wrapper ($1 peg, rebasing yield, redeem minus
+  0.1%, no CDP/synthetic backing); xvRWA 2x/3x is optional and Edge-attached only.
+- Evidence: 26/26 unit tests; external stress v28 115 steps; total stress
+  240/240 across 10 wallets with 5 parallel. Auto-earn keeper footprint fix
+  (`--no-cache` on sends plus one retry on footprint errors) verified on
+  testnet ticks 23 and 25 Dec 2026; keeper/admin driven, not trustless.
+- Disclosure stands: testnet mock RWA/sleeves, admin-backed yield, Blend reUSD
+  borrow not live (on-ice, backstop unfunded), Aquarius registry-gated,
+  Freighter path not verified end to end, residual risks above. Not mainnet-safe.

@@ -16,11 +16,26 @@ const yieldAmount = process.env.YIELD_AMOUNT || '100000';
 const spreadBps = process.env.SPREAD_BPS || '200';
 const execute = process.argv.includes('--execute');
 function invoke(id, fn, args = [], send = false) {
-  const a = ['contract','invoke','--id',id,'--source',source,'--network','testnet'];
-  if (send) a.push('--send=yes');
-  a.push('--',fn,...args);
-  const out = execFileSync(bin,a,{encoding:'utf8'});
-  return out.trim().split('\n').at(-1);
+  // --no-cache on sends: Blend emissions keys (EmisData) enter the
+  // footprint only when the emission index rolls; a cached simulation
+  // footprint without them fails on-chain with storage exceeded_limit
+  // (23 Dec 2026 tick). Fresh simulation + one retry on that error.
+  for (let attempt = 0; ; attempt++) {
+    const a = ['contract','invoke','--id',id,'--source',source,'--network','testnet'];
+    if (send) a.push('--send=yes','--no-cache');
+    a.push('--',fn,...args);
+    try {
+      const out = execFileSync(bin,a,{encoding:'utf8'});
+      return out.trim().split('\n').at(-1);
+    } catch (e) {
+      const err = String(e.stderr || e.message || '');
+      if (send && attempt === 0 && /exceeded_limit|footprint/i.test(err)) {
+        console.error(`footprint stale on ${fn}, retrying once with fresh simulation`);
+        continue;
+      }
+      throw e;
+    }
+  }
 }
 const weights = invoke(allocator,'weights',['--mode',mode]);
 const assets = invoke(vault,'total_assets');
