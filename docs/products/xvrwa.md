@@ -7,37 +7,25 @@
 - Token, not margin position: no top-up, no margin call, no liquidation price
 - Prototype, mock NAV oracle disclosed, never risk-free
 
-## xvRWA route (mindmap)
+## xvRWA, simple (mindmap)
 
-![xvRWA route — handwritten mindmap](../assets/mindmaps/xvrwa.svg)
+![xvRWA, simple — handwritten mindmap](../assets/mindmaps/xvrwa.svg)
 
 Optional, Edge only, never the default. You hold a token at NAV, not a
 margin position: no top-up, no margin call, no liquidation price.
 
 ```text
-2xvRWA                                 3xvRWA
-------                                 ------
-Deposit into Edge, choose 2x           Deposit into Edge, choose 3x
-        |                                      |
-Contract sizes 2x NAV exposure         Contract sizes 3x NAV exposure
-  on Edge yield (target 9.73% APR,       two borrowed legs: funding
-  variable)                              charged on 2x NAV
-        |                                      |
-NAV moves 2 x yield - funding          NAV moves 3 x yield - 2 x funding
-  net = lev x APR - (lev-1) x funding    example: 3x9.73 - 2x0.82
-  example: 2x9.73 - 0.82 = ~18.64%         = ~27.55% before stress
-        |                                      |
-Rebalance: top up after gains,         Rebalance cuts after losses
-  cut exposure after losses              lock them in; NAV -10% means
-  instead of liquidating you             token falls about 30%
-        |                                      |
-Redeem at NAV any time; losses         Redeem at NAV any time;
-  already sit in NAV                     unliquidable is not risk-free
+1. Deposit            2. Yield (2x / 3x)        3. Redeem at NAV
+   into Edge vault  ->   leveraged Edge yield  ->   burn token, get NAV
+   choose 2x or 3x       minus funding cost         losses already in NAV
 ```
 
 Honest status: prototype on testnet, mock NAV oracle disclosed, no external
-audit. APR and funding are variable estimates, points TBA. If funding
-exceeds vault yield, NAV shrinks even with positive APR.
+audit. Unliquidable is not risk-free: NAV -10% means the token falls about
+30% at 3x. APR and funding are variable estimates, points TBA. If funding
+exceeds vault yield, NAV shrinks even with positive APR. Worked numbers
+(2x ~18.64%, 3x ~27.55% before stress) are under "Where yield comes from"
+below.
 
 ## Structure
 - Underlying Edge yield target 9.73% variable
