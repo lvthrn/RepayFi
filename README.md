@@ -171,7 +171,8 @@ Stellar holds about $4.25B in tokenized real-world assets, third among all netwo
 - reUSD remains a pure 1:1 RWA wrapper ($1 peg, rebasing yield, redeem minus
   0.1%, no CDP/synthetic backing); xvRWA 2x/3x is optional and Edge-attached only.
 - Evidence: 26/26 unit tests; external stress v28 115 steps; total stress
-  240/240 across 10 wallets with 5 parallel. Auto-earn keeper footprint fix
+  240/240 across 10 wallets with 5 parallel. Full results, per-wallet tx
+  hashes, and raw logs: [STRESS-TEST.md](STRESS-TEST.md). Auto-earn keeper footprint fix
   (`--no-cache` on sends plus one retry on footprint errors) verified on
   testnet ticks 23 and 25 Dec 2026; keeper/admin driven, not trustless.
 - Disclosure stands: testnet mock RWA/sleeves, admin-backed yield, Blend reUSD
