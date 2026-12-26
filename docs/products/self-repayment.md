@@ -36,6 +36,40 @@ vary, borrow rates move, and liquidation is still possible if collateral
 value falls hard. The difference is who does the work — in normal DeFi you
 repay and watch; in RepayFi the yield does.
 
+## Self-repayment route (mindmap)
+
+Example: $1,000 Edge deposit, 50% borrow, constant rates.
+
+```text
+SELF-REPAY ON                          SELF-REPAY OFF / GUARD
+-------------                          ----------------------
+Deposit $1,000 RWA -> vRWA             OFF: yield compounds / claimable
+  collateral works in vault sleeves      debt flat, interest accrues,
+  borrow $500 liquid from Blend pool     you service the loan yourself
+  straight to your wallet                      |
+        |                                either way:
+Vault yield ~9.73% APR                 HF guard 1.25 forced:
+  about $8.11/month on $1,000            top up / deleverage before
+  interest 0.82% on $500 ~$0.34/month    liquidation below 1.0
+        |                                      |
+Keeper tick every epoch                Spread is the engine:
+  interest first ($0.34, no snowball)    vault APR - borrow rate;
+  then principal (~$7.77)                yield below borrow rate
+        |                                = erosion stalls
+Principal falls -> interest shrinks
+  net repay grows, LTV falls,
+  health factor improves
+        |
+Debt -> $0 (est. month 64 constant
+  rates), collateral still yours;
+  exit early: repay rest, redeem NAV
+```
+
+Honest status: testnet collateral is mock mTBILL, the loan asset is
+BlendUSDC (not Circle USDC, no 1:1 cash-out), keeper is admin-run; APRs are
+variable targets, none risk-free, points TBA, no guaranteed payoff date.
+Liquidation is still possible if collateral falls hard.
+
 ## Structure
 - Collateral vRWA, debt liquid stablecoin 0.82% reference, cap 50% (Altcoin Maxi 30%)
 - The loan comes from the Blend pool, not the vault; the vault holds collateral and earns
