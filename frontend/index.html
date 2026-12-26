@@ -528,8 +528,8 @@ async function connect(){
     if(netName && netName!=='TESTNET'){
       log.textContent='Wallet connected '+walletAddress+', but Freighter is on '+net.network+'. Switch Freighter to Testnet before minting or depositing.';
     }else{
-      log.textContent='Wallet connected '+walletAddress+' on Testnet. Mint test mTBILL, then deposit. It signs a real Stellar testnet transaction.';
-      autoTrustline();refreshBalances();
+      log.textContent='Wallet connected '+walletAddress+' on Testnet. Mint test mTBILL, then deposit. Connecting alone signs nothing.';
+      refreshBalances();
     }
   }catch(e){fail('Connect failed: '+(e&&e.message?e.message:e))}
   finally{if(!connected){btn.textContent='Connect Wallet';btn.disabled=false}}
@@ -551,6 +551,7 @@ async function faucetMint(){
 }
 async function depositTestnet(){
   if(!walletAddress){await connect();if(!walletAddress)return}
+  if(+$('lev').value>0 && !(await ensureBlendTrustline()))return;
   const amount=BigInt(Math.round((+$('amt').value||0)*10000000));
   $('log').textContent='Building testnet deposit transaction, approve in Freighter…';
   try{
@@ -588,8 +589,34 @@ let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();f
 x.fillStyle='#111111';x.font='16px Inter,system-ui,sans-serif';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);x.fillText(on?'Month 12  '+fmt(Math.max(0,start-coll*vaultApr()/100))+'  paid by yield':'Month 12  '+fmt(start*Math.pow(1+borrowRate().rate/100,1))+'  fee accrues',40,78)}
 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
-async function autoTrustline(){try{await addTrustline()}catch(e){}}
-async function addTrustline(){try{const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');const account=await rpc.getAccount(walletAddress);const asset=new StellarSdk.Asset('BlendUSDC','GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56');let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(StellarSdk.Operation.changeTrust({asset})).setTimeout(60).build();const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));$('log').textContent='BlendUSDC trustline submitted '+sent.status;}catch(e){$('log').textContent='Trustline failed: '+e.message}}
+async function ensureBlendTrustline(){
+  const issuer='GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56';
+  try{
+    const r=await fetch('https://horizon-testnet.stellar.org/accounts/'+walletAddress);
+    if(r.ok){const a=await r.json();
+      if((a.balances||[]).some(b=>b.asset_code==='BlendUSDC'&&b.asset_issuer===issuer))return true;}
+  }catch(e){}
+  $('log').textContent='One setup step before borrowing: your wallet needs a BlendUSDC trustline so the liquid borrow can land in it. Approve the Add Trustline popup next; it only reserves 0.5 testnet XLM and moves no funds.';
+  try{
+    const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const account=await rpc.getAccount(walletAddress);
+    const asset=new StellarSdk.Asset('BlendUSDC',issuer);
+    let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(StellarSdk.Operation.changeTrust({asset})).setTimeout(60).build();
+    const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
+    const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
+    if(sent.status==='ERROR')throw new Error('trustline transaction rejected');
+    $('log').textContent='BlendUSDC trustline submitted '+sent.status+'. Waiting for it to land, then continuing with your deposit.';
+    for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,1000));
+      try{const r=await fetch('https://horizon-testnet.stellar.org/accounts/'+walletAddress);
+        if(r.ok){const a=await r.json();
+          if((a.balances||[]).some(b=>b.asset_code==='BlendUSDC'&&b.asset_issuer===issuer))break;}}catch(e){}}
+    return true;
+  }catch(e){
+    $('log').textContent='Deposit paused: the BlendUSDC trustline was not approved, so borrowed funds would have nowhere to land. Nothing was deposited. Approve the trustline, or set Borrow liquid to 0%, then deposit again.';
+    return false;
+  }
+}
 </script><script src="https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);
 document.querySelectorAll('table').forEach(function(t){let heads=[...t.querySelectorAll('th')].map(h=>h.textContent.trim());t.querySelectorAll('tr').forEach(function(r){[...r.querySelectorAll('td')].forEach(function(c,i){if(heads[i])c.setAttribute('data-label',heads[i])})})});
 </script><style>
