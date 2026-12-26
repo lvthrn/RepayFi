@@ -20,6 +20,58 @@ yield, and optional xvRWA leveraged yield. Each is explained in the docs
 before you deposit, including what is mock, admin-run, or not live yet. If a
 number here ever looks too clean, the disclosure pages say why.
 
+## Why RepayFi?
+
+Stellar's tokenized RWA arrived before its DeFi layer: holders earn base
+yield, but cash means selling, and restricted rising-price assets do not
+fit stable pools or lending markets. RepayFi turns that idle, boring,
+reliable yield into cash today and debt that pays itself.
+
+The self-pay advantage: in normal DeFi borrowing, collateral usually sits
+idle while interest compounds against you, so the loan gets heavier until
+you repay it from your own pocket. RepayFi flips who does the work. The
+collateral keeps earning inside the vault, and that yield is routed to the
+loan automatically — interest first, so the debt cannot snowball, then
+principal, so the balance actually shrinks. Every epoch the loan gets
+lighter, loan-to-value falls and the health factor improves on its own,
+instead of decaying while you watch prices. You keep ownership of the RWA,
+get spendable cash today without selling, and the borrow becomes a
+temporary liquidity bridge that amortizes itself rather than a liability
+you must remember to service. The side-by-side mindmap is in
+[`docs/guides/welcome.md`](docs/guides/welcome.md#borrowing-two-ways-mindmap).
+
+## How RepayFi solves the problem
+
+- Idle RWA becomes productive: deposit once, vault sleeves work it, borrow
+  liquid without selling
+- Cash without exit: liquid borrow lands in your wallet while collateral
+  keeps earning
+- Debt that pays itself: yield routes to interest then principal, health
+  factor rises over time
+- Format fixed: reUSD rebases at $1, so RWA yield fits pools, lending and
+  fixed-rate markets
+- Leverage without liquidation: xvRWA funding-rate leverage on
+  non-gapping T-bill NAV
+
+Why self-pay works here: the debt is stablecoin, so what you owe does not
+rally against you, while T-bill and vault yield is a slow, steady dollar
+stream — the two sides match. Keeper ticks convert that yield into
+repayment on a schedule the payoff simulator can show: interest is cleared
+first, the rest cuts principal, and a smaller principal means less
+interest next epoch, so deleveraging accelerates instead of compounding
+against you. It is also toggleable: turn self-repay off and yield
+compounds or becomes claimable while the debt stays, with health-factor
+protection still forced below the guard threshold.
+
+Honest limits: self-pay is not magic and not a guaranteed payoff date.
+Vault yields are targets and vary, borrow rates move and can rise above
+yield, in which case erosion slows or stalls; the yield paying your debt
+is yield you are not compounding, so there is an opportunity cost;
+collateral is locked in vault sleeves with their own risks; liquidation
+is still possible if collateral value falls hard; and on testnet the RWA
+is mock and the keeper is admin-run, disclosed, with a permissionless
+keeper on the roadmap.
+
 Built for Stellar Hacks: Full Orbit (deadline 29 Dec 2026 20:00 UTC).
 See `BLUEPRINT.txt` for product, numbers, risks and the 10-day plan,
 and `SETUP.txt` for day-1 verification status.
