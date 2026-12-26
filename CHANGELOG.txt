@@ -1,6 +1,6 @@
 RepayFi — features added / fixed (for the DoraHacks report)
 Digits for numbers, English throughout.
-Full transaction hashes and contract addresses are in TX_LEDGER.txt.
+Full transaction hashes and contract addresses are in docs/evidence/TX_LEDGER.txt.
 
 ADDED
 - 6 RWA vaults: Edge 9.73%, Moderate 7.79%, rwaEUR 6.26%, Basket 8.11%,
@@ -19,8 +19,8 @@ ADDED
   reUSD/USDC pools with live swaps proven, Blend reUSD pool deployed with reserves and
   emissions (on-ice, backstop not yet funded), Aquarius registry-gated.
 - Frontend: Home/Vaults/Deposit/Points/reUSD/Docs, demo mode, live HF
-  simulation slider, Freighter connect, auto-trustline, points leaderboard.
-- TX_LEDGER.txt: 16 contract addresses, 8 transactions verified against Horizon testnet,
+  simulation slider, Freighter/Varial connect, points leaderboard. BlendUSDC trustline is asked only at deposit time when borrowing above 0%, never on connect.
+- docs/evidence/TX_LEDGER.txt: 16 contract addresses, 8 transactions verified against Horizon testnet,
   proof by feature, honest disclosure for the judges.
 
 FIXED
@@ -31,7 +31,7 @@ FIXED
   stamp_fund_zero non-reverting grace clock. Redeployed each round.
   115-step v28 on-chain stress test passing, tests 26/26.
 - Margin: XLM price $0.12139 and BlendUSDC $1 set, clear repay errors,
-  auto-trustline on connect, margin pointer and copy synced to the active contract (no close_position on margin CCBQ).
+  trustline-at-deposit (not on connect), margin pointer and copy synced to the active contract (no close_position on margin CCBQ).
 - Auto-earn keeper: failed twice with repay error #10 because the admin BlendUSDC
   balance was 0. Fixed through the legitimate testnet path: admin supplied 500 XLM collateral
   to Blend TestnetV2 and borrowed 20 BlendUSDC; successful tick took debt from 119590000 to
@@ -63,7 +63,7 @@ UPDATE 20 Dec 2026 — audit fix
 - reUSD minting with ceil shares printed money when index >= 2; fixed to
   floor shares, dust mints revert cleanly, regression test at index 2.0.
   Redeployed CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V,
-  mint/yield/redeem proven, transactions in TX_LEDGER.txt. Tests 26/26.
+  mint/yield/redeem proven, transactions in docs/evidence/TX_LEDGER.txt. Tests 26/26.
 - reUSD distribute_yield sandwich disclosure added: minting before the
   distribution and redeeming after dilutes existing holders, a keeper/admin
   timing risk on testnet; mitigation roadmap is periodic distributions, snapshots, and
@@ -106,7 +106,7 @@ PAYOFF SIMULATOR (20 Dec 2026)
   both ways with the self-repay toggle. Demo numbers unchanged: Edge 1000,
   borrow 50%, still month 64.
 
-- Stress test journal added: STRESS_TEST_JOURNAL.md, 5 rounds v7 to 240/240 10-wallet.
+- Stress test journal added: docs/evidence/STRESS_TEST_JOURNAL.md, 5 rounds v7 to 240/240 10-wallet.
 - Docs scrubbed of explicit external protocol names, generic terms only.
 - Mobile responsive fix: full-width cards under 768px, contract addresses break instead of overflowing, no horizontal scroll.
 - Mobile vault tables become stacked cards under 768px, theme toggle is sun/moon icon only.
@@ -122,3 +122,17 @@ PAYOFF SIMULATOR (20 Dec 2026)
 - Simulator audit fix: exit preview payout, no-borrow NAV/collateral notes, HF NAV shock, small-deposit stale note, manual deposit sync range, borrow cap clamp, scenario APR sync, exit bars, position tick debt reset, chart interest line.
 - Grouped simulator scenarios into Main and Advanced.
 - Roadmap section (stocks vault, reUSD composability, trustless keeper) added to README, SUBMISSION, frontend 21 Dec 2026; not live, disclosed.
+
+FINAL POLISH 27 Dec 2026
+- Live demo hosted: https://repayfi.infinityfree.io/ (single-file frontend).
+- Wallet connect fixed (freighter-api loaded, timeouts, disconnect, balances,
+  amount sliders capped by balance, Max repay/re-borrow); deposit simulation
+  fixed by upgrading stellar-sdk; BlendUSDC labelled honestly (testnet token,
+  no 1:1 cash-out); swap-paid deposits/mints marked roadmap, not live.
+- Docs: About/Why/How, roadmap categories cleaned, any-token and cross-chain
+  entry roadmap (not tested yet), handwritten mindmaps for borrowing two ways,
+  all 6 vaults, self-repayment (deposit & borrow -> RepayFi engine -> debt
+  erodes), reUSD and xvRWA (deposit -> yield 2x/3x -> redeem at NAV);
+  mobile overflow fixed, maps horizontal with contained swipe.
+- Repo tidied for submission: evidence/history moved to docs/evidence/,
+  README gained live demo link, vault table, repo map and run steps.

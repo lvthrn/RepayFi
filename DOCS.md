@@ -22,3 +22,13 @@
 - [Vault risks](docs/products/vaultrisk.md)
 - [Oracle and health factor](docs/resources/oracle.md)
 - [Keeper](docs/resources/keeper.md)
+
+## Evidence and history
+- [Stress tests](STRESS-TEST.md)
+- [Tx ledger](docs/evidence/TX_LEDGER.txt)
+- [Audit notes](docs/evidence/AUDIT.txt)
+- [Blend test log](docs/evidence/BLEND_TEST.txt)
+- [Stress journal](docs/evidence/STRESS_TEST_JOURNAL.md)
+- [Original blueprint](docs/evidence/BLUEPRINT.txt)
+- [Setup notes](docs/evidence/SETUP.txt)
+- [Run locally](docs/run-locally.md)

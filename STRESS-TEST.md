@@ -41,10 +41,10 @@ Unit tests: 26/26 pass (`cargo test`).
 
 ## Full journal
 
-[`STRESS_TEST_JOURNAL.md`](STRESS_TEST_JOURNAL.md) covers all five rounds in
+[`STRESS_TEST_JOURNAL.md`](docs/evidence/STRESS_TEST_JOURNAL.md) covers all five rounds in
 detail, the field findings each round produced, and what was honestly never
 stress-tested (admin/oracle functions, `reset_epoch`, auto-trustline UI).
-Tx tables for the early rounds are in [`TX_LEDGER.txt`](TX_LEDGER.txt).
+Tx tables for the early rounds are in [`TX_LEDGER.txt`](docs/evidence/TX_LEDGER.txt).
 
 ## Known unresolved finding
 
@@ -81,4 +81,4 @@ Per-wallet tx hashes for all 240 steps are in
 The v28 report and raw log are in
 [`stress-tests/stress-test-v28.md`](stress-tests/stress-test-v28.md) and
 [`stress-tests/stress-v28-raw.log`](stress-tests/stress-v28-raw.log).
-Earlier rounds are tabulated in [`TX_LEDGER.txt`](TX_LEDGER.txt).
+Earlier rounds are tabulated in [`TX_LEDGER.txt`](docs/evidence/TX_LEDGER.txt).

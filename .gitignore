@@ -1,4 +1,11 @@
 target/
+node_modules/
+.stellar/
 *.log
-DAYTONA-*.md
 *.bak-*
+DAYTONA-*.md
+.env
+.env.*
+*.key
+*.pem
+.DS_Store

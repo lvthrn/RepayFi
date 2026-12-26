@@ -13,4 +13,4 @@
 
 - Tests 26/26
 - Stress 240/240, 10 wallets, 5 parallel; full results and errors in [STRESS-TEST.md](../../STRESS-TEST.md)
-- reUSD mint/yield/redeem proven on-chain; tx hashes in TX_LEDGER.txt
+- reUSD mint/yield/redeem proven on-chain; tx hashes in ../evidence/TX_LEDGER.txt

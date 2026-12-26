@@ -5,7 +5,8 @@ export PATH="$HOME/.cargo/bin:$HOME/workspace/tools:$PATH"
 cargo test
 stellar contract build
 ## Frontend demo
-Open frontend/index.html in a browser. Freighter wallet on Stellar Testnet:
+Open frontend/index.html in a browser, or use the live demo https://repayfi.infinityfree.io/ .
+Freighter (now Varial) wallet on Stellar Testnet:
 connect, mint mock mTBILL from the faucet, deposit into a vault (real testnet tx).
 ## Testnet contracts (current, 20 Dec 2026)
 Edge vault CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR
