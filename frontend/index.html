@@ -175,7 +175,9 @@ body.dark .logo{color:#fff!important}body.dark .logo span{color:#7ee2a0!importan
 <option value="eur">rwaEUR</option>
 <option value="basket">Basket</option><option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option></select>
 <label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option disabled>USDC testnet (auto-swap roadmap, not live)</option><option disabled>EURC testnet (roadmap, not live)</option></select>
-<label>Amount</label><input id="amt" type="number" value="1000" min="0" oninput="preview()">
+<label>Amount</label><input id="amt" type="number" value="1000" min="0" oninput="preview();balWarn()">
+<div class="row" style="margin-top:8px;font-size:13px"><span class="muted" id="balLine">Connect wallet to see your balance</span><span style="display:flex;gap:6px"><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="refreshBalances()">Refresh</button><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="maxAmt()">Max</button></span></div>
+<div class="muted" id="balWarn" style="font-size:12px;color:#c0392b;display:none;margin-top:4px"></div>
 <label>Borrow liquid to wallet <b id="levLabel">20%</b></label><input id="lev" type="range" min="0" max="50" step="1" value="20" oninput="preview()">
 <div class="row"><span class="muted">You receive</span><b id="receive">1,000 vRWA</b></div>
 <div class="row"><span class="muted">Liquid borrow to wallet</span><b id="debtPreview">$200</b></div><div class="row"><span class="muted" id="previewLabel">Estimated payoff</span><b id="payoffPreview">from vault yield</b></div>
@@ -459,6 +461,36 @@ $('simNote').textContent=apr.toFixed(2)+'% vault APR'+(noBorrow?'':', '+br.rate.
 function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
 let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let months=payoffMonths(a,l,base);$('payoffPreview').textContent=borrow<=0?'no borrow':(months===Infinity?'does not pay off':'month '+months);if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;if($('simDeposit'))$('simDeposit').value=Math.min(20000,Math.max(0,a));simCalc()}}
 let walletAddress=null;
+let mtbillBal=null,xlmBal=null;
+function fmtBal(n){return n==null?'\u2014':n.toLocaleString('en-US',{maximumFractionDigits:2})}
+function balWarn(){const w=$('balWarn');if(!w)return;const a=+$('amt').value||0;
+  if(mtbillBal!=null&&a>mtbillBal){w.style.display='block';w.textContent='Amount is above your mTBILL balance ('+fmtBal(mtbillBal)+'). Mint from the faucet first, or tap Max.'}
+  else w.style.display='none'}
+function maxAmt(){if(mtbillBal==null){refreshBalances();return}$('amt').value=Math.floor(mtbillBal*100)/100;preview();balWarn()}
+async function refreshBalances(){
+  const line=$('balLine');if(!line)return;
+  if(!walletAddress){line.textContent='Connect wallet to see your balance';return}
+  line.textContent='Loading balance\u2026';
+  try{
+    const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const account=await rpc.getAccount(walletAddress);
+    const mock=new StellarSdk.Contract('CAGCCP5A7HM5YMYZEOMCBY4K6C4DMLOFPLJSIL6PW4IPRKSW274KM5R4');
+    const tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(mock.call('balance',StellarSdk.Address.fromString(walletAddress).toScVal()))
+      .setTimeout(60).build();
+    const sim=await rpc.simulateTransaction(tx);
+    mtbillBal=Number(StellarSdk.scValToNative(sim.result.retval))/10000000;
+  }catch(e){mtbillBal=null}
+  try{
+    const r=await fetch('https://horizon-testnet.stellar.org/accounts/'+walletAddress);
+    const j=await r.json();
+    const nat=(j.balances||[]).find(b=>b.asset_type==='native');
+    xlmBal=nat?parseFloat(nat.balance):null;
+  }catch(e){xlmBal=null}
+  line.innerHTML='Balance: <b>'+fmtBal(mtbillBal)+' mTBILL</b> \u00b7 '+fmtBal(xlmBal)+' XLM';
+  balWarn();
+}
+function refreshBalancesSoon(){refreshBalances();setTimeout(refreshBalances,4000);setTimeout(refreshBalances,9000)}
 async function connect(){
   const btn=$('wallet'), log=$('log');
   const demoBtn='<button class="btn" style="margin-top:10px" onclick="openPos()">Try Demo Mode instead</button>';
@@ -488,7 +520,7 @@ async function connect(){
       log.textContent='Wallet connected '+walletAddress+', but Freighter is on '+net.network+'. Switch Freighter to Testnet before minting or depositing.';
     }else{
       log.textContent='Wallet connected '+walletAddress+' on Testnet. Mint test mTBILL, then deposit. It signs a real Stellar testnet transaction.';
-      autoTrustline();
+      autoTrustline();refreshBalances();
     }
   }catch(e){fail('Connect failed: '+(e&&e.message?e.message:e))}
   finally{if(!connected){btn.textContent='Connect Wallet';btn.disabled=false}}
@@ -505,7 +537,7 @@ async function faucetMint(){
     tx=await rpc.prepareTransaction(tx);
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
-    $('log').innerHTML='Faucet mint 1,000 mTBILL submitted <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx on Stellar Expert</a>';
+    refreshBalancesSoon();$('log').innerHTML='Faucet mint 1,000 mTBILL submitted <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx on Stellar Expert</a>';
   }catch(e){$('log').textContent='Faucet failed: '+(e.message||e)}
 }
 async function depositTestnet(){
@@ -531,7 +563,7 @@ async function depositTestnet(){
     tx2=await rpc.prepareTransaction(tx2);
     const signed2=await window.freighterApi.signTransaction(tx2.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent2=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed2.signedTxXdr||signed2,StellarSdk.Networks.TESTNET));
-    $('log').innerHTML='Deposit + margin open submitted '+sent2.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent2.hash+'">view margin tx</a>. Liquid borrow '+$('lev').value+'% of collateral to wallet, self-repayment '+(on?'ON':'OFF')+'.';openPos();
+    refreshBalancesSoon();$('log').innerHTML='Deposit + margin open submitted '+sent2.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent2.hash+'">view margin tx</a>. Liquid borrow '+$('lev').value+'% of collateral to wallet, self-repayment '+(on?'ON':'OFF')+'.';openPos();
   }catch(e){$('log').textContent='Deposit failed: '+(e.message||e)+'. Need mTBILL balance first, mint via testnet faucet flow.'}
 }
 function openPos(){coll=+$('amt').value||0;debt=coll*(+$('lev').value)/100;pts=coll;simDays=0;$('log').textContent='Position opened: '+fmt(coll)+' collateral locked, '+fmt(debt)+' liquid borrow to wallet, vRWA shares minted, strategy locked.';render()}
