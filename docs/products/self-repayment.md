@@ -6,6 +6,36 @@
 - Deposit RWA, borrow liquid, yield routed to debt interest first then principal
 - Toggleable; HF protection forced below threshold
 
+## Borrowing, two ways (mindmap)
+
+Same start both sides: deposit $1,000, borrow $500.
+
+```text
+NORMAL DEFI BORROW                 REPAYFI
+------------------                 -------
+Deposit $1,000                     Deposit $1,000 RWA
+  collateral sits idle               collateral goes to work in a vault
+        |                                  |
+Borrow $500                        Borrow $500 liquid
+  interest ticks against you         straight to your wallet, spendable
+        |                                  |
+YOU watch it                       VAULT YIELD does the watching
+  health factor, prices,             yield pays interest first,
+  liquidation line, every day        then principal, every epoch
+        |                                  |
+YOU repay from your pocket         DEBT ERODES BY ITSELF
+  after a year: $500 + interest      illustrative year at ~8% yield:
+  [####################]             $500 -> ~$424  [################-   ]
+        |                                  |
+Miss it -> liquidation             Debt -> $0, collateral still yours
+  collateral sold to cover loan      health factor improves as loan shrinks
+```
+
+Projection is illustrative, not a promise: vault yields are targets and
+vary, borrow rates move, and liquidation is still possible if collateral
+value falls hard. The difference is who does the work — in normal DeFi you
+repay and watch; in RepayFi the yield does.
+
 ## Structure
 - Collateral vRWA, debt liquid stablecoin 0.82% reference, cap 50% (Altcoin Maxi 30%)
 - The loan comes from the Blend pool, not the vault; the vault holds collateral and earns

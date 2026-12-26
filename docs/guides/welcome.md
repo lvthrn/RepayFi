@@ -20,6 +20,36 @@ number here ever looks too clean, the disclosure pages say why.
 ## What is RepayFi?
 RepayFi lets you borrow against Stellar RWA without selling it. Deposit yield-bearing RWA into a vault, borrow liquid stablecoin to your wallet, and let vault yield erode the debt until it reaches zero. Wrap RWA into rebasing reUSD, or leverage yield with xvRWA, no liquidation price.
 
+## Borrowing, two ways (mindmap)
+
+Same start both sides: deposit $1,000, borrow $500.
+
+```text
+NORMAL DEFI BORROW                 REPAYFI
+------------------                 -------
+Deposit $1,000                     Deposit $1,000 RWA
+  collateral sits idle               collateral goes to work in a vault
+        |                                  |
+Borrow $500                        Borrow $500 liquid
+  interest ticks against you         straight to your wallet, spendable
+        |                                  |
+YOU watch it                       VAULT YIELD does the watching
+  health factor, prices,             yield pays interest first,
+  liquidation line, every day        then principal, every epoch
+        |                                  |
+YOU repay from your pocket         DEBT ERODES BY ITSELF
+  after a year: $500 + interest      illustrative year at ~8% yield:
+  [####################]             $500 -> ~$424  [################-   ]
+        |                                  |
+Miss it -> liquidation             Debt -> $0, collateral still yours
+  collateral sold to cover loan      health factor improves as loan shrinks
+```
+
+Projection is illustrative, not a promise: vault yields are targets and
+vary, borrow rates move, and liquidation is still possible if collateral
+value falls hard. The difference is who does the work — in normal DeFi you
+repay and watch; in RepayFi the yield does.
+
 ## The problem
 - Stellar holds about $4.25B tokenized RWA: eurSAFO ~$1.96B, BENJI ~$1.03B, USDY ~$542M
 - DeFi on Stellar is about $141-190M; assets arrived, DeFi layer did not
