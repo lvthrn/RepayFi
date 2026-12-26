@@ -472,9 +472,11 @@ async function connect(){
       new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))])}catch(e){}
     if(conn && conn.isConnected===false){
       fail('Freighter extension not detected. Install Freighter in this desktop browser, set it to Testnet, fund it with Friendbot, then connect again. On mobile there is no extension, so use Demo Mode.');return}
-    const access=await window.freighterApi.requestAccess();
+    const access=await Promise.race([window.freighterApi.requestAccess(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('Freighter did not respond within 8 seconds. On Brave, allow the Freighter extension on this site, unlock it, check for a hidden approval popup, then try again.')),8000))]);
     if(access && access.error){fail('Freighter declined access: '+(access.error.message||access.error)+'. Approve the connection in the Freighter popup and try again.');return}
-    walletAddress=(access&&access.address)||(await window.freighterApi.getAddress()).address;
+    walletAddress=(access&&access.address)||(await Promise.race([window.freighterApi.getAddress(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('Freighter address timed out. Unlock Freighter and try again.')),8000))])).address;
     if(!walletAddress){fail('Freighter returned no address. Unlock Freighter, pick an account, then connect again.');return}
     let net={};
     try{net=await (window.freighterApi.getNetworkDetails?window.freighterApi.getNetworkDetails():window.freighterApi.getNetwork())}catch(e){}
@@ -488,7 +490,8 @@ async function connect(){
       log.textContent='Wallet connected '+walletAddress+' on Testnet. Mint test mTBILL, then deposit. It signs a real Stellar testnet transaction.';
       autoTrustline();
     }
-  }catch(e){fail('Connect failed: '+(e&&e.message?e.message:e)+'. Unlock Freighter and approve the popup, then try again.')}
+  }catch(e){fail('Connect failed: '+(e&&e.message?e.message:e))}
+  finally{if(!connected){btn.textContent='Connect Wallet';btn.disabled=false}}
 }
 async function faucetMint(){
   if(!walletAddress){await connect();if(!walletAddress)return}
