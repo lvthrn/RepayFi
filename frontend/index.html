@@ -167,22 +167,6 @@ body.dark .mmCol{border-color:#39463a;background:#202820}body.dark .mmCol.good{b
 <div class="card"><b>rwaUSD Edge</b><h2>9.73%</h2><p class="muted">PT loop heavy, max borrow 50%</p></div>
 <div class="card"><b>rwaUSD Moderate</b><h2>7.79%</h2><p class="muted">core heavy, max borrow 50%</p></div>
 <div class="card"><b>rwaEUR</b><h2>6.26%</h2><p class="muted">EURC carry, FX guard</p></div></div>
-<h2 style="margin:34px 0 0">Borrowing, two ways</h2>
-<div class="mindmap" role="img" aria-label="Mindmap: borrowing in normal DeFi versus RepayFi, deposit 1000 borrow 500 example">
-<div class="mmCol"><h3>Normal DeFi borrow</h3><p class="mmSub">Same start: deposit $1,000 · borrow $500</p>
-<div class="mmNode"><b>You deposit $1,000</b>Collateral sits in the lending pool</div><div class="mmArrow">↓</div>
-<div class="mmNode"><b>You borrow $500</b>Interest starts ticking against you</div><div class="mmArrow">↓</div>
-<div class="mmNode warn"><b>You watch it</b>Health factor, prices, liquidation line — your job, every day</div><div class="mmArrow">↓</div>
-<div class="mmNode warn"><b>You repay from your pocket</b>Debt bar after a year: still $500 + interest<div class="mmBar"><i class="full"></i></div></div><div class="mmArrow">↓</div>
-<div class="mmNode warn"><b>Miss it → liquidation</b>Collateral sold to cover the loan</div></div>
-<div class="mmCol good"><h3>RepayFi</h3><p class="mmSub">Same start: deposit $1,000 · borrow $500 liquid</p>
-<div class="mmNode"><b>You deposit $1,000 RWA</b>Collateral goes to work in a vault</div><div class="mmArrow">↓</div>
-<div class="mmNode"><b>You borrow $500 liquid</b>Straight to your wallet, spendable</div><div class="mmArrow">↓</div>
-<div class="mmNode win"><b>Vault yield does the watching</b>Yield pays interest first, then principal, every epoch</div><div class="mmArrow">↓</div>
-<div class="mmNode win"><b>Debt erodes by itself</b>Illustrative year at ~8% vault yield: $500 → ~$424<div class="mmBar"><i class="shrunk"></i></div></div><div class="mmArrow">↓</div>
-<div class="mmNode win"><b>Debt → $0, collateral still yours</b>Health factor improves as the loan shrinks</div></div>
-</div>
-<p class="mmNote">Projection is illustrative, not a promise: vault yields are targets and vary, borrow rates move, and liquidation is still possible if collateral value falls hard. The difference is who does the work — in normal DeFi you repay and watch; in RepayFi the yield does.</p>
 <p class="muted">6 vaults · self-repayment · Freighter testnet · mock RWA disclosed</p></section>
 <div id="dapp" style="display:none"><section class="hero" style="grid-template-columns:1fr"><div><span class="pill">Stellar Testnet · Mock RWA Demo</span>
 <h1>Deposit T-bills.<br>Debt pays itself.</h1>
