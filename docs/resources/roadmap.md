@@ -48,13 +48,5 @@ breaker), partial-liquidation keepers that are proven under stress, caps
 sized to real exit liquidity, and a backstop for bad debt. Until those
 exist for an asset, it stays on this page and out of the app.
 
-## Not on the roadmap
-
-- Tokenized-stock yield vaults that promise yield from stocks themselves
-  (stocks above are collateral or borrow assets in isolated markets, not a
-  yield source)
-- Bring-your-own-vault
-- APY that needs emissions or hidden leverage
-
 ## Composability roadmap
 - Blend borrowing, Aquarius listing, LP pools, Spectra PT/YT, 4pool
