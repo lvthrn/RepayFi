@@ -2,6 +2,21 @@
 
 > Deposit T-bills, borrow liquid, and let yield pay the debt itself.
 
+## About RepayFi
+
+DeFi is not simple, and pretending otherwise helps no one.
+
+RepayFi takes the hardest part of borrowing against T-bills — watching the
+loan, timing repayments, keeping the health factor safe — and lets vault
+yield do that work automatically. What remains is still crypto: a wallet to
+connect, a network to get right, collateral and health factor to understand,
+and liquidation that is real if a position is left to rot. On top of that sit
+the pieces that make RepayFi more than a borrow button: six vaults with
+different sleeves, self-repaying debt, reUSD as the liquid $1 form of RWA
+yield, and optional xvRWA leveraged yield. Each is explained in these docs
+before you deposit, including what is mock, admin-run, or not live yet. If a
+number here ever looks too clean, the disclosure pages say why.
+
 ## What is RepayFi?
 RepayFi lets you borrow against Stellar RWA without selling it. Deposit yield-bearing RWA into a vault, borrow liquid stablecoin to your wallet, and let vault yield erode the debt until it reaches zero. Wrap RWA into rebasing reUSD, or leverage yield with xvRWA, no liquidation price.
 

@@ -12,7 +12,36 @@
   ~3.6% base yield plus fees; a permissionless variant first if
   restricted-asset controls block it.
 
-## 2. Own borrow pool and LP
+## 2. Any-token entry: vault deposits and reUSD mint
+
+Today both doors take RWA only: vaults accept the RWA deposit asset
+(mock mTBILL on testnet) and reUSD mints 1:1 from RWA. If you hold USDC,
+EURC or XLM, you swap somewhere else first and come back. The roadmap
+removes that detour, without changing what backs anything:
+
+- Vault deposit with other tokens: pay USDC, EURC, XLM or another listed
+  Stellar token and a one-transaction router swaps it into the vault's RWA
+  deposit asset, then deposits. You see the quote first — route, fees,
+  price impact and a minimum-received floor — and the transaction aborts
+  rather than fill below that floor. Stablecoins first; volatile entry
+  tokens like XLM get tighter slippage caps and per-token size limits.
+- reUSD mint with other tokens: pay USDC, EURC, XLM or another listed
+  token, the router swaps into RWA and wraps it into reUSD in the same
+  transaction. Redeem can run in reverse, swapping out to the token you
+  want. The swap is only the entry route: reUSD backing stays pure RWA,
+  the $1 peg and rebasing yield are unchanged, and no other token ever
+  sits behind reUSD.
+- After the swap, positions are identical to today: collateral is RWA,
+  borrow caps and health factor work the same, and the entry token adds
+  no ongoing collateral risk once it is converted.
+- Prerequisites: deep RWA and reUSD pools to swap through (the 4pool
+  above), router aggregation across Soroswap and Aquarius, price-impact
+  caps that refuse thin routes instead of filling at a bad price,
+  all-or-nothing execution so a failed leg never leaves a half-deposit,
+  and issuer allowlist or KYC checks where the underlying RWA is
+  restricted — a swap route does not bypass issuer controls.
+
+## 3. Own borrow pool and LP
 
 Today the loan comes from Blend's pool. Next, RepayFi runs its own borrow
 pool so vault borrowers are not limited by one external pool's liquidity
@@ -32,7 +61,7 @@ or listing decisions.
   capacity and rate control, not a claim that external pools are replaced,
   and it is not live yet.
 
-## 3. Trustless keeper
+## 4. Trustless keeper
 
 Today an admin keeper runs the self-repay ticks (accrue yield, convert,
 repay) and holds the borrow-asset balance it repays from. That is
@@ -48,7 +77,7 @@ can run the ticks and get paid for it:
 - Oracle-band enforcement inside keeper execution: a stale or
   out-of-band price aborts the tick instead of executing at a bad price.
 
-## 4. Isolated borrow markets: alt, yield-bearing, stocks
+## 5. Isolated borrow markets: alt, yield-bearing, stocks
 
 Possible and connected to the vault, but each asset gets its own isolated
 market, segregated from the core stablecoin self-repay vaults. A bad market
@@ -85,7 +114,7 @@ breaker), partial-liquidation keepers that are proven under stress, caps
 sized to real exit liquidity, and a backstop for bad debt. Until those
 exist for an asset, it stays on this page and out of the app.
 
-## 5. Safety and mainnet
+## 6. Safety and mainnet
 
 - Liquidation hardening: partial liquidation and auto-deleverage on stale
   oracle.
