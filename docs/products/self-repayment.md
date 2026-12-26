@@ -8,6 +8,8 @@
 
 ## Borrowing, two ways (mindmap)
 
+![Borrowing, two ways — handwritten mindmap](../assets/mindmaps/borrowing-two-ways.svg)
+
 Same start both sides: deposit $1,000, borrow $500.
 
 ```text
@@ -37,6 +39,8 @@ value falls hard. The difference is who does the work — in normal DeFi you
 repay and watch; in RepayFi the yield does.
 
 ## Self-repayment route (mindmap)
+
+![Self-repayment route — handwritten mindmap](../assets/mindmaps/self-repayment.svg)
 
 Example: $1,000 Edge deposit, 50% borrow, constant rates.
 

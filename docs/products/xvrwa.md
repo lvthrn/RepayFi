@@ -9,6 +9,8 @@
 
 ## xvRWA route (mindmap)
 
+![xvRWA route — handwritten mindmap](../assets/mindmaps/xvrwa.svg)
+
 Optional, Edge only, never the default. You hold a token at NAV, not a
 margin position: no top-up, no margin call, no liquidation price.
 

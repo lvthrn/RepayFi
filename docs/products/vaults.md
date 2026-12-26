@@ -35,6 +35,8 @@
 Percentages are the target sleeve mix; sleeve APRs are a Dec 2026 snapshot, contribution is mix x sleeve APR. All APRs are variable targets, none risk-free, points TBA. Honest status: testnet collateral is mock mTBILL, keeper is admin-run, live sleeve routing is mainnet roadmap — maps show the designed route, not live mainnet allocation.
 
 ### rwaUSD Edge — 9.73% target · borrow cap 50%
+
+![rwaUSD Edge route and yield sources — handwritten mindmap](../assets/mindmaps/vault-edge.svg)
 ```text
 Deposit RWA -> vRWA + liquid borrow to wallet (up to cap)
         |
@@ -51,6 +53,8 @@ Keeper tick -> debt (interest first, then principal), or NAV rises if self-repay
 Rate + FX risk, HF guard 1.25, unwind if spread <0.8%.
 
 ### rwaUSD Moderate — 7.79% target · borrow cap 50%
+
+![rwaUSD Moderate route and yield sources — handwritten mindmap](../assets/mindmaps/vault-moderate.svg)
 ```text
 Deposit RWA -> vRWA + liquid borrow to wallet (up to cap)
         |
@@ -67,6 +71,8 @@ Keeper tick -> debt (interest first, then principal), or NAV rises if self-repay
 Lower leverage than Edge, borrower/venue risk remains.
 
 ### rwaEUR — 6.26% target · borrow cap 50%
+
+![rwaEUR route and yield sources — handwritten mindmap](../assets/mindmaps/vault-eur.svg)
 ```text
 Deposit RWA -> vRWA + liquid borrow to wallet (up to cap)
         |
@@ -82,6 +88,8 @@ Keeper tick -> debt (interest first, then principal), or NAV rises if self-repay
 EUR/USD guard 5%; carry can invert if EUR strengthens or EURC rates rise.
 
 ### Basket — 8.11% blended target · borrow per vault
+
+![Basket route and yield sources — handwritten mindmap](../assets/mindmaps/vault-basket.svg)
 ```text
 Deposit RWA -> vRWA + liquid borrow to wallet (up to cap)
         |
@@ -96,6 +104,8 @@ Keeper tick -> debt (interest first, then principal), or NAV rises if self-repay
 Rebalances at 5% drift; can sell into weakness. Yield is only the blended vault yield, no extra source.
 
 ### Stable Delta — 11.56% target at 2x internal leverage · borrow cap 50%
+
+![Stable Delta route and yield sources — handwritten mindmap](../assets/mindmaps/vault-stable.svg)
 ```text
 Deposit RWA -> vRWA + liquid borrow to wallet (up to cap)
         |
@@ -112,6 +122,8 @@ Keeper tick -> debt (interest first, then principal), or NAV rises if self-repay
 2x internal leverage at 0.82% borrow reference lifts 6.19% toward 11.56%; borrow spike compresses fastest here.
 
 ### Altcoin Maxi — 8.50% target, 7-11% variable · borrow cap 30%, default 20%
+
+![Altcoin Maxi route and yield sources — handwritten mindmap](../assets/mindmaps/vault-altcoin.svg)
 ```text
 Deposit RWA -> vRWA + liquid borrow to wallet (up to cap)
         |

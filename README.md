@@ -37,8 +37,13 @@ lighter, loan-to-value falls and the health factor improves on its own,
 instead of decaying while you watch prices. You keep ownership of the RWA,
 get spendable cash today without selling, and the borrow becomes a
 temporary liquidity bridge that amortizes itself rather than a liability
-you must remember to service. The side-by-side mindmap is in
-[`docs/guides/welcome.md`](docs/guides/welcome.md#borrowing-two-ways-mindmap).
+you must remember to service.
+
+![Borrowing, two ways — handwritten mindmap](docs/assets/mindmaps/borrowing-two-ways.svg)
+
+Handwritten mindmaps for every vault, reUSD, xvRWA and the self-repayment
+route live in [`docs/assets/mindmaps/`](docs/assets/mindmaps/) and are
+embedded in the product docs under [`docs/products/`](docs/products/).
 
 ## How RepayFi solves the problem
 

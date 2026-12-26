@@ -4,6 +4,8 @@
 
 ## reUSD route and yield source (mindmap)
 
+![reUSD route and yield source — handwritten mindmap](../assets/mindmaps/reusd.svg)
+
 ```text
 Deposit RWA 1:1 -> mint reUSD at $1 (wrapper holds only backing RWA)
         |

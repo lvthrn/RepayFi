@@ -22,6 +22,8 @@ RepayFi lets you borrow against Stellar RWA without selling it. Deposit yield-be
 
 ## Borrowing, two ways (mindmap)
 
+![Borrowing, two ways — handwritten mindmap](../assets/mindmaps/borrowing-two-ways.svg)
+
 Same start both sides: deposit $1,000, borrow $500.
 
 ```text
