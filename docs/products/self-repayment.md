@@ -8,6 +8,9 @@
 
 ## Structure
 - Collateral vRWA, debt liquid stablecoin 0.82% reference, cap 50% (Altcoin Maxi 30%)
+- The loan comes from the Blend pool, not the vault; the vault holds collateral and earns
+- Testnet debt asset is BlendUSDC, Blend's testnet dollar token priced $1 in the pool: not Circle USDC, no 1:1 redemption for real dollars. Mainnet plan is direct USDC borrow
+- Stablecoin-only borrow: a volatile alt debt could rally faster than yield repays it and break the payoff schedule; alt borrow is roadmap, with its own caps and risk disclosure
 - HF guard 1.25, liquidation below 1.0, keeper ticks
 
 ## How it works

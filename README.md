@@ -50,6 +50,29 @@ collateral on testnet is XLM (factor 75%) with borrow capped at 70% of
 collateral value; the 95% RWA factor is set for when an RWA reserve exists.
 `apply_pnl` is admin/oracle-only.
 
+## Why BlendUSDC on testnet, not USDC
+
+The liquid borrow comes from the Blend lending pool, not from the vault:
+the vault holds your RWA collateral and earns, the pool lends against it.
+On Blend's Stellar testnet pool (TestnetV2) the dollar reserve asset is
+BlendUSDC, priced at $1 in the pool oracle. It is a testnet token, not
+Circle USDC: it has no issuer redemption, cannot be cashed out 1:1 for
+real USDC or dollars, and is only useful inside testnet (repay the loan,
+supply it back to the pool). We label it BlendUSDC everywhere instead of
+calling it USDC so nobody mistakes demo funds for real stablecoins. On
+mainnet the plan is to borrow direct USDC from a Blend mainnet pool, so
+the liquid borrow is real, spendable USDC; that is roadmap, not live.
+
+Borrow is stablecoin-only by design. Self-repayment needs a predictable
+debt: vault yield is a slow, steady dollar stream, so it can erode a
+dollar-denominated loan on a schedule the payoff simulator can show.
+Borrowing a volatile alt (XLM, BTC, SOL) would make the debt itself move
+with the market: a price rally grows what you owe faster than T-bill
+yield can repay it, health factor swings with the borrowed asset, and
+the payoff date stops meaning anything. Alt-asset borrow is a possible
+roadmap option for users who want that exposure, with its own caps and
+risk disclosure; it is not live and not part of the self-repay promise.
+
 ## Honest limitations
 
 - Mock RWA on testnet: real Stellar RWA (YLDS, deJTRSY) is allowlisted,

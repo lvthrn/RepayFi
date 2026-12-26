@@ -9,6 +9,8 @@
 - 3. Trustless keeper
 - 4. Liquidation hardening
 - 5. Mainnet multi-issuer backing, last, subject to issuer approval
+- Direct USDC borrow on mainnet (testnet borrows BlendUSDC, Blend's testnet dollar token, not Circle USDC)
+- Optional alt-asset borrow (XLM/BTC/SOL) with separate caps: volatile debt can outgrow yield repayment, so it sits outside the self-repay promise
 
 ## Not on the roadmap
 
