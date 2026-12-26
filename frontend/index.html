@@ -175,7 +175,7 @@ body.dark .logo{color:#fff!important}body.dark .logo span{color:#7ee2a0!importan
 <option value="eur">rwaEUR</option>
 <option value="basket">Basket</option><option value="stable">Stable Delta</option><option value="altcoin">Altcoin Maxi</option></select>
 <label>Deposit asset</label><select id="assetSel"><option>mTBILL (mock T-bill RWA)</option><option disabled>USDC testnet (auto-swap roadmap, not live)</option><option disabled>EURC testnet (roadmap, not live)</option></select>
-<label>Amount</label><input id="amt" type="number" value="1000" min="0" oninput="preview();balWarn()">
+<label>Amount</label><input id="amt" type="number" value="1000" min="0" oninput="amtInput()"><input id="amtRange" type="range" min="0" max="10000" step="1" value="1000" oninput="amtRangeInput()" style="margin:10px 0 2px" aria-label="Deposit amount slider"><div class="row" style="font-size:12px"><span class="muted">0</span><span class="muted" id="amtRangeMax">Connect wallet for your max</span></div>
 <div class="row" style="margin-top:8px;font-size:13px"><span class="muted" id="balLine">Connect wallet to see your balance</span><span style="display:flex;gap:6px"><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="refreshBalances()">Refresh</button><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="maxAmt()">Max</button></span></div>
 <div class="muted" id="balWarn" style="font-size:12px;color:#c0392b;display:none;margin-top:4px"></div>
 <label>Borrow liquid to wallet <b id="levLabel">20%</b></label><input id="lev" type="range" min="0" max="50" step="1" value="20" oninput="preview()">
@@ -195,7 +195,7 @@ body.dark .logo{color:#fff!important}body.dark .logo span{color:#7ee2a0!importan
 <div class="row" id="rebalRow" style="margin-top:14px;display:none"><div><b>Profit-taking rebalance (Altcoin Maxi only)</b><div class="muted" id="rebalText">Optional: OFF, gains ride. HF protection always auto-ON below threshold.</div></div>
 <button class="toggle off" id="rebalToggle" aria-label="Toggle profit taking rebalance" onclick="flipRebal()"></button></div>
 <button class="btn" style="width:100%;margin-top:20px" onclick="depositTestnet()">Deposit Testnet (Freighter)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="faucetMint()">Mint Test mTBILL (Faucet)</button><button class="btn alt" style="width:100%;margin-top:10px" onclick="openPos()">Demo Mode: Try without Wallet</button>
-<label>Repay / re-borrow amount</label><input id="adjAmt" type="number" value="500" min="0">
+<label>Repay / re-borrow amount</label><input id="adjAmt" type="number" value="500" min="0"><div class="row" style="margin-top:8px;font-size:13px"><span class="muted" id="adjHint">Max repay — · Max re-borrow —</span><span style="display:flex;gap:6px"><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="maxRepay()">Max repay</button><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="maxReborrow()">Max re-borrow</button></span></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><button class="btn alt" onclick="repayManual()">Repay Debt</button><button class="btn alt" onclick="reborrow()">Re-borrow</button></div>
 <p class="muted" style="font-size:13px">Self-repayment shrinks your debt over time. Repay faster anytime, or re-borrow liquid against freed margin up to the vault borrow cap.</p>
 <button class="btn alt" style="width:100%;margin-top:10px" onclick="unwind()">Unwind Position</button>
@@ -347,8 +347,8 @@ body.dark .logo{color:#fff!important}body.dark .logo span{color:#7ee2a0!importan
 <p style="border-top:2px solid #111;padding:14px 0"><b>Templar / XOXNO</b> — backup lending markets for reUSD collateral if Blend pool is full. Roadmap.</p>
 <p style="border-top:2px solid #111;padding:14px 0"><b>Payments / transfer</b> — send yield-bearing dollars to anyone, SEP-41 transfer, receiver redeems at NAV.</p>
 <p style="border-top:2px solid #111;border-bottom:2px solid #111;padding:14px 0"><b>Multiply (roadmap)</b> — isolated leverage markets using reUSD, segregated from vault funds, user risk.</p></div>
-<div class="card" style="margin:22px 0;background:#fffbe6"><h3>Mint reUSD</h3><label>Pay with</label><select id="mintAsset"><option>mTBILL RWA (direct deposit)</option><option>USDC testnet (swap to RWA)</option><option>EURC testnet (swap to RWA)</option><option>XLM testnet (swap to RWA)</option></select>
-<label>Amount</label><input id="mintAmt" type="number" value="100">
+<div class="card" style="margin:22px 0;background:#fffbe6"><h3>Mint reUSD</h3><label>Pay with</label><select id="mintAsset" onchange="mintPreview();syncMintRange()"><option>mTBILL RWA (direct deposit)</option><option>USDC testnet (swap to RWA)</option><option>EURC testnet (swap to RWA)</option><option>XLM testnet (swap to RWA)</option></select>
+<label>Amount</label><input id="mintAmt" type="number" value="100" min="0" oninput="mintAmtInput()"><input id="mintRange" type="range" min="0" max="10000" step="1" value="100" oninput="mintRangeInput()" style="margin:10px 0 2px" aria-label="Mint amount slider"><div class="row" style="font-size:12px"><span class="muted">0</span><span class="muted" id="mintRangeMax">Connect wallet for your max</span></div><div class="row" style="margin-top:8px;font-size:13px"><span class="muted" id="mintBalLine">Connect wallet to see your balance</span><span style="display:flex;gap:6px"><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="refreshBalances()">Refresh</button><button class="btn alt" style="padding:4px 12px;font-size:12px;border-radius:999px" onclick="maxMint()">Max</button></span></div><div class="muted" id="mintWarn" style="font-size:12px;color:#c0392b;display:none;margin-top:4px"></div>
 <button class="btn" onclick="mintWr()">Mint reUSD</button>
 <div class="homeCards"><div class="card"><b>You pay</b><h2 id="mintPay">100 EURC</h2></div>
 <div class="card"><b>Rate</b><h2 id="mintRate">1 EURC = 1.0704 reUSD</h2><p class="muted">Reflector testnet EUR feed</p></div>
@@ -361,7 +361,7 @@ function hf(){return debt<=0?99:coll*0.75/debt}
 function vaultApr(){let v=$('vaultSel')?$('vaultSel').value:'edge';return {edge:9.73,moderate:7.79,eur:6.26,basket:8.11,stable:11.56,altcoin:8.50}[v]}
 function renderPosition(){$('coll').textContent=fmt(coll);$('debt').textContent=fmt(debt);if($('pts'))$('pts').textContent='TBA';if($('pts2'))$('pts2').textContent=Math.round(pts).toLocaleString();if($('pts3'))$('pts3').textContent=Math.round(pts).toLocaleString();if($('pts4'))$('pts4').textContent=Math.round(pts).toLocaleString();
 let h=hf();$('hf').textContent=debt<=0?'∞':h.toFixed(2);$('hfPill').textContent=debt<=0?'No Debt':'HF '+h.toFixed(2)+(h>=1.25?' Healthy':h>=1?' Warning':' Liquidatable');
-$('gauge').style.width=Math.min(100,h/2*100)+'%'}function render(){renderPosition();if($('simBorrow'))simCalc();draw()}
+$('gauge').style.width=Math.min(100,h/2*100)+'%';let cap=($('lev')?+$('lev').max:50)||50;let head=Math.max(0,coll*cap/100-debt);let ah=$('adjHint');if(ah)ah.textContent='Max repay '+fmt(debt)+' \u00b7 Max re-borrow '+fmt(head)}function render(){renderPosition();if($('simBorrow'))simCalc();draw()}
 
 
 function showPage(page){
@@ -374,7 +374,7 @@ function showPage(page){
   hero.style.display=page==='deposit'?'grid':'none';
   vaults.style.display=page==='vaults'?'block':'none';
   deposit.style.display=page==='deposit'?'grid':'none';
-  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='reusd'?'block':'none';if(page==='reusd')mintPreview();if(ptsPage)ptsPage.style.display=page==='points'?'block':'none';
+  docs.style.display=page==='docs'?'block':'none';if(wr)wr.style.display=page==='reusd'?'block':'none';if(page==='reusd'){mintPreview();if(walletAddress)refreshBalances()}if(ptsPage)ptsPage.style.display=page==='points'?'block':'none';
   document.querySelectorAll('#dapp > section, #dapp > div').forEach(el=>{
     if(el!==vaults&&el!==deposit&&el!==hero) el.style.display=(page==='vaults')?'':'none';
   });
@@ -387,7 +387,7 @@ function mintPreview(){const a=$('mintAsset').value,amt=+$('mintAmt').value||0;
 const rates={'mTBILL':[1,'mTBILL'],'USDC':[1,'USDC'],'EURC':[1.0704,'EURC'],'XLM':[0.12139,'XLM']};
 const k=Object.keys(rates).find(x=>a.startsWith(x))||'mTBILL';const r=rates[k];
 $('mintPay').textContent=amt+' '+r[1];$('mintRate').textContent='1:1 RWA wrapper, peg $1, rebasing yield';
-$('mintRecv').textContent=(amt*r[0]).toFixed(2)+' reUSD';}
+$('mintRecv').textContent=(amt*r[0]).toFixed(2)+' reUSD';if(typeof syncMintRange==='function')syncMintRange();}
 document.addEventListener('change',e=>{if(e.target.id==='mintAsset'||e.target.id==='mintAmt')mintPreview()});
 document.addEventListener('input',e=>{if(e.target.id==='mintAmt')mintPreview()});mintPreview();fetchReflector();
 async function fetchReflector(){try{const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');const src=await rpc.getAccount('GD22NLRFQKQIAE2Q3QNH7C37AQVLBSPUV443QQEHCQAAUADDEYKMGHUV');const oracle=new StellarSdk.Contract('CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W');const asset=StellarSdk.xdr.ScVal.scvVec([StellarSdk.xdr.ScVal.scvSymbol('Other'),StellarSdk.xdr.ScVal.scvSymbol('EUR')]);let tx=new StellarSdk.TransactionBuilder(src,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(oracle.call('lastprice',asset)).setTimeout(60).build();const sim=await rpc.simulateTransaction(tx);const val=StellarSdk.scValToNative(sim.result.retval);const price=Number(val.price)/1e14;if(price>0){document.querySelectorAll('*').forEach(()=>{});const el=document.getElementById('mintLog');if(el)el.textContent='Reflector live EUR/USD '+price.toFixed(4)+' fetched from testnet oracle.';}}catch(e){}}
@@ -405,7 +405,7 @@ async function mintWr(){
     tx=await rpc.prepareTransaction(tx);
     const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});
     const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));
-    $('mintLog').innerHTML='Mint reUSD submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx</a>. Minted 1:1 pure RWA wrapper, rebasing yield, redeem instant to RWA minus 0.1%.';
+    refreshBalancesSoon();$('mintLog').innerHTML='Mint reUSD submitted '+sent.status+' <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/'+sent.hash+'">view tx</a>. Minted 1:1 pure RWA wrapper, rebasing yield, redeem instant to RWA minus 0.1%.';
   }catch(e){$('mintLog').textContent='Mint failed: '+(e.message||e)+'. Need mTBILL balance, faucet first.'}
 }
 function startEarning(v){launchApp();$('vaultSel').value=v;selectVault();showPage('deposit');$('amt').focus();}
@@ -458,18 +458,30 @@ let scenarioNote=scenario==='aprHalf'?' APR halves to '+apr.toFixed(2)+'%, so ev
 let altNote=$('vaultSel').value==='altcoin'?' Altcoin Maxi APR target 8.50%, range 7-11% variable, borrow cap 30%.':'';
 $('simNote').textContent=apr.toFixed(2)+'% vault APR'+(noBorrow?'':', '+br.rate.toFixed(2)+'% '+br.label+' borrow rate')+'. '+note+scenarioNote+altNote+' Estimate only, APR variable, not a promise.'}
 
-function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
+function preview(){if(typeof syncAmtRange==='function')syncAmtRange();let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').textContent=l+'%';$('receive').textContent=a.toLocaleString()+' vRWA';
 let borrow=a*l/100;coll=a;debt=borrow;if($('posNote'))$('posNote').textContent='preview, follows deposit inputs';renderPosition();draw();$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let months=payoffMonths(a,l,base);$('payoffPreview').textContent=borrow<=0?'no borrow':(months===Infinity?'does not pay off':'month '+months);if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;if($('simDeposit'))$('simDeposit').value=Math.min(20000,Math.max(0,a));simCalc()}}
 let walletAddress=null;
-let mtbillBal=null,xlmBal=null;
+let mtbillBal=null,xlmBal=null,reusdBal=null;
 function fmtBal(n){return n==null?'\u2014':n.toLocaleString('en-US',{maximumFractionDigits:2})}
 function balWarn(){const w=$('balWarn');if(!w)return;const a=+$('amt').value||0;
   if(mtbillBal!=null&&a>mtbillBal){w.style.display='block';w.textContent='Amount is above your mTBILL balance ('+fmtBal(mtbillBal)+'). Mint from the faucet first, or tap Max.'}
   else w.style.display='none'}
-function maxAmt(){if(mtbillBal==null){refreshBalances();return}$('amt').value=Math.floor(mtbillBal*100)/100;preview();balWarn()}
+function maxAmt(){if(mtbillBal==null){refreshBalances();return}$('amt').value=Math.floor(mtbillBal*100)/100;syncAmtRange();preview();balWarn()}
+function amtInput(){syncAmtRange();preview();balWarn()}
+function amtRangeInput(){$('amt').value=$('amtRange').value;preview();balWarn()}
+function syncAmtRange(){const r=$('amtRange');if(!r)return;const max=mtbillBal!=null?Math.max(0,Math.floor(mtbillBal)):10000;r.max=max;r.value=Math.min(max,Math.max(0,+$('amt').value||0));const l=$('amtRangeMax');if(l)l.textContent=mtbillBal!=null?'Max '+fmtBal(mtbillBal)+' mTBILL':'Connect wallet for your max'}
+function mintAssetKey(){const a=$('mintAsset')?$('mintAsset').value:'';return a.startsWith('XLM')?'XLM':a.startsWith('mTBILL')?'mTBILL':null}
+function mintMaxBal(){const k=mintAssetKey();return k==='mTBILL'?mtbillBal:k==='XLM'?xlmBal:null}
+function mintAmtInput(){syncMintRange();mintPreview();mintWarn()}
+function mintRangeInput(){$('mintAmt').value=$('mintRange').value;mintPreview();mintWarn()}
+function syncMintRange(){const r=$('mintRange');if(!r)return;const bal=mintMaxBal(),k=mintAssetKey();const max=bal!=null?Math.max(0,Math.floor(bal)):10000;r.max=max;r.disabled=(k===null);r.value=Math.min(max,Math.max(0,+$('mintAmt').value||0));const l=$('mintRangeMax');if(l)l.textContent=bal!=null?'Max '+fmtBal(bal)+' '+k:(k===null?'Slider for mTBILL / XLM':'Connect wallet for your max')}
+function mintWarn(){const w=$('mintWarn');if(!w)return;const bal=mintMaxBal(),a=+$('mintAmt').value||0;if(bal!=null&&a>bal){w.style.display='block';w.textContent='Amount is above your '+mintAssetKey()+' balance ('+fmtBal(bal)+'). Tap Max.'}else w.style.display='none'}
+function maxMint(){const bal=mintMaxBal();if(bal==null){refreshBalances();return}$('mintAmt').value=Math.floor(bal*100)/100;syncMintRange();mintPreview();mintWarn()}
+function maxRepay(){$('adjAmt').value=Math.round(debt*100)/100}
+function maxReborrow(){let cap=($('lev')?+$('lev').max:50)||50;$('adjAmt').value=Math.round(Math.max(0,coll*cap/100-debt)*100)/100}
 async function refreshBalances(){
   const line=$('balLine');if(!line)return;
-  if(!walletAddress){line.textContent='Connect wallet to see your balance';return}
+  if(!walletAddress){line.textContent='Connect wallet to see your balance';const ml=$('mintBalLine');if(ml)ml.textContent='Connect wallet to see your balance';syncAmtRange();syncMintRange();return}
   line.textContent='Loading balance\u2026';
   try{
     const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
@@ -482,21 +494,34 @@ async function refreshBalances(){
     mtbillBal=Number(StellarSdk.scValToNative(sim.result.retval))/10000000;
   }catch(e){mtbillBal=null}
   try{
+    const rpc2=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const acc2=await rpc2.getAccount(walletAddress);
+    const wr=new StellarSdk.Contract('CC56BHJWQF3ACSV2Y4DCF4VCAHMGZVHWOAZGTVB4YAA25ZYAVN6KN32V');
+    const tx2=new StellarSdk.TransactionBuilder(acc2,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET})
+      .addOperation(wr.call('balance',StellarSdk.Address.fromString(walletAddress).toScVal()))
+      .setTimeout(60).build();
+    const sim2=await rpc2.simulateTransaction(tx2);
+    reusdBal=Number(StellarSdk.scValToNative(sim2.result.retval))/10000000;
+  }catch(e){reusdBal=null}
+  try{
     const r=await fetch('https://horizon-testnet.stellar.org/accounts/'+walletAddress);
     const j=await r.json();
     const nat=(j.balances||[]).find(b=>b.asset_type==='native');
     xlmBal=nat?parseFloat(nat.balance):null;
   }catch(e){xlmBal=null}
   line.innerHTML='Balance: <b>'+fmtBal(mtbillBal)+' mTBILL</b> \u00b7 '+fmtBal(xlmBal)+' XLM';
-  balWarn();
+  const ml=$('mintBalLine');if(ml)ml.innerHTML='Balance: <b>'+fmtBal(reusdBal)+' reUSD</b> \u00b7 '+fmtBal(mtbillBal)+' mTBILL \u00b7 '+fmtBal(xlmBal)+' XLM';
+  syncAmtRange();syncMintRange();balWarn();mintWarn();
 }
 function refreshBalancesSoon(){refreshBalances();setTimeout(refreshBalances,4000);setTimeout(refreshBalances,9000)}
 function walletBtnClick(){if(connected&&walletAddress){disconnectWallet()}else{connect()}}
 function disconnectWallet(){
-  walletAddress=null;connected=false;mtbillBal=null;xlmBal=null;
+  walletAddress=null;connected=false;mtbillBal=null;xlmBal=null;reusdBal=null;
   const btn=$('wallet');btn.textContent='Connect Wallet';btn.disabled=false;btn.title='Connect wallet';
   const line=$('balLine');if(line)line.textContent='Connect wallet to see your balance';
   const w=$('balWarn');if(w)w.style.display='none';
+  const ml=$('mintBalLine');if(ml)ml.textContent='Connect wallet to see your balance';
+  const mw=$('mintWarn');if(mw)mw.style.display='none';syncAmtRange();syncMintRange();
   $('log').textContent='Wallet disconnected. Your Freighter account is untouched; connect again any time.';
 }
 async function connect(){
