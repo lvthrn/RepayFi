@@ -460,14 +460,35 @@ function preview(){let a=+$('amt').value||0,l=+$('lev').value;$('levLabel').text
 let borrow=a*l/100;$('debtPreview').textContent=fmt(borrow)+' liquid';let v=$('vaultSel')?$('vaultSel').value:'edge';let base=vaultApr();$('aprPreview').textContent=base.toFixed(2)+'% estimated APR';if($('netApr'))$('netApr').textContent=base.toFixed(2)+'%';let months=payoffMonths(a,l,base);$('payoffPreview').textContent=borrow<=0?'no borrow':(months===Infinity?'does not pay off':'month '+months);if($('simBorrow')){$('simBorrow').max=$('lev').max;$('simBorrow').value=l;if($('simDeposit'))$('simDeposit').value=Math.min(20000,Math.max(0,a));simCalc()}}
 let walletAddress=null;
 async function connect(){
-  if(!window.freighterApi){$('log').textContent='Freighter wallet not found. Install Freighter, set network to Testnet, fund with Friendbot, then connect.';return}
+  const btn=$('wallet'), log=$('log');
+  const demoBtn='<button class="btn" style="margin-top:10px" onclick="openPos()">Try Demo Mode instead</button>';
+  const fail=(msg)=>{btn.textContent='Connect Wallet';btn.disabled=false;
+    log.innerHTML=msg+'<br>'+demoBtn;};
+  if(!window.freighterApi){fail('Wallet library did not load. Check your connection and reload the page.');return}
+  btn.textContent='Connecting\u2026';btn.disabled=true;
   try{
+    let conn=null;
+    try{conn=await Promise.race([window.freighterApi.isConnected(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))])}catch(e){}
+    if(conn && conn.isConnected===false){
+      fail('Freighter extension not detected. Install Freighter in this desktop browser, set it to Testnet, fund it with Friendbot, then connect again. On mobile there is no extension, so use Demo Mode.');return}
     const access=await window.freighterApi.requestAccess();
-    walletAddress=access.address||(await window.freighterApi.getAddress()).address;
-    const net=await window.freighterApi.getNetworkDetails();
-    connected=true;autoTrustline();$('wallet').textContent=walletAddress.slice(0,4)+'…'+walletAddress.slice(-4);
-    $('log').textContent='Wallet connected '+walletAddress+' network '+(net.network||net.networkPassphrase||'unknown')+'. Deposit signs a real Stellar testnet transaction.';
-  }catch(e){$('log').textContent='Connect failed: '+e.message}
+    if(access && access.error){fail('Freighter declined access: '+(access.error.message||access.error)+'. Approve the connection in the Freighter popup and try again.');return}
+    walletAddress=(access&&access.address)||(await window.freighterApi.getAddress()).address;
+    if(!walletAddress){fail('Freighter returned no address. Unlock Freighter, pick an account, then connect again.');return}
+    let net={};
+    try{net=await (window.freighterApi.getNetworkDetails?window.freighterApi.getNetworkDetails():window.freighterApi.getNetwork())}catch(e){}
+    const netName=(net.network||'').toUpperCase();
+    connected=true;
+    btn.disabled=false;
+    btn.textContent=walletAddress.slice(0,4)+'\u2026'+walletAddress.slice(-4);
+    if(netName && netName!=='TESTNET'){
+      log.textContent='Wallet connected '+walletAddress+', but Freighter is on '+net.network+'. Switch Freighter to Testnet before minting or depositing.';
+    }else{
+      log.textContent='Wallet connected '+walletAddress+' on Testnet. Mint test mTBILL, then deposit. It signs a real Stellar testnet transaction.';
+      autoTrustline();
+    }
+  }catch(e){fail('Connect failed: '+(e&&e.message?e.message:e)+'. Unlock Freighter and approve the popup, then try again.')}
 }
 async function faucetMint(){
   if(!walletAddress){await connect();if(!walletAddress)return}
@@ -525,7 +546,7 @@ x.fillStyle='#111111';x.font='16px Inter,system-ui,sans-serif';x.fillText('Your 
 preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
 async function autoTrustline(){try{await addTrustline()}catch(e){}}
 async function addTrustline(){try{const rpc=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');const account=await rpc.getAccount(walletAddress);const asset=new StellarSdk.Asset('BlendUSDC','GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56');let tx=new StellarSdk.TransactionBuilder(account,{fee:'100000',networkPassphrase:StellarSdk.Networks.TESTNET}).addOperation(StellarSdk.Operation.changeTrust({asset})).setTimeout(60).build();const signed=await window.freighterApi.signTransaction(tx.toXDR(),{networkPassphrase:StellarSdk.Networks.TESTNET,address:walletAddress});const sent=await rpc.sendTransaction(StellarSdk.TransactionBuilder.fromXDR(signed.signedTxXdr||signed,StellarSdk.Networks.TESTNET));$('log').textContent='BlendUSDC trustline submitted '+sent.status;}catch(e){$('log').textContent='Trustline failed: '+e.message}}
-</script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);
+</script><script src="https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js"></script><script>let dc=2000;setInterval(()=>{dc=Math.max(1200,dc-0.37);const e=document.getElementById('debtCounter');if(e)e.textContent='$'+dc.toFixed(2)},120);
 document.querySelectorAll('table').forEach(function(t){let heads=[...t.querySelectorAll('th')].map(h=>h.textContent.trim());t.querySelectorAll('tr').forEach(function(r){[...r.querySelectorAll('td')].forEach(function(c,i){if(heads[i])c.setAttribute('data-label',heads[i])})})});
 </script><style>
 .hero .grid{grid-template-columns:1fr 1fr!important;gap:18px 24px!important;margin-top:18px}
@@ -538,4 +559,55 @@ document.querySelectorAll('table').forEach(function(t){let heads=[...t.querySele
 @media(max-width:900px){#vault{grid-template-rows:none}#vault>.card{height:auto}}
 </style>
 <script>document.querySelectorAll('.docPage').forEach(function(page){var nodes=Array.prototype.slice.call(page.childNodes);var slide=null;nodes.forEach(function(n){if(n.nodeType===1&&n.tagName==='H2'){slide=document.createElement('div');slide.className='docSlide';page.insertBefore(slide,n);slide.appendChild(n)}else if(slide&&n.nodeType===1&&['UL','OL','P'].indexOf(n.tagName)>-1&&!n.classList.contains('docSub')){slide.appendChild(n)}})});</script>
+
+<style>
+/* Apple HIG pass 27 Dec 2026: frosted glass, large titles, reveal on scroll */
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+body>nav{position:sticky;top:0;z-index:50;max-width:none!important;padding:14px max(28px,calc((100vw - 1240px)/2 + 28px));background:rgba(244,246,240,.72)!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+body.dark>nav{background:rgba(19,24,19,.72)!important;border-bottom-color:rgba(255,255,255,.08)}
+h1{font-size:clamp(44px,6vw,76px);letter-spacing:-.04em;line-height:1.02}
+.docTitle{font-size:clamp(34px,4vw,48px)!important;letter-spacing:-.03em;font-weight:800}
+.docSub{font-size:19px}
+.docsGrid{grid-template-columns:230px 1fr!important;gap:40px!important}
+.docsGrid>nav{position:sticky;top:92px;align-self:start;border-right:0!important;padding:20px!important;border-radius:22px;background:rgba(255,255,255,.55);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);box-shadow:0 12px 36px rgba(60,80,60,.10)}
+body.dark .docsGrid>nav{background:rgba(32,40,32,.55)}
+.docsGrid>nav p{margin:14px 0 6px}
+.docsGrid>nav a{display:block;padding:7px 12px;margin:2px -12px;border-radius:10px;text-decoration:none!important;font-weight:550;transition:background .18s ease,transform .18s ease}
+.docsGrid>nav a:hover{background:rgba(91,122,94,.14);transform:translateX(2px)}
+.docsGrid>nav br{display:none}
+.docSlide,.docCard{border:0!important;border-radius:26px!important;padding:28px 30px!important;background:rgba(255,255,255,.72)!important;box-shadow:0 16px 44px rgba(60,80,60,.10)!important;backdrop-filter:saturate(160%) blur(14px)}
+body.dark .docSlide,body.dark .docCard{background:rgba(32,40,32,.72)!important}
+.docSlide li,.docPage li{line-height:1.65}
+.card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 26px 60px rgba(60,80,60,.16)!important}
+.btn{transition:transform .18s ease,filter .18s ease,opacity .18s ease;min-height:44px}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.55;transform:none}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+body{transition:background .45s ease,color .45s ease}
+@media(max-width:768px){
+ body>nav{padding:12px 16px}
+ .docsGrid{grid-template-columns:1fr!important;gap:0!important}
+ .docsGrid>nav{position:static;border-radius:0;box-shadow:none}
+ .docSlide,.docCard{padding:22px!important;border-radius:22px!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation:none!important}}
+</style>
+<script>
+(function(){
+  var els=document.querySelectorAll('.card,.step,.docSlide,.docCard');
+  if(!('IntersectionObserver' in window)){return}
+  els.forEach(function(e){e.classList.add('reveal')});
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(function(e){io.observe(e)});
+  // Docs pages toggle display; reveal anything already in view when shown
+  var origShowDoc=window.showDoc;
+  if(origShowDoc){window.showDoc=function(id){origShowDoc(id);
+    requestAnimationFrame(function(){document.querySelectorAll('#page-docs .reveal').forEach(function(e){
+      var r=e.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)e.classList.add('in')})})}}
+})();
+</script>
 </body></html>
