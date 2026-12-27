@@ -284,15 +284,15 @@ svg{max-width:100%}
 <button class="btn alt" onclick="showBreakdown('eur')">rwaEUR</button>
 <button class="btn alt" onclick="showBreakdown('basket')">Basket</button><button class="btn alt" onclick="showBreakdown('stable')">Stable Delta</button><button class="btn alt" onclick="showBreakdown('altcoin')">Altcoin Maxi</button></div>
 <p class="muted">Vault address: <b id="bdAddr"><a href="https://stellar.expert/explorer/testnet/contract/CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR" target="_blank" style="color:#111">CAJPOYZDHNRV4UAYNGFVEPLVXYDALGEADJHRWG26VPMGKXA23SWNX2RR</a></b></p><p class="muted" id="bdTitle">rwaUSD Edge — PT loop heavy, EURC carry, cap 4x</p>
-<p class="muted"><span id="bdRates">Rates snapshot 19 Dec 2026: RWA 3.35%, Blend USDC 1.12%, PT 3.17%.</span></p><p class="muted">One deposit, split across separated strategies. Vault rebalances automatically, each sleeve has its own cap and risk rule. No single strategy can blow up the vault.</p>
+<p class="muted"><span id="bdRates">Edge rates: RWA 3.35%, Blend USDC 1.12%, EURC 0.53%, PT 3.17% maturity 15 Mar 2027.</span></p><p class="muted">One deposit, split across separated strategies. Vault rebalances automatically, each sleeve has its own cap and risk rule. No single strategy can blow up the vault.</p>
 <table id="bdTable"><thead><tr><th>Strategy</th><th>Allocation</th><th>APR</th><th>Contribution</th><th>Risk rule</th></tr></thead><tbody id="bdBody">
-<tr><td><b>Core RWA T-bill</b><br><span class="muted">deJTRSY / mTBILL hold</span></td><td>40%</td><td>3.35%</td><td>1.34%</td><td>Anchor, never levered</td></tr>
-<tr><td><b>PT loop</b><br><span class="muted">Spectra PT fixed, Blend borrow</span></td><td>30%</td><td>13.95% at 3x</td><td>4.19%</td><td>Cap 3x safe, HF above 1.25</td></tr>
-<tr><td><b>Stable LP</b><br><span class="muted">Aquarius USDC/EURC, swap fees + AQUA + ICE</span></td><td>20%</td><td>8.50%</td><td>1.70%</td><td>Stable pairs only, IL guard</td></tr>
-<tr><td><b>reUSD LP</b><br><span class="muted">reUSD/USDC pool</span></td><td>5%</td><td>10.00%</td><td>0.50%</td><td>Small sleeve, exit liquidity</td></tr>
-<tr><td><b>Liquidity buffer</b><br><span class="muted">USDC idle for withdrawals</span></td><td>5%</td><td>1.12%</td><td>0.06%</td><td>Instant redeem cover</td></tr>
-<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>7.79%</b></td><td>Safe mode, points TBA</td></tr></tbody></table>
-<p class="muted"><span id="bdFoot">Auto-rebalance drift 5%, auto-unwind spread below 0.8% or HF below 1.25. Points TBA.</span></p>
+<tr><td data-label="Strategy"><b>Core RWA T-bill</b><br><span class="muted">deJTRSY hold</span></td><td data-label="Allocation">20%</td><td data-label="APR">3.35%</td><td data-label="Contribution">0.67%</td><td data-label="Risk rule">Anchor</td></tr>
+<tr><td data-label="Strategy"><b>PT loop 4x</b><br><span class="muted">Spectra PT, Blend borrow</span></td><td data-label="Allocation">40%</td><td data-label="APR">16.00%</td><td data-label="Contribution">6.40%</td><td data-label="Risk rule">HF guard 1.25</td></tr>
+<tr><td data-label="Strategy"><b>Stable LP</b><br><span class="muted">Aquarius USDC/EURC + AQUA ICE</span></td><td data-label="Allocation">20%</td><td data-label="APR">8.50%</td><td data-label="Contribution">1.70%</td><td data-label="Risk rule">Stable only</td></tr>
+<tr><td data-label="Strategy"><b>EURC carry</b><br><span class="muted">Borrow EURC 0.53% vs USD yield</span></td><td data-label="Allocation">15%</td><td data-label="APR">6.00%</td><td data-label="Contribution">0.90%</td><td data-label="Risk rule">FX guard</td></tr>
+<tr><td data-label="Strategy"><b>Buffer</b><br><span class="muted">USDC idle</span></td><td data-label="Allocation">5%</td><td data-label="APR">1.12%</td><td data-label="Contribution">0.06%</td><td data-label="Risk rule">Instant redeem</td></tr>
+<tr><td><b>Blended vault APR</b></td><td><b>100%</b></td><td></td><td><b>9.73%</b></td><td>Points TBA</td></tr></tbody></table>
+<p class="muted"><span id="bdFoot">Edge cap 4x HF guard 1.25, unwind spread below 0.8%. Points TBA.</span></p>
 </section>
 
 
@@ -656,7 +656,7 @@ let chartAnim=0;function draw(){chartAnim=Math.min(1,chartAnim+0.04);let c=$('ch
 let start=Math.max(debt,1);x.strokeStyle='#111111';x.lineWidth=4;x.beginPath();for(let m=0;m<=12;m++){let d=start;for(let k=0;k<m;k++)d=on?Math.max(0,d*(1+borrowRate().rate/100/12)-coll*vaultApr()/100/12):d*(1+borrowRate().rate/100/12);let px=40+m*52*chartAnim,py=270-(d/start)*150;m?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
 x.fillStyle='#111111';x.font='16px Inter,system-ui,sans-serif';x.fillText('Your debt, month by month',40,28);x.fillText('Month 0  '+fmt(start),40,55);let d12=start;for(let k=0;k<12;k++)d12=Math.max(0,d12*(1+borrowRate().rate/100/12)-coll*vaultApr()/100/12);x.fillText(on?'Month 12  '+fmt(d12)+'  paid by yield':'Month 12  '+fmt(start*Math.pow(1+borrowRate().rate/100,1))+'  fee accrues',40,78)}
 
-preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
+showBreakdown($('vaultSel')?$('vaultSel').value:'edge');preview();render();let iv=setInterval(()=>{draw();if(chartAnim>=1)clearInterval(iv)},30);
 async function ensureBlendTrustline(){
   const issuer='GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56';
   try{
